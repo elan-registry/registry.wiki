@@ -244,12 +244,31 @@ See WIKI-WORKFLOW.md for detailed conflict resolution procedures.
 
 This wiki documents the **main Elan Registry repository** at [https://github.com/unibrain1/elanregistry](https://github.com/unibrain1/elanregistry)
 
-Cross-references point to:
-- Development docs:https://github.com/unibrain1/elanregistry/blob/master/docs/development/` (ARCHITECTURE.md, INTEGRATION.md, etc.)
-- Function references: `USERSPICE_FUNCTIONS.md`
-- Code examples: Actual files in `/app/`, `/usersc/`, etc.
+### Linking to Main Repository Code
 
-Links use: `[text](https://github.com/unibrain1/elanregistry/blob/master/docs/development/FILE.md)` format to reference main repo docs.
+The wiki is a separate GitHub repository, so relative paths don't work. **Always use absolute GitHub URLs** when linking to main repo files:
+
+**Development documentation**:
+```
+https://github.com/unibrain1/elanregistry/blob/master/docs/development/FILENAME.md
+```
+
+**Source code files**:
+```
+https://github.com/unibrain1/elanregistry/blob/master/path/to/file.php
+```
+
+**Directory listings**:
+```
+https://github.com/unibrain1/elanregistry/tree/master/directory/path
+```
+
+**Markdown format**:
+```markdown
+[Link Text](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
+```
+
+**Example**: [USERSPICE_FUNCTIONS.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md) for function signatures.
 
 ## AI Assistant Context
 
