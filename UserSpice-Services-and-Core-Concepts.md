@@ -82,8 +82,40 @@ if (hasPerm([2])) {  // Admin only
 - Finding users by ID, email, or username
 - Permission level assignment
 
-**Database table**: `users`
-- id, username, email, password (hashed), fname, lname, permissions, verified, last_login, created_at
+**How it works**:
+UserSpice maintains user information across two tables:
+
+1. **`users` table** (core authentication data)
+   - id, username, email, password (hashed), fname, lname, permissions, verified, last_login, created_at
+   - Stores authentication credentials and basic identity info
+
+2. **`profiles` table** (extended user information)
+   - user_id (foreign key), and additional fields for extended profile data
+   - Keeps authentication data separate from profile customization
+   - Allows applications to extend user information without modifying core UserSpice tables
+
+**Configuration**:
+
+UserSpice is configured in two ways:
+
+1. **Admin Panel/Dashboard** (web interface at `/users/admin/`)
+   - User management (create, edit, delete users)
+   - Permission levels
+   - Page registration
+   - Menu management
+   - Settings management
+   - No coding required
+
+2. **Database Settings Table** (`settings`)
+   - Session timeout duration
+   - Email verification requirements
+   - Password requirements
+   - Custom settings
+   - Read programmatically in code: `$settings = $db->query("SELECT * FROM settings")->results();`
+
+**Elan Registry Extension**:
+
+Elan Registry extends the UserSpice `settings` table with custom configuration values specific to car registry operations (such as geocoding API keys, registry-specific features, etc.). Your application code reads these settings the same way—from the database `settings` table—allowing centralized configuration management.
 
 ### 5. CSRF Protection (Cross-Site Request Forgery)
 
