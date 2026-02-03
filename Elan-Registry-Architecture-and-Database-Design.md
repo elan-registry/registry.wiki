@@ -29,12 +29,55 @@ Elan Registry is a car registry application built on top of UserSpice. It's orga
 
 ### Why This Organization?
 
-- **`/users/`** is UserSpice core—we never edit it so updates won't break our changes
-- **`/usersc/`** is a "safe zone" where we put custom code—UserSpice knows not to overwrite it
-- **`/app/`** is where your application pages live
-- **`/docs/`** and **`/tests/`** are development artifacts
+**The Core `/users/` Directory (UserSpice Framework)**
 
-This separation is key to the UserSpice philosophy: "unobtrusive" means it doesn't dictate your folder structure.
+The `/users/` directory contains the complete UserSpice framework—the authentication, user management, and security infrastructure. This is the "vendor code" you install when you add UserSpice to your project.
+
+**Rule: Never edit files in `/users/`** (except configuration)
+- Editing UserSpice core breaks compatibility with updates
+- When UserSpice updates, it upgrades the `/users/` directory
+- Your custom code would be lost or cause merge conflicts
+
+**The `/usersc/` Directory (Users Custom)**
+
+The `/usersc/` directory is your "safe zone" for customizations. UserSpice deliberately protects this directory—it will never overwrite files you put here, even during framework updates.
+
+**How `/usersc/` Works**:
+
+1. **Same-name files OVERRIDE UserSpice files**
+   - File exists in both `/users/` and `/usersc/` with same name
+   - UserSpice loads your `/usersc/` version instead
+   - Example: Both `/users/classes/User.php` and `/usersc/classes/User.php` exist
+   - UserSpice uses the `/usersc/` version (extended User class)
+
+2. **Different names EXTEND UserSpice**
+   - New files only in `/usersc/`
+   - Add new functionality without modifying UserSpice
+   - Example: `/usersc/classes/Car.php` (custom domain class)
+   - Example: `/usersc/includes/custom_functions.php` (custom helpers)
+
+**Typical `/usersc/` Contents**:
+- **`/classes/`** - Your custom domain classes (Car, ElanRegistryOwner) + overrides
+- **`/includes/`** - Custom helper functions, overrides, or server globals
+- **`/templates/`** - Your application's HTML/CSS templates (overrides default UserSpice templates)
+- **`/plugins/`** - Custom plugins that extend functionality
+
+**Example: Extending the User Class**
+
+UserSpice provides `/users/classes/User.php`. Elan Registry extends it by creating `/usersc/classes/User.php` with additional methods. UserSpice automatically loads the `/usersc/` version instead.
+
+**The `/app/` Directory (Application Pages)**
+
+This is where YOUR application code lives—the pages, API endpoints, and features specific to Elan Registry. This is completely separate from UserSpice framework code.
+
+**The `z_us_root.php` File (Path Configuration)**
+
+This file (described in detail below) tells UserSpice where all the PHP directories are, so it can:
+- Load classes correctly regardless of where the request came from
+- Monitor file access for security
+- Validate that requests come from registered pages
+
+**This separation is key to the UserSpice philosophy**: "unobtrusive" means it doesn't dictate your folder structure. You control where your code goes (`/app/`, `/usersc/`, etc), while UserSpice stays contained in `/users/` and easily updates.
 
 ## Database Architecture
 
