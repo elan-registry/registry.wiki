@@ -15,8 +15,7 @@ Page registration is the process of telling UserSpice about your pages so it can
 
 The Page Manager admin dashboard shows all registered pages:
 
-<!-- ADD IMAGE: Page Manager listing showing registered pages, their paths, display names, and access levels -->
-![Page Manager Listing](https://github.com/user-attachments/assets/[ADD_ASSET_ID_HERE])
+<img width="1611" height="530" alt="Screenshot 2026-02-03 at 8 28 44 AM" src="https://github.com/user-attachments/assets/3379670c-2c26-462a-add0-cfc64ad15985" />
 
 ## Why Pages Need Registration
 
@@ -148,8 +147,8 @@ if (!securePage($php_self)) {
 
 Individual page permissions are configured through the Page Permissions dialog:
 
-<!-- ADD IMAGE: Page Permissions dialog showing page title, language key, access level (Public/Private), and permission assignments -->
-![Page Permissions Dialog](https://github.com/user-attachments/assets/[ADD_ASSET_ID_HERE])
+<img width="1641" height="629" alt="Screenshot 2026-02-03 at 8 28 55 AM" src="https://github.com/user-attachments/assets/77655572-cebf-4fb5-9e98-a37f9e80b826" />
+
 
 ## Public vs. Private Pages: Patterns in Elan Registry
 
