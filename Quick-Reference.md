@@ -1,0 +1,475 @@
+# Quick Reference Guide
+
+This page contains code snippets and patterns for common tasks in Elan Registry development. Use this as a quick lookup when you remember what you need to do but need to see the exact syntax.
+
+For detailed explanations of these patterns, see the main documentation pages.
+
+## Authentication
+
+### Check if User Is Logged In
+
+```php
+if (!$user->isLoggedIn()) {
+    // User not authenticated
+    $user->redirect('login');
+}
+```
+
+### Get Current User ID
+
+```php
+$userId = (int) $user->data()->id;
+$userEmail = $user->data()->email;
+```
+
+### Get User Data (Better Way)
+
+```php
+// Use helper function to get user + profile data
+$userData = getUserWithProfile($userId);
+echo $userData->city;    // From profile
+echo $userData->email;   // From users table
+```
+
+### Logout User
+
+```php
+$user->logout();
+$user->redirect('login');
+```
+
+## Permissions
+
+### Check User Permission
+
+```php
+// Check if user has permission level 2 (Admin)
+if (!hasPerm([2])) {
+    die('Access denied');
+}
+```
+
+### Check Multiple Permissions
+
+```php
+// User must have level 2 OR level 3
+if (!hasPerm([2, 3])) {
+    die('Access denied');
+}
+```
+
+### Check Permission and Show Feature
+
+```php
+// Page is accessible but feature is restricted
+if (!securePage($php_self)) {
+    die();
+}
+
+// Show advanced features only for admins
+if (hasPerm([2])) {
+    echo '<button>Delete User</button>';
+}
+```
+
+### Get Current User Permission Level
+
+```php
+$permLevel = (int) $user->data()->permissions;
+```
+
+## Forms and CSRF Protection
+
+### Create Form with CSRF Token
+
+```php
+<form method="POST" action="process.php">
+    <?= Token::generate('form_action') ?>
+    <input type="text" name="username" required>
+    <button type="submit">Submit</button>
+</form>
+```
+
+### Validate CSRF Token in Handler
+
+```php
+<?php
+if ($_POST) {
+    if (!Token::check('form_action')) {
+        die('CSRF token validation failed');
+    }
+
+    // Safe to process form
+    $username = Input::sanitize('username');
+}
+?>
+```
+
+### AJAX Request with CSRF Token
+
+```php
+// In form/page:
+<input type="hidden" id="csrf_token" value="<?= Token::generate('ajax_action') ?>">
+
+// In JavaScript:
+fetch('/api/endpoint', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': document.getElementById('csrf_token').value
+    },
+    body: JSON.stringify({ data: 'value' })
+});
+```
+
+## Input Handling
+
+### Get and Sanitize Input
+
+```php
+// Get from GET/POST/PUT (sanitized)
+$name = Input::sanitize('full_name');
+$email = Input::sanitize('email');
+
+// Get without sanitization (use with caution)
+$rawValue = Input::get('field');
+
+// Cast to integer immediately
+$id = (int) Input::get('id');
+$count = (int) Input::get('quantity');
+```
+
+### Validate Required Fields
+
+```php
+$errors = [];
+
+if (empty(Input::get('email'))) {
+    $errors[] = 'Email is required';
+}
+
+if ((int) Input::get('id') < 1) {
+    $errors[] = 'Invalid ID';
+}
+
+if (!empty($errors)) {
+    foreach ($errors as $error) {
+        usError($error);
+    }
+}
+```
+
+### Type Casting from Database
+
+```php
+// Database values may come as strings - cast explicitly
+$userId = (int) $row->user_id;
+$carId = (int) $car->id;
+$price = (float) $result->first()->total;
+$isActive = (bool) $row->active;
+```
+
+## Database Operations
+
+### Query Database Safely
+
+```php
+// Use prepared statements - values are parameterized
+$result = $db->query(
+    "SELECT * FROM cars WHERE owner_id = ? AND active = ?",
+    [$userId, 1]
+);
+```
+
+### Get Single Row
+
+```php
+$car = $db->query(
+    "SELECT * FROM cars WHERE id = ?",
+    [$carId]
+)->first();
+
+if ($car) {
+    echo $car->model_name;
+}
+```
+
+### Get All Rows
+
+```php
+$cars = $db->query(
+    "SELECT * FROM cars WHERE owner_id = ? ORDER BY created_at DESC",
+    [$userId]
+)->results();
+
+foreach ($cars as $car) {
+    echo $car->model_name;
+}
+```
+
+### Insert Data
+
+```php
+$db->insert('cars', [
+    'owner_id' => $userId,
+    'model_name' => 'Elan SE',
+    'chassis' => '45/0123A',
+    'created_at' => date('Y-m-d H:i:s')
+]);
+```
+
+### Update Data
+
+```php
+$db->update('cars', $carId, [
+    'model_name' => 'Updated Model',
+    'status' => 'active'
+]);
+```
+
+### Count Records
+
+```php
+$count = $db->query(
+    "SELECT COUNT(*) as total FROM cars WHERE owner_id = ?",
+    [$userId]
+)->first()->total;
+```
+
+## Page Security
+
+### Protect a Page
+
+```php
+<?php
+require_once '../../users/init.php';
+
+// Verify user has access
+if (!securePage($php_self)) {
+    die();
+}
+
+// Rest of page code...
+?>
+```
+
+### Check Page Permission
+
+```php
+if (!securePage($php_self)) {
+    die('You do not have permission to access this page');
+}
+```
+
+### Verify Data Ownership
+
+```php
+// After getting car from database
+$car = $db->query("SELECT * FROM cars WHERE id = ?", [$carId])->first();
+
+// Check current user owns this car
+if ((int)$car->owner_id !== (int)$user->data()->id) {
+    die('You do not own this car');
+}
+```
+
+## Messages and Feedback
+
+### Display Error Messages
+
+```php
+$errors = [];
+
+if (empty($email)) {
+    $errors[] = 'Email is required';
+}
+
+if (!empty($errors)) {
+    foreach ($errors as $error) {
+        usError($error);
+    }
+}
+
+sessionValMessages($errors, $successes, null);
+```
+
+### Display Success Messages
+
+```php
+$successes = [];
+$successes[] = 'Car saved successfully';
+
+foreach ($successes as $success) {
+    usSuccess($success);
+}
+
+sessionValMessages($errors, $successes, null);
+```
+
+### Logging for Audit Trail
+
+```php
+logger($userId, LogCategories::LOG_CATEGORY_ACTION, "User created car: {$carData->chassis}");
+logger($userId, LogCategories::LOG_CATEGORY_ERROR, "Failed to upload image: {$errorMessage}");
+```
+
+## Class Usage
+
+### Using the Car Class
+
+```php
+// Create new car object
+$car = new Car($carId);
+
+if ($car->exists()) {
+    $data = $car->data();
+    echo $data->model_name;
+}
+```
+
+### Using ElanRegistryOwner Class
+
+```php
+$owner = new ElanRegistryOwner($userId);
+$profile = $owner->getProfile();
+echo $profile->city;
+```
+
+### Using DB Singleton
+
+```php
+// Get database instance (always use this, never create new DB())
+$db = DB::getInstance();
+
+$result = $db->query(
+    "SELECT * FROM cars WHERE id = ?",
+    [$carId]
+);
+```
+
+## Server Variables
+
+### Use Validated Server Globals
+
+```php
+// After init.php, these are safe to use:
+if ($is_https) {
+    // Page is HTTPS
+}
+
+$url = $current_url;           // Full URL with query string
+$origin = $current_origin;      // scheme://host only
+$method = $method;              // GET, POST, etc
+$clientIp = $remote_addr;       // Client IP
+```
+
+### DO NOT Use Raw $_SERVER
+
+```php
+// WRONG - avoid these
+$host = $_SERVER['HTTP_HOST'];
+$method = $_SERVER['REQUEST_METHOD'];
+$url = $_SERVER['REQUEST_URI'];
+
+// RIGHT - use validated globals after init.php
+$url = $current_url;
+$method = $method;
+```
+
+## Common Patterns
+
+### Find and Display User
+
+```php
+$user = $db->query(
+    "SELECT * FROM users WHERE id = ?",
+    [$userId]
+)->first();
+
+if ($user) {
+    echo htmlspecialchars($user->fname);  // Safe HTML output
+} else {
+    usError('User not found');
+}
+```
+
+### List Items with Permission Filter
+
+```php
+if (!securePage($php_self)) {
+    die();
+}
+
+$cars = $db->query(
+    "SELECT * FROM cars WHERE owner_id = ?",
+    [$user->data()->id]
+)->results();
+
+foreach ($cars as $car) {
+    echo '<li>' . htmlspecialchars($car->chassis) . '</li>';
+}
+```
+
+### Verify Ownership Before Action
+
+```php
+$carId = (int) Input::get('id');
+$car = $db->query("SELECT * FROM cars WHERE id = ?", [$carId])->first();
+
+if (!$car) {
+    usError('Car not found');
+} elseif ((int)$car->owner_id !== (int)$user->data()->id && !hasPerm([2])) {
+    usError('You do not have permission to edit this car');
+} else {
+    // Safe to proceed with action
+    $db->update('cars', $carId, [...]);
+    usSuccess('Car updated');
+}
+```
+
+### Create Record with Validation
+
+```php
+$errors = [];
+$carData = [];
+
+// Validate and collect input
+$carData['model_name'] = Input::sanitize('model_name');
+if (empty($carData['model_name'])) {
+    $errors[] = 'Model name is required';
+}
+
+$carData['owner_id'] = (int) $user->data()->id;
+
+// Create if valid
+if (empty($errors)) {
+    $car = new Car();
+    if ($car->create($carData)) {
+        usSuccess('Car created successfully');
+    } else {
+        usError('Failed to create car');
+    }
+} else {
+    foreach ($errors as $error) {
+        usError($error);
+    }
+}
+
+sessionValMessages($errors, [], null);
+```
+
+## References
+
+- **Full Documentation**: [Home](Home)
+- **Database Operations**: [Database Documentation](../docs/development/DATABASE.md)
+- **Function Reference**: [USERSPICE_FUNCTIONS.md](../docs/development/USERSPICE_FUNCTIONS.md)
+- **Security**: [Page Security and Access Control](Page-Security-and-Access-Control)
+- **Classes**: [CLASSES.md](../docs/development/CLASSES.md)
+
+---
+
+**Last Updated**: 2026-02-02
+**Applies to Versions**: v2.13.0 - v2.14.x
+**UserSpice Version**: 5.3.x
+
+**Previous**: [Developer-Tools](Developer-Tools) | **Home**: [Home](Home) | **Next**: [Troubleshooting-Guide](Troubleshooting-Guide)

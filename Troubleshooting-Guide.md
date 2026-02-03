@@ -1,0 +1,642 @@
+# Troubleshooting Guide
+
+This page contains solutions to common problems developers encounter when working with Elan Registry and UserSpice.
+
+## Installation & Setup Issues
+
+### Environment Variables Not Loading
+
+**Symptom**: "getenv() returns false" or database connection fails immediately after setup.
+
+**Causes**:
+- `.env.key` file missing or unreadable
+- `.env.enc` corrupted during deployment
+- File permissions incorrect
+- Files in wrong directory
+
+**Solutions**:
+
+1. Verify files exist:
+   ```bash
+   ls -la .env.key .env.enc
+   ```
+
+2. Check file permissions (should be 600):
+   ```bash
+   chmod 600 .env.key .env.enc
+   ```
+
+3. Verify file ownership (should be web server user):
+   ```bash
+   chown www-data:www-data .env.key .env.enc  # Linux
+   chown _www:_www .env.key .env.enc           # macOS
+   ```
+
+4. Test if environment loads:
+   ```php
+   <?php
+   require_once 'users/init.php';
+   if (getenv('DB_HOST') === false) {
+       error_log('Environment variables not loaded');
+   } else {
+       error_log('Database host: ' . getenv('DB_HOST'));
+   }
+   ?>
+   ```
+
+5. If using SecureEnvPHP, verify it's installed:
+   ```bash
+   cd usersc && composer install && cd ..
+   ```
+
+---
+
+### Database Connection Fails
+
+**Symptom**: "SQLSTATE[HY000]: General error" or "Unknown MySQL server host".
+
+**Causes**:
+- Incorrect database credentials
+- Database server not running
+- Database user doesn't have sufficient permissions
+- Network connectivity issue (if remote database)
+
+**Solutions**:
+
+1. Verify credentials in environment:
+   ```php
+   <?php
+   require_once 'users/init.php';
+   echo "Host: " . getenv('DB_HOST') . "\n";
+   echo "User: " . getenv('DB_USER') . "\n";
+   echo "Database: " . getenv('DB_NAME') . "\n";
+   ?>
+   ```
+
+2. Test MySQL connection from command line:
+   ```bash
+   mysql -h localhost -u username -p databasename -e "SELECT 1;"
+   ```
+
+3. Verify database user has correct permissions:
+   ```sql
+   SHOW GRANTS FOR 'username'@'localhost';
+   -- Should include: GRANT ALL PRIVILEGES ON databasename.* TO 'username'@'localhost';
+   ```
+
+4. If remote database, verify firewall allows connection:
+   ```bash
+   telnet database.example.com 3306
+   ```
+
+---
+
+### Database Scripts Won't Run
+
+**Symptom**: "Error 1050: Table already exists" when running 1-schema.sql.
+
+**Causes**:
+- Schema was already installed (script not idempotent)
+- Tables manually created before running script
+- Script run multiple times
+
+**Solutions**:
+
+1. Check what exists:
+   ```sql
+   SHOW TABLES LIKE 'cars%';
+   ```
+
+2. Only script 1 (schema) should fail if run twice. This is normal. Scripts 2-4 are safe to re-run.
+
+3. To start over, back up your data and drop tables:
+   ```bash
+   # BACKUP FIRST!
+   mysqldump -u username -p database_name > backup.sql
+
+   # Then drop tables (be careful!)
+   mysql -u username -p database_name < drop-tables.sql
+   ```
+
+4. Re-run installation scripts in order: 1 → 2 → 3 → 4
+
+---
+
+## Page Access Issues
+
+### "Page not registered" Error
+
+**Symptom**: Page displays error message "Page not registered in UserSpice".
+
+**Causes**:
+- Page file exists in codebase but not registered in UserSpice admin
+- `$php_self` path doesn't match registration exactly
+- Page registration has wrong file path
+
+**Solutions**:
+
+1. Verify page exists:
+   ```bash
+   ls -l app/cars/details.php
+   ```
+
+2. Check what `$php_self` value is:
+   ```php
+   <?php
+   require_once '../../users/init.php';
+   echo "Script path: " . $php_self;
+   ?>
+   ```
+
+3. Register page in UserSpice admin:
+   - Log in to admin panel
+   - Go to Page Management
+   - Add new page
+   - **IMPORTANT**: Path must match `$php_self` exactly (e.g., `/app/cars/details.php`)
+
+4. Verify registration:
+   ```sql
+   SELECT id, page, description FROM pages WHERE page LIKE '%details%';
+   ```
+
+---
+
+### "Permission Denied" on Page You Should Access
+
+**Symptom**: "You do not have permission to access this page" even though you're logged in.
+
+**Causes**:
+- User permission level doesn't match page requirement
+- Page requires specific permission level not assigned
+- User record has wrong permission value
+- Browser cached old permission
+
+**Solutions**:
+
+1. Check your permission level:
+   ```php
+   <?php
+   require_once 'users/init.php';
+   if ($user->isLoggedIn()) {
+       echo "Your permission level: " . $user->data()->permissions;
+   }
+   ?>
+   ```
+
+2. Check page requirement:
+   ```sql
+   SELECT id, page, permission_level FROM pages WHERE page = '/app/cars/details.php';
+   ```
+
+3. Check if user has permission assigned:
+   ```sql
+   SELECT id, username, permissions FROM users WHERE id = YOUR_USER_ID;
+   ```
+
+4. Assign permission if missing:
+   ```sql
+   UPDATE users SET permissions = 2 WHERE id = YOUR_USER_ID;
+   ```
+
+5. Clear browser cache and log out/back in
+
+6. If still failing, check for feature-level permission checks in page:
+   ```php
+   if (!hasPerm([2])) {
+       die('Admin access required');
+   }
+   ```
+
+---
+
+### Redirects to Login Constantly
+
+**Symptom**: Even after logging in, redirected back to login page.
+
+**Causes**:
+- Session not persisting (cookie issue)
+- Session timeout configured too short
+- Cookie domain/path mismatch
+- Remember-me cookie expired
+
+**Solutions**:
+
+1. Check session configuration:
+   ```sql
+   SELECT * FROM us_settings WHERE setting LIKE '%session%';
+   ```
+
+2. Verify session cookie settings in `users/init.php`:
+   ```php
+   // Should have these flags:
+   'httponly' => true,
+   'secure' => true,      // If HTTPS
+   'samesite' => 'Lax',
+   ```
+
+3. Check if user is being remembered:
+   ```php
+   <?php
+   require_once 'users/init.php';
+   echo "Logged in: " . ($user->isLoggedIn() ? 'Yes' : 'No');
+   echo "User ID: " . $user->data()->id;
+   echo "Session ID: " . session_id();
+   ?>
+   ```
+
+4. Look in browser DevTools → Application → Cookies for:
+   - Session cookie exists
+   - Domain matches site
+   - Cookie not expired
+   - HttpOnly flag set
+
+5. Increase session timeout temporarily:
+   ```sql
+   UPDATE us_settings SET value = '86400' WHERE setting = 'session_timeout';
+   -- 86400 = 24 hours
+   ```
+
+---
+
+## Code and Logic Issues
+
+### Server Variables Aren't Working
+
+**Symptom**: `$_SERVER['HTTP_HOST']` is empty or undefined.
+
+**Causes**:
+- Accessing raw `$_SERVER` instead of validated globals
+- init.php not included
+- Validated global not available in current scope
+
+**Solutions**:
+
+1. Always include init.php first:
+   ```php
+   <?php
+   require_once '../../users/init.php';  // MUST be first
+
+   // Now use validated globals
+   echo $current_url;
+   echo $host;
+   ?>
+   ```
+
+2. Use validated globals instead of raw $_SERVER:
+   ```php
+   // WRONG
+   $url = $_SERVER['REQUEST_URI'];
+
+   // RIGHT
+   $url = $current_url;
+   ```
+
+3. Available validated globals (after init.php):
+   - `$current_url` - Full URL with query string
+   - `$current_origin` - scheme://host only
+   - `$host` - Hostname without port
+   - `$method` - Request method (GET, POST, etc)
+   - `$is_https` - Boolean for HTTPS
+   - `$remote_addr` - Client IP
+   - `$request_uri` - Full URI with query string
+
+---
+
+### Database Query Returns Empty When It Shouldn't
+
+**Symptom**: Query returns null/empty results even though data should exist.
+
+**Causes**:
+- Parameter value is wrong type (string vs int)
+- SQL syntax error
+- Column name misspelled
+- Parameter not passed to query
+
+**Solutions**:
+
+1. Check parameter values:
+   ```php
+   $carId = Input::get('id');
+   var_dump($carId);  // Should see the ID value
+
+   // Cast to correct type
+   $carId = (int) $carId;
+   ```
+
+2. Test query directly in MySQL:
+   ```sql
+   SELECT * FROM cars WHERE id = 45;
+   ```
+
+3. Verify column names:
+   ```sql
+   DESCRIBE cars;  -- Shows all column names
+   ```
+
+4. Check parameterized query syntax:
+   ```php
+   // WRONG - parameter not marked
+   $db->query("SELECT * FROM cars WHERE id = $carId");
+
+   // RIGHT - use ? placeholder
+   $db->query("SELECT * FROM cars WHERE id = ?", [$carId]);
+   ```
+
+5. Log the query for debugging:
+   ```php
+   $carId = (int) Input::get('id');
+   error_log("Looking for car ID: " . $carId);
+
+   $result = $db->query(
+       "SELECT * FROM cars WHERE id = ?",
+       [$carId]
+   );
+
+   error_log("Found: " . ($result->first() ? 'Yes' : 'No'));
+   ```
+
+---
+
+### Type Casting Errors: "Argument #3 must be of type int, string given"
+
+**Symptom**: TypeError when passing database value to function that expects int.
+
+**Causes**:
+- PDO returns string by default for integer columns
+- Function declares strict types but receives string
+- Missing explicit type cast
+
+**Solutions**:
+
+1. Cast database values explicitly:
+   ```php
+   // WRONG
+   $userId = $row->user_id;
+   new Car($userId);  // TypeError: string given
+
+   // RIGHT
+   $userId = (int) $row->user_id;
+   new Car($userId);  // OK
+   ```
+
+2. Use explicit casts for all database integer values:
+   ```php
+   $id = (int) $user->data()->id;
+   $carId = (int) $row->car_id;
+   $count = (int) $result->first()->total;
+   ```
+
+3. Check function signature:
+   ```php
+   // This function requires int type
+   function Car($id: int) {
+       // ...
+   }
+
+   // You must pass int, not string
+   $car = new Car((int)$row->id);  // Correct
+   ```
+
+---
+
+### CSRF Token Validation Fails
+
+**Symptom**: "CSRF token validation failed" on form submission.
+
+**Causes**:
+- Token not included in form
+- Token name doesn't match between generation and validation
+- Session changed between form load and submission
+- Browser doesn't support cookies
+
+**Solutions**:
+
+1. Verify token in form:
+   ```php
+   <form method="POST">
+       <?= Token::generate('form_name') ?>  <!-- Token generated -->
+       <input type="text" name="email">
+       <button>Submit</button>
+   </form>
+   ```
+
+2. Verify token validation in handler:
+   ```php
+   if ($_POST) {
+       // Token name must match
+       if (!Token::check('form_name')) {
+           die('CSRF token failed');
+       }
+       // Safe to process
+   }
+   ```
+
+3. Check token name matches exactly:
+   ```php
+   // Form
+   <?= Token::generate('add_car') ?>
+
+   // Handler
+   Token::check('add_car');  // Must be exactly same
+   ```
+
+4. For AJAX, include token in header:
+   ```php
+   // In form:
+   <input type="hidden" id="csrf" value="<?= Token::generate('ajax') ?>">
+
+   // In JavaScript:
+   fetch('/api/endpoint', {
+       method: 'POST',
+       headers: {
+           'X-CSRF-Token': document.getElementById('csrf').value
+       }
+   });
+   ```
+
+5. Verify session exists:
+   ```php
+   if (session_id() === '') {
+       die('Session not started');
+   }
+   ```
+
+---
+
+### Messages Don't Display
+
+**Symptom**: Error/success messages set with `usError()` don't show on page.
+
+**Causes**:
+- `sessionValMessages()` not called
+- Messages set after session destroyed
+- Messages cleared before display
+- Wrong message display function used
+
+**Solutions**:
+
+1. Always call sessionValMessages to display:
+   ```php
+   <?php
+   usError('Something went wrong');
+   usSuccess('Saved successfully');
+
+   // Display messages on page
+   sessionValMessages($errors, $successes, null);
+   ?>
+   ```
+
+2. Set messages BEFORE displaying:
+   ```php
+   // WRONG - message set after display
+   sessionValMessages($errors, $successes, null);
+   usError('This won\'t show');
+
+   // RIGHT - set message, then display
+   usError('This will show');
+   sessionValMessages($errors, $successes, null);
+   ```
+
+3. Verify template includes message display:
+   ```php
+   // Template should include div with id="usError" or "usSuccess"
+   // Check usersc/templates/ElanRegistry/container_open.php
+   ```
+
+4. Use correct function names:
+   ```php
+   // CORRECT
+   usError($msg);      // Sets error
+   usSuccess($msg);    // Sets success
+   sessionValMessages($errors, $successes, null);  // Displays
+
+   // WRONG - deprecated
+   display_errors($msgs);
+   display_successes($msgs);
+   ```
+
+---
+
+## API and Integration Issues
+
+### Google Maps Not Displaying
+
+**Symptom**: Maps don't load or show gray box with "Oops!" error.
+
+**Causes**:
+- Google Maps API key not set
+- API key invalid or revoked
+- Domain not whitelisted in Google Cloud console
+- Billing not enabled
+- API not enabled in Google Cloud project
+
+**Solutions**:
+
+1. Check if API key is set:
+   ```sql
+   SELECT value FROM us_settings WHERE setting = 'google_maps_api_key';
+   ```
+
+2. Set API key if missing:
+   - Get key from Google Cloud Console
+   - Go to UserSpice admin settings
+   - Set "google_maps_api_key" value
+
+3. Verify API is enabled in Google Cloud Console:
+   - Go to APIs & Services
+   - Search for "Maps JavaScript API"
+   - Click Enable if not enabled
+
+4. Check domain restriction:
+   - Google Cloud Console → APIs & Services → Credentials
+   - Click API key
+   - Under "Application restrictions", should include your domain
+   - Add domain if missing: `example.com` and `*.example.com`
+
+5. Verify billing is enabled:
+   - Google Cloud Console → Billing
+   - Billing account attached to project
+
+6. Check browser console for error messages:
+   - Right-click → Inspect → Console tab
+   - Look for messages like "AuthFailure" or "InvalidRequest"
+
+---
+
+## File Permission Issues
+
+### Can't Upload Images
+
+**Symptom**: "Unable to save image" or files missing from userimages directory.
+
+**Causes**:
+- userimages directory not writable by web server
+- Wrong file permissions
+- Disk full
+- File size limit exceeded
+
+**Solutions**:
+
+1. Check directory permissions:
+   ```bash
+   ls -ld userimages/
+   # Should show: drwxrwxr-x (owner and web server can write)
+   ```
+
+2. Set correct permissions:
+   ```bash
+   chmod 775 userimages/
+   chown www-data:www-data userimages/  # Linux
+   chown _www:_www userimages/           # macOS
+   ```
+
+3. Create subdirectories if needed:
+   ```bash
+   mkdir -p userimages/carID/
+   chmod 775 userimages/carID/
+   ```
+
+4. Check disk space:
+   ```bash
+   df -h /path/to/web/root
+   # If nearly full, delete old images or increase disk
+   ```
+
+5. Check file size limits:
+   ```php
+   <?php
+   echo "Max upload size: " . ini_get('upload_max_filesize');
+   echo "Max post size: " . ini_get('post_max_size');
+   ?>
+   ```
+
+---
+
+## Getting More Help
+
+**If you still can't find the answer**:
+
+1. Check repository documentation:
+   - [PAGE_LOADING_FLOW.md](../docs/development/PAGE_LOADING_FLOW.md) - Detailed initialization sequence
+   - [ENVIRONMENT.md](../docs/development/ENVIRONMENT.md) - Configuration guide
+   - [CODING_STANDARDS.md](../docs/development/CODING_STANDARDS.md) - Code quality standards
+
+2. Search GitHub Issues:
+   - [elanregistry issues](https://github.com/unibrain1/elanregistry/issues)
+
+3. Check UserSpice documentation:
+   - [UserSpice Knowledge Base](https://userspice.com/kb/)
+
+4. Check application logs:
+   ```bash
+   tail -f /var/log/apache2/error.log     # Apache error log
+   tail -f /var/log/php-fpm/www.log       # PHP error log
+   ```
+
+---
+
+**Last Updated**: 2026-02-02
+**Applies to Versions**: v2.13.0 - v2.14.x
+**UserSpice Version**: 5.3.x
+
+**Previous**: [Quick-Reference](Quick-Reference) | **Home**: [Home](Home)

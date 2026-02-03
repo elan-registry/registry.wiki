@@ -1,14 +1,25 @@
 # UserSpice Integration Wiki
 
 ## Getting Started
-- [Home](Home) - Overview & Quick Reference
+- [Home](Home) - Overview and navigation
+- [Getting-Started](Getting-Started) - Installation and setup
 
-## Learning Path
-1. [Understanding the Page Framework](Understanding-the-Page-Framework)
-2. [Page Security and Access Control](Page-Security-and-Access-Control)
-3. [Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept)
-4. [Navigation and Menus](Navigation-and-Menus)
-5. [Plugins and Customization](Plugins-and-Customization)
+## Core Concepts
+1. [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)
+2. [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)
+
+## Implementation
+3. [Understanding the Page Framework](Understanding-the-Page-Framework)
+4. [Page Security and Access Control](Page-Security-and-Access-Control)
+
+## Development
+5. [Customization and Integration Patterns](Customization-and-Integration-Patterns)
+6. [Development-Patterns](Development-Patterns)
+7. [Developer-Tools](Developer-Tools)
+
+## Reference
+- [Quick-Reference](Quick-Reference) - Code snippets
+- [Troubleshooting-Guide](Troubleshooting-Guide) - Common issues
 
 ## External Resources
 - [Official UserSpice KB](https://userspice.com/kb/)
