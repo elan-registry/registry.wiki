@@ -278,5 +278,6 @@ Content Security Policy is configured in `usersc/includes/security_headers.php`.
 
 **Last Updated**: 2026-02-02
 **Applies to Versions**: v2.15.0+
+**Content-Review-Status**: Needs Review
 
 **Previous**: [Customization-and-Integration-Patterns](Customization-and-Integration-Patterns) | **Home**: [Home](Home) | **Next**: [Developer-Tools](Developer-Tools)

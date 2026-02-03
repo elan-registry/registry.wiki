@@ -738,5 +738,6 @@ When creating a new protected page, verify:
 **Last Updated**: 2026-02-02
 **Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.x.x
+**Content-Review-Status**: Needs Review
 
 **Previous**: [Understanding the Page Framework](Understanding-the-Page-Framework) | **Home**: [Home](Home) | **Next**: [Customization-and-Integration-Patterns](Customization-and-Integration-Patterns)

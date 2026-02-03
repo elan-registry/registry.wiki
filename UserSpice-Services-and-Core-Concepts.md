@@ -329,6 +329,7 @@ Now that you understand UserSpice's core services:
 
 **Last Updated**: 2026-02-02
 **UserSpice Version**: 6.x.x
+**Content-Review-Status**: Needs Review
 **Official Documentation**: [UserSpice Knowledge Base](https://userspice.com/kb/)
 
 **Previous**: [Home](Home) | **Home**: [Home](Home) | **Next**: [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)

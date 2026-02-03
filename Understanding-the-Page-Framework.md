@@ -566,5 +566,6 @@ require_once $abs_us_root . $us_url_root . 'users/init.php';
 **Last Updated**: 2026-02-02
 **Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.x.x
+**Content-Review-Status**: Needs Review
 
 **Previous**: [Registry Installation](Registry-Installation) | **Home**: [Home](Home) | **Next**: [Page Security and Access Control](Page-Security-and-Access-Control)
