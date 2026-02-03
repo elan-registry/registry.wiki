@@ -13,19 +13,21 @@ elanregistry.wiki/
 ├── Home.md                                    ← Landing page
 ├── WIKI-WORKFLOW.md                          ← REQUIRED: Read this for editing workflow
 ├──
-├── Core Concepts (read these first)
-│   ├── Getting-Started.md                    ← Installation & setup
+├── Understand First (read before setup)
 │   ├── UserSpice-Services-and-Core-Concepts.md
 │   └── Elan-Registry-Architecture-and-Database-Design.md
 ├──
-├── Implementation Guides
+├── Setup (then install)
+│   └── Getting-Started.md                    ← Installation & prerequisites
+├──
+├── Implementation Guides (learn how to build)
 │   ├── Understanding-the-Page-Framework.md
 │   ├── Page-Security-and-Access-Control.md
 │   ├── Customization-and-Integration-Patterns.md
 │   ├── Development-Patterns.md
 │   └── Developer-Tools.md
 ├──
-├── Reference
+├── Reference (look up as needed)
 │   ├── Quick-Reference.md                    ← Code snippets
 │   └── Troubleshooting-Guide.md              ← Common problems
 ├──
@@ -54,13 +56,26 @@ This repository uses TWO branches to separate development from published content
 
 ### Wiki Content Organization
 
-The wiki is organized by **developer progression**, not by topic:
+The wiki is organized by **learning progression**: UNDERSTAND FIRST, then SETUP, then BUILD.
 
-1. **Getting Started** - Installation and prerequisites
-2. **Core Concepts** - What UserSpice is and how Elan Registry is structured
-3. **Implementation** - How to build features (page framework, security, patterns)
-4. **Development** - Workflows, standards, and tools
-5. **Reference** - Look-up resources (code snippets, troubleshooting)
+**Key Principle**: Developers must understand what they're learning about before installing or building with it.
+
+1. **Understand First** - What UserSpice is and how Elan Registry is structured (10 minutes)
+   - Core concepts, architecture, and data flow
+   - Why these decisions were made
+
+2. **Setup** - Installation and prerequisites (15 minutes)
+   - Now that you understand the system, install it
+
+3. **Implementation** - How to build features (40+ minutes)
+   - Page framework, security model, and safe patterns
+   - Best practices and standards
+
+4. **Development** - Workflows, tools, and quality (20+ minutes)
+   - Development patterns, code quality tools, standards
+
+5. **Reference** - Look-up resources (as-needed)
+   - Code snippets, troubleshooting, quick reference
 
 Each page includes:
 - Clear navigation links (Previous | Home | Next)

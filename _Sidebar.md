@@ -2,24 +2,26 @@
 
 ## Getting Started
 - [Home](Home) - Overview and navigation
-- [Getting-Started](Getting-Started) - Installation and setup
 
-## Core Concepts
-1. [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)
-2. [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)
+## Understand First
+- [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts) - Know what you're installing
+- [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design) - Understand the system structure
 
-## Implementation
-3. [Understanding the Page Framework](Understanding-the-Page-Framework)
-4. [Page Security and Access Control](Page-Security-and-Access-Control)
+## Setup
+- [Getting-Started](Getting-Started) - Installation and prerequisites
 
-## Development
-5. [Customization and Integration Patterns](Customization-and-Integration-Patterns)
-6. [Development-Patterns](Development-Patterns)
-7. [Developer-Tools](Developer-Tools)
+## Implementation Guides
+- [Understanding the Page Framework](Understanding-the-Page-Framework) - How pages work
+- [Page Security and Access Control](Page-Security-and-Access-Control) - Security model and best practices
+
+## Development Patterns
+- [Customization and Integration Patterns](Customization-and-Integration-Patterns) - How to extend safely
+- [Development-Patterns](Development-Patterns) - Workflows and standards
+- [Developer-Tools](Developer-Tools) - Code quality tools
 
 ## Reference
-- [Quick-Reference](Quick-Reference) - Code snippets
-- [Troubleshooting-Guide](Troubleshooting-Guide) - Common issues
+- [Quick-Reference](Quick-Reference) - Code snippets and common tasks
+- [Troubleshooting-Guide](Troubleshooting-Guide) - Solutions to common problems
 
 ## Wiki Maintenance
 - [WIKI-WORKFLOW](WIKI-WORKFLOW) - How to edit this wiki (local and web editing)

@@ -17,24 +17,28 @@ Start here and follow the suggested reading order below. It's designed to take y
 
 ## Recommended Reading Order
 
-**Getting Started** (if you're setting up for the first time):
+**Understand First** (10 minutes - know what you're working with):
 
-1. **[Getting-Started](Getting-Started)** - Installation, prerequisites, and setup
+1. **[UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)** - What UserSpice is and what it provides
+2. **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** - How the system is structured and how data flows
 
-**Core Concepts** (understand what you're working with):
-2. **[UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)** - What UserSpice provides
-3. **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** - System structure and data flow
+**Setup** (15 minutes - now that you understand it, install it):
 
-**Implementation** (how pages work):
-4. **[Understanding the Page Framework](Understanding-the-Page-Framework)** - Page initialization and patterns
-5. **[Page Security and Access Control](Page-Security-and-Access-Control)** - Permissions and security
+3. **[Getting-Started](Getting-Started)** - Installation, prerequisites, and initial configuration
 
-**Building Features** (how to write code):
-6. **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** - Safe customization practices
+**Learn Implementation** (40+ minutes - how to build features safely):
+
+4. **[Understanding the Page Framework](Understanding-the-Page-Framework)** - How pages initialize and how the standard pattern works
+5. **[Page Security and Access Control](Page-Security-and-Access-Control)** - Permission model and security best practices
+6. **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** - How to extend the system safely
 7. **[Development-Patterns](Development-Patterns)** - Workflows, standards, and best practices
+
+**Development Tools** (optional):
+
 8. **[Developer-Tools](Developer-Tools)** - Static analysis and code quality tools
 
-**Reference** (look things up):
+**Reference** (look things up when needed):
+
 9. **[Quick-Reference](Quick-Reference)** - Code snippets and common patterns
 10. **[Troubleshooting-Guide](Troubleshooting-Guide)** - Solutions to common problems
 

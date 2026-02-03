@@ -328,4 +328,4 @@ Now that you understand UserSpice's core services:
 **UserSpice Version**: 5.3.x
 **Official Documentation**: [UserSpice Knowledge Base](https://userspice.com/kb/)
 
-**Previous**: [Getting-Started](Getting-Started) | **Home**: [Home](Home) | **Next**: [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)
+**Previous**: [Home](Home) | **Home**: [Home](Home) | **Next**: [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)

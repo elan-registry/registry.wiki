@@ -567,4 +567,4 @@ require_once $abs_us_root . $us_url_root . 'users/init.php';
 **Applies to Versions**: v2.13.0 - v2.14.x
 **UserSpice Version**: 5.3.x
 
-**Previous**: [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design) | **Home**: [Home](Home) | **Next**: [Page Security and Access Control](Page-Security-and-Access-Control)
+**Previous**: [Getting-Started](Getting-Started) | **Home**: [Home](Home) | **Next**: [Page Security and Access Control](Page-Security-and-Access-Control)
