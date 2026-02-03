@@ -111,9 +111,17 @@ All files must:
   **Last Updated**: YYYY-MM-DD
   **Applies to Versions**: vX.X.X - vX.X.x
   **UserSpice Version**: 6.x.x
+  **Content-Review-Status**: Reviewed
 
   **Previous**: [Page Name](Page-Name) | **Home**: [Home](Home) | **Next**: [Page Name](Page-Name)
   ```
+
+  **Content-Review-Status** indicates whether the page content has been reviewed by the wiki maintainer:
+  - `Reviewed`: Content has been reviewed and approved
+  - `Needs Review`: Content needs human review (AI-generated or modified)
+
+  Format/structure changes don't affect review status. Only substantive content changes reset status to "Needs Review".
+
 - End with a single newline character (no extra blank lines at end)
 
 ## Common Tasks for AI Assistants
