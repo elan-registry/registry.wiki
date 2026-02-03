@@ -19,28 +19,28 @@ Start here and follow the suggested reading order below. It's designed to take y
 
 **Understand First** (10 minutes - know what you're working with):
 
-1. **[UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)** - What UserSpice is and what it provides
-2. **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** - How the system is structured and how data flows
+- **[UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)** - What UserSpice is and what it provides
+- **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** - How the system is structured and how data flows
 
 **Setup** (15 minutes - now that you understand it, install it):
 
-3. **[Getting-Started](Getting-Started)** - Installation, prerequisites, and initial configuration
+- **[Getting-Started](Getting-Started)** - Installation, prerequisites, and initial configuration
 
 **Learn Implementation** (40+ minutes - how to build features safely):
 
-4. **[Understanding the Page Framework](Understanding-the-Page-Framework)** - How pages initialize and how the standard pattern works
-5. **[Page Security and Access Control](Page-Security-and-Access-Control)** - Permission model and security best practices
-6. **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** - How to extend the system safely
-7. **[Development-Patterns](Development-Patterns)** - Workflows, standards, and best practices
+- **[Understanding the Page Framework](Understanding-the-Page-Framework)** - How pages initialize and how the standard pattern works
+- **[Page Security and Access Control](Page-Security-and-Access-Control)** - Permission model and security best practices
+- **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** - How to extend the system safely
+- **[Development-Patterns](Development-Patterns)** - Workflows, standards, and best practices
 
 **Development Tools** (optional):
 
-8. **[Developer-Tools](Developer-Tools)** - Static analysis and code quality tools
+- **[Developer-Tools](Developer-Tools)** - Static analysis and code quality tools
 
 **Reference** (look things up when needed):
 
-9. **[Quick-Reference](Quick-Reference)** - Code snippets and common patterns
-10. **[Troubleshooting-Guide](Troubleshooting-Guide)** - Solutions to common problems
+- **[Quick-Reference](Quick-Reference)** - Code snippets and common patterns
+- **[Troubleshooting-Guide](Troubleshooting-Guide)** - Solutions to common problems
 
 ## Documentation vs Repository Docs
 
