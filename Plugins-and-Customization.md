@@ -777,7 +777,7 @@ echo "Owner's cars: " . $stats->getOwnerCarCount($userId);
 ---
 
 **Last Updated**: 2026-02-02
-**Applies to Versions**: v2.13.0 - v2.14.x
+**Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.0.3
 
 **Previous**: [Navigation and Menus](Navigation-and-Menus)

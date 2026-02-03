@@ -616,7 +616,7 @@ $db->query("UPDATE profiles SET city = ? WHERE user_id = ?", [$city, $userId]);
 ---
 
 **Last Updated**: 2026-02-02
-**Applies to Versions**: v2.13.0 - v2.14.x
+**Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.0.3
 
 **Previous**: [Page Security and Access Control](Page-Security-and-Access-Control)

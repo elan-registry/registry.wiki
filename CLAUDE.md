@@ -110,7 +110,7 @@ All files must:
 
   **Last Updated**: YYYY-MM-DD
   **Applies to Versions**: vX.X.X - vX.X.x
-  **UserSpice Version**: 5.3.x
+  **UserSpice Version**: 6.x.x
 
   **Previous**: [Page Name](Page-Name) | **Home**: [Home](Home) | **Next**: [Page Name](Page-Name)
   ```
@@ -287,5 +287,5 @@ When helping developers, refer to relevant wiki pages as primary learning resour
 
 - **Created**: 2026-02-02
 - **Last Updated**: 2026-02-02
-- **Applies to**: Elan Registry v2.13.0+, UserSpice 5.3.x
+- **Applies to**: Elan Registry v2.15.0+, UserSpice 6.x.x
 - **Wiki Version**: 11 pages, comprehensive documentation

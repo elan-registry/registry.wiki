@@ -588,6 +588,6 @@ For installation support or questions:
 ---
 
 **Last Updated**: 2026-02-02
-**Applies to Versions**: v2.13.0 - v2.14.x
+**Applies to Versions**: v2.15.0+
 
 **Previous**: [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design) | **Home**: [Home](Home) | **Next**: [Understanding the Page Framework](Understanding-the-Page-Framework)

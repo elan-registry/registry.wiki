@@ -88,4 +88,4 @@ This wiki focuses on **concepts and understanding**. For specific function signa
 
 ---
 
-**Last Updated**: 2026-02-02 | **UserSpice Version**: 5.3.x | **Elan Registry**: v2.13.0+
+**Last Updated**: 2026-02-02 | **UserSpice Version**: 6.x.x | **Elan Registry**: v2.15.0+

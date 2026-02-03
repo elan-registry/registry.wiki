@@ -307,6 +307,6 @@ git commit --no-verify
 ---
 
 **Last Updated**: 2026-02-02
-**Applies to Versions**: v2.13.0 - v2.14.x
+**Applies to Versions**: v2.15.0+
 
 **Previous**: [Development-Patterns](Development-Patterns) | **Home**: [Home](Home) | **Next**: [Quick-Reference](Quick-Reference)
