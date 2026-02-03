@@ -19,8 +19,8 @@ Classic Menu is a database table where navigation items are stored. Each row rep
 
 The Classic Menu admin shows all menu items in a database table with columns for Label, Parent, Link, Logged In status, Display Order, and Icon:
 
-<!-- ADD IMAGE: Classic Menu listing showing all menu items with their properties -->
-![Classic Menu Listing](https://github.com/user-attachments/assets/[ADD_ASSET_ID_HERE])
+<img width="1623" height="792" alt="Screenshot 2026-02-03 at 8 30 04 AM" src="https://github.com/user-attachments/assets/5231c0fa-aeca-4d62-8c3a-68e7fa3bce02" />
+
 
 ## Why Classic Menu Matters for Elan Registry
 
@@ -205,8 +205,8 @@ Authorized Groups:  0
 
 Individual menu items are edited through a form interface showing all configurable properties:
 
-<!-- ADD IMAGE: Menu item edit dialog showing Parent, Dropdown, Authorized Groups, Logged In checkbox, Display Order, Label, Link, Icon Class fields -->
-![Menu Entry Edit Dialog](https://github.com/user-attachments/assets/[ADD_ASSET_ID_HERE])
+<img width="1638" height="788" alt="Screenshot 2026-02-03 at 8 31 20 AM" src="https://github.com/user-attachments/assets/1a739a4c-f835-41b1-ad68-f5e44d645ec6" />
+
 
 ## Menu Configuration in Elan Registry
 
@@ -479,6 +479,6 @@ Consider alternatives (UltraMenu, custom navigation) when you need:
 **Last Updated**: 2026-02-03
 **Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Needs Review
+**Content-Review-Status**: Reviewed
 
 **Previous**: [Page-Manager](Page-Manager) | **Home**: [Home](Home) | **Next**: [Developer-Tools](Developer-Tools)
