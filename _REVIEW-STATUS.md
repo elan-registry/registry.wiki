@@ -14,8 +14,8 @@ This page tracks which wiki pages have been reviewed for content accuracy. Forma
 
 | Page | Status | Notes |
 |------|--------|-------|
-| [UserSpice-Services-and-Core-Concepts](UserSpice-Services-and-Core-Concepts) | ⚠️ Needs Review | AI-generated guide to UserSpice architecture |
-| [Elan-Registry-Architecture-and-Database-Design](Elan-Registry-Architecture-and-Database-Design) | ⚠️ Needs Review | Architecture overview, recently expanded directory structure section |
+| [UserSpice-Services-and-Core-Concepts](UserSpice-Services-and-Core-Concepts) | ✅ Reviewed | Core UserSpice services and framework |
+| [Elan-Registry-Architecture-and-Database-Design](Elan-Registry-Architecture-and-Database-Design) | ✅ Reviewed | System architecture and database design |
 
 ### Setup (Installation & Prerequisites)
 
@@ -76,11 +76,12 @@ Consolidated into [Customization-and-Integration-Patterns](Customization-and-Int
 
 ## Summary
 
-**Pages Reviewed**: 2 / 16
+**Pages Reviewed**: 3 / 16
 - Home.md ✅
 - UserSpice-Services-and-Core-Concepts.md ✅
+- Elan-Registry-Architecture-and-Database-Design.md ✅
 
-**Pages Needing Review**: 14
+**Pages Needing Review**: 13
 **New Pages Added**: 3 (Admin Dashboard section)
 **Pages Consolidated**: 3 (deleted, content merged)
 **Specialized Reference Pages**: 2 (kept as-is)
