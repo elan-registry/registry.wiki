@@ -24,7 +24,7 @@ Start here and follow the suggested reading order below. It's designed to take y
 
 **Setup**:
 
-- **[Getting-Started]** - Installation, prerequisites, and initial configuration
+- **[Getting-Started](Getting-Started)** - Installation, prerequisites, and initial configuration
 
 **Learn Implementation**:
 
