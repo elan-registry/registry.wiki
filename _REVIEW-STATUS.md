@@ -23,6 +23,14 @@ This page tracks which wiki pages have been reviewed for content accuracy. Forma
 |------|--------|-------|
 | [Registry-Installation](Registry-Installation) | ⚠️ Needs Review | Installation and setup guide |
 
+### Admin Dashboard & Configuration
+
+| Page | Status | Notes |
+|------|--------|-------|
+| [UserSpice-Admin-Dashboard](UserSpice-Admin-Dashboard) | ⚠️ Needs Review | Dashboard overview and key admin sections |
+| [Page-Manager](Page-Manager) | ⚠️ Needs Review | Page registration, URLs, and access control |
+| [Database-Driven-Menus](Database-Driven-Menus) | ⚠️ Needs Review | Classic Navigation system with logged-in/anonymous entries |
+
 ### Implementation Guides (How to Build)
 
 | Page | Status | Notes |
@@ -68,8 +76,12 @@ Consolidated into [Customization-and-Integration-Patterns](Customization-and-Int
 
 ## Summary
 
-**Pages Reviewed**: 0 / 13
-**Pages Needing Review**: 13
+**Pages Reviewed**: 2 / 16
+- Home.md ✅
+- UserSpice-Services-and-Core-Concepts.md ✅
+
+**Pages Needing Review**: 14
+**New Pages Added**: 3 (Admin Dashboard section)
 **Pages Consolidated**: 3 (deleted, content merged)
 **Specialized Reference Pages**: 2 (kept as-is)
 

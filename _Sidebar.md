@@ -14,6 +14,11 @@
 - [Understanding the Page Framework](Understanding-the-Page-Framework) - How pages work
 - [Page Security and Access Control](Page-Security-and-Access-Control) - Security model and best practices
 
+## Admin Dashboard and Configuration
+- [UserSpice Admin Dashboard](UserSpice-Admin-Dashboard) - Dashboard overview and sections
+- [Page Manager](Page-Manager) - Page registration and access control
+- [Database-Driven Menus](Database-Driven-Menus) - Classic navigation system
+
 ## Development Patterns
 - [Customization and Integration Patterns](Customization-and-Integration-Patterns) - How to extend safely
 - [Development-Patterns](Development-Patterns) - Workflows and standards
