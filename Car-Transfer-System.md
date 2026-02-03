@@ -645,6 +645,13 @@ logger((int)$user->data()->id,
        "Approved transfer of car {$carId}");
 ```
 
+### System Logs
+
+All transfer events are recorded in the System Logs view for audit compliance:
+
+<!-- ADD IMAGE: System Logs showing transfer-related entries with Type, Note, User, Date, and Data columns -->
+![System Logs - Transfer Audit Trail](https://github.com/user-attachments/assets/[ADD_ASSET_ID_HERE])
+
 ## Related Pages
 
 - [Page Manager](Page-Manager) - Where admins review transfer requests

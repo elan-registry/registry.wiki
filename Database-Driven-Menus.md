@@ -15,6 +15,13 @@ Classic Menu is a database table where navigation items are stored. Each row rep
 
 **Key principle**: Navigation is data-driven. Change the database, change the menus on your site instantly.
 
+### Classic Menu Admin Interface
+
+The Classic Menu admin shows all menu items in a database table with columns for Label, Parent, Link, Logged In status, Display Order, and Icon:
+
+<!-- ADD IMAGE: Classic Menu listing showing all menu items with their properties -->
+![Classic Menu Listing](https://github.com/user-attachments/assets/[ADD_ASSET_ID_HERE])
+
 ## Why Classic Menu Matters for Elan Registry
 
 Elan Registry uses Classic Menu to show different navigation to different audiences:
@@ -193,6 +200,13 @@ Authorized Groups:  0
 **Result**:
 - Anonymous visitors see "Contact Us" → `/contact.php` at position 6
 - Logged-in users see "Contact Us" → `/dashboard/contact.php?tracking=1` at position 3.5
+
+### Editing a Menu Item
+
+Individual menu items are edited through a form interface showing all configurable properties:
+
+<!-- ADD IMAGE: Menu item edit dialog showing Parent, Dropdown, Authorized Groups, Logged In checkbox, Display Order, Label, Link, Icon Class fields -->
+![Menu Entry Edit Dialog](https://github.com/user-attachments/assets/[ADD_ASSET_ID_HERE])
 
 ## Menu Configuration in Elan Registry
 
