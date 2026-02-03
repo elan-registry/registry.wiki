@@ -1,10 +1,10 @@
 # UserSpice Integration Overview
 
-Welcome to the Elan Registry UserSpice Integration Wiki! This wiki provides comprehensive documentation on how the Elan Registry application uses the UserSpice authentication framework.
+This wiki provides documentation on how the Elan Registry application uses the UserSpice authentication framework.
 
 ## What This Wiki Is For
 
-This wiki is designed to help **human developers** understand:
+This wiki is designed to help **developers** understand:
 - How UserSpice is integrated into the Elan Registry codebase
 - Core UserSpice concepts and Elan Registry patterns
 - How pages initialize, authenticate, and authorize access
