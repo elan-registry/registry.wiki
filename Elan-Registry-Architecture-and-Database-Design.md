@@ -307,147 +307,20 @@ if ($method === 'POST') {
 }
 ```
 
-## Transfer Workflow
+## Ownership Transfer System
 
-Ownership transfer is a multi-step workflow:
+Car ownership transfers in Elan Registry use a multi-step workflow with approval from the current owner and audit tracking. The system ensures consent, maintains data integrity, and provides administrative oversight for edge cases.
 
-### Step 1: Request Initiation
+**For detailed information about the transfer process, validation, implementation patterns, and examples**: See [Car Transfer System](Car-Transfer-System)
 
-A new owner submits a transfer request:
-- Request stored in `car_transfer_requests` table
-- Unique security token generated
-- Status set to "pending"
-- Current owner is notified
+## Important: Users vs Owners Terminology
 
-```
-New Owner
-    ↓
-Submits Transfer Request
-    ↓
-System Creates Token
-    ↓
-Stores in car_transfer_requests
-    ↓
-Current Owner Notified
-```
+Elan Registry distinguishes between **Users** (UserSpice authentication) and **Owners** (business domain car registry). This distinction is critical for understanding the codebase correctly.
 
-### Step 2: Current Owner Review
+**Users** = Authentication & Sessions (UserSpice framework)
+**Owners** = Car Registry Participants (Business domain)
 
-Current owner can approve or deny:
-- Receives notification with link
-- Reviews request details
-- Approves or denies with optional reason
-- Response is recorded with timestamp
-
-### Step 3: Admin Overview (Optional)
-
-Administrators can review pending transfers:
-- View all pending transfer requests
-- Add administrative notes
-- Manually approve or deny
-- Mark as completed
-
-### Step 4: Completion
-
-On approval:
-1. Car ownership transferred to new owner
-2. Car data updated with submitted information
-3. Request status changed to "completed"
-4. All changes logged to audit trails
-5. Historical records created
-
-```
-Approval
-    ↓
-Transfer Car Ownership
-    ↓
-Update Car Data
-    ↓
-Update car_transfer_requests Status
-    ↓
-Create Historical Records
-    ↓
-Log to Audit Trail
-```
-
-### Transfer Request Data
-
-The `car_transfer_requests` table stores:
-
-| Field | Purpose |
-|-------|---------|
-| `id` | Request identifier |
-| `status` | pending, completed, denied |
-| `requesting_user_id` | User requesting transfer |
-| `car_id` | Car being transferred |
-| `security_token` | Unique validation token |
-| `token_expires_at` | Token expiration time |
-| `submitted_data` | JSON snapshot of car data |
-| `admin_notes` | Optional admin comments |
-| `denial_reason` | Why it was denied |
-| `timestamps` | created_at, updated_at, approved_at, denied_at |
-
-### Transfer Status Values
-
-The `status` field in `car_transfer_requests` has three valid values:
-
-| Status | Meaning | Can Transition To | Notes |
-| ---- | ---- | ---- | ---- |
-| `pending` | Awaiting current owner approval | completed, denied | Initial state when request created |
-| `completed` | Transfer approved and executed | (none) | Final state - car ownership transferred |
-| `denied` | Transfer rejected by owner or admin | (none) | Final state - owner declined transfer |
-
-A transfer request cannot move backward (e.g., from completed back to pending). Once in a final state (completed or denied), it remains unchanged in the database for audit purposes.
-
-## Terminology: Users vs Owners
-
-This is critical for understanding the codebase:
-
-### Users = Authentication Context
-
-**What it is**: An account in the UserSpice authentication system
-
-**Where**: `users` table, `$user` global variable
-
-**Used for**: Login, sessions, permissions
-
-```php
-if ($user->isLoggedIn()) {
-    $userId = (int)$user->data()->id;
-}
-```
-
-### Owners = Business Domain
-
-**What it is**: A car registry participant (may or may not be a User)
-
-**Where**: Business logic, UI labels, car ownership context
-
-**Used for**: Car registry operations, "who owns this car?"
-
-```php
-$owner = getUserWithProfile($carData->owner_id);
-echo "Car owned by {$owner->fname}";
-```
-
-### How to Use Correctly
-
-```php
-// ✅ CORRECT: UserSpice context uses "user" terminology
-$user = new User();  // UserSpice class
-if ($user->isLoggedIn()) { }
-
-// ✅ CORRECT: Business logic uses "owner" terminology
-$owner = new ElanRegistryOwner($userId);
-$ownerData = $owner->data();
-
-// ✅ CORRECT: Database queries use table names
-$result = $db->query("SELECT * FROM users WHERE id = ?", [$userId]);
-
-// ✅ CORRECT: UI labels use "owner"
-echo "<h3>Car Owner Information</h3>";
-echo "<button>Contact Owner</button>";
-```
+**For detailed explanation, usage patterns, and practical examples**: See [Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept)
 
 ## Path Management (z_us_root.php)
 
@@ -615,9 +488,9 @@ Now that you understand the architecture:
 
 ---
 
-**Last Updated**: 2026-02-02
+**Last Updated**: 2026-02-03
 **Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed
+**Content-Review-Status**: Updated
 
 **Previous**: [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts) | **Home**: [Home](Home) | **Next**: [Registry Installation](Registry-Installation)

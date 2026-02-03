@@ -17,6 +17,7 @@
 ## Admin Dashboard and Configuration
 - [UserSpice Admin Dashboard](UserSpice-Admin-Dashboard) - Dashboard overview and sections
 - [Page Manager](Page-Manager) - Page registration and access control
+- [Car Transfer System](Car-Transfer-System) - Ownership transfer workflow and implementation
 - [Database-Driven Menus](Database-Driven-Menus) - Classic navigation system
 
 ## Development Patterns
