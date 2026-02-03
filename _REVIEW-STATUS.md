@@ -14,37 +14,37 @@ This page tracks which wiki pages have been reviewed for content accuracy. Forma
 
 | Page | Status | Notes |
 |------|--------|-------|
-| [UserSpice-Services-and-Core-Concepts](UserSpice-Services-and-Core-Concepts.md) | ⚠️ Needs Review | AI-generated guide to UserSpice architecture |
-| [Elan-Registry-Architecture-and-Database-Design](Elan-Registry-Architecture-and-Database-Design.md) | ⚠️ Needs Review | Architecture overview, recently expanded directory structure section |
+| [UserSpice-Services-and-Core-Concepts](UserSpice-Services-and-Core-Concepts) | ⚠️ Needs Review | AI-generated guide to UserSpice architecture |
+| [Elan-Registry-Architecture-and-Database-Design](Elan-Registry-Architecture-and-Database-Design) | ⚠️ Needs Review | Architecture overview, recently expanded directory structure section |
 
 ### Setup (Installation & Prerequisites)
 
 | Page | Status | Notes |
 |------|--------|-------|
-| [Registry-Installation](Registry-Installation.md) | ⚠️ Needs Review | Installation and setup guide |
+| [Registry-Installation](Registry-Installation) | ⚠️ Needs Review | Installation and setup guide |
 
 ### Implementation Guides (How to Build)
 
 | Page | Status | Notes |
 |------|--------|-------|
-| [Understanding-the-Page-Framework](Understanding-the-Page-Framework.md) | ⚠️ Needs Review | Page framework and request handling |
-| [Page-Security-and-Access-Control](Page-Security-and-Access-Control.md) | ⚠️ Needs Review | Security model and permission system |
-| [Customization-and-Integration-Patterns](Customization-and-Integration-Patterns.md) | ⚠️ Needs Review | Best practices for extending the system |
-| [Development-Patterns](Development-Patterns.md) | ⚠️ Needs Review | Code patterns and conventions |
-| [Developer-Tools](Developer-Tools.md) | ⚠️ Needs Review | Development tools and debugging |
+| [Understanding-the-Page-Framework](Understanding-the-Page-Framework) | ⚠️ Needs Review | Page framework and request handling |
+| [Page-Security-and-Access-Control](Page-Security-and-Access-Control) | ⚠️ Needs Review | Security model and permission system |
+| [Customization-and-Integration-Patterns](Customization-and-Integration-Patterns) | ⚠️ Needs Review | Best practices for extending the system |
+| [Development-Patterns](Development-Patterns) | ⚠️ Needs Review | Code patterns and conventions |
+| [Developer-Tools](Developer-Tools) | ⚠️ Needs Review | Development tools and debugging |
 
 ### Reference & Utility
 
 | Page | Status | Notes |
 |------|--------|-------|
-| [Quick-Reference](Quick-Reference.md) | ⚠️ Needs Review | Code snippets and common tasks |
-| [Troubleshooting-Guide](Troubleshooting-Guide.md) | ⚠️ Needs Review | Common problems and solutions |
-| [Home](Home.md) | ⚠️ Needs Review | Landing page and navigation hub |
+| [Quick-Reference](Quick-Reference) | ⚠️ Needs Review | Code snippets and common tasks |
+| [Troubleshooting-Guide](Troubleshooting-Guide) | ⚠️ Needs Review | Common problems and solutions |
+| [Home](Home) | ⚠️ Needs Review | Landing page and navigation hub |
 
 ### Consolidated Pages
 
-Consolidated into [Customization-and-Integration-Patterns](Customization-and-Integration-Patterns.md):
-- **Architecture.md** (deleted) - Content merged into [Elan-Registry-Architecture-and-Database-Design](Elan-Registry-Architecture-and-Database-Design.md)
+Consolidated into [Customization-and-Integration-Patterns](Customization-and-Integration-Patterns):
+- **Architecture.md** (deleted) - Content merged into [Elan-Registry-Architecture-and-Database-Design](Elan-Registry-Architecture-and-Database-Design)
 - **Integration.md** (deleted) - Geocoding, admin interface, owner search patterns merged
 - **Plugins-and-Customization.md** (deleted) - Plugin system and custom loader patterns merged
 
@@ -52,8 +52,8 @@ Consolidated into [Customization-and-Integration-Patterns](Customization-and-Int
 
 | Page | Status | Notes |
 |------|--------|-------|
-| [Navigation-and-Menus](Navigation-and-Menus.md) | ⚠️ Needs Review | Specialized guide to menu system and database-driven menus |
-| [Users-Profiles-and-the-Owner-Concept](Users-Profiles-and-the-Owner-Concept.md) | ⚠️ Needs Review | Foundational concepts for User vs Owner terminology |
+| [Navigation-and-Menus](Navigation-and-Menus) | ⚠️ Needs Review | Specialized guide to menu system and database-driven menus |
+| [Users-Profiles-and-the-Owner-Concept](Users-Profiles-and-the-Owner-Concept) | ⚠️ Needs Review | Foundational concepts for User vs Owner terminology |
 
 ### System Files (Not Reviewed)
 
