@@ -41,15 +41,19 @@ This page tracks which wiki pages have been reviewed for content accuracy. Forma
 | [Troubleshooting-Guide](Troubleshooting-Guide.md) | ⚠️ Needs Review | Common problems and solutions |
 | [Home](Home.md) | ⚠️ Needs Review | Landing page and navigation hub |
 
-### Legacy/Reference (Old Content)
+### Consolidated Pages
+
+Consolidated into [Customization-and-Integration-Patterns](Customization-and-Integration-Patterns.md):
+- **Architecture.md** (deleted) - Content merged into [Elan-Registry-Architecture-and-Database-Design](Elan-Registry-Architecture-and-Database-Design.md)
+- **Integration.md** (deleted) - Geocoding, admin interface, owner search patterns merged
+- **Plugins-and-Customization.md** (deleted) - Plugin system and custom loader patterns merged
+
+### Specialized Reference Pages (Keep As-Is)
 
 | Page | Status | Notes |
 |------|--------|-------|
-| [Architecture](Architecture.md) | 🔧 N/A | Deprecated—use [Elan-Registry-Architecture-and-Database-Design](Elan-Registry-Architecture-and-Database-Design.md) instead |
-| [Integration](Integration.md) | 🔧 N/A | Deprecated—use newer implementation guides instead |
-| [Navigation-and-Menus](Navigation-and-Menus.md) | 🔧 N/A | Legacy content |
-| [Users-Profiles-and-the-Owner-Concept](Users-Profiles-and-the-Owner-Concept.md) | 🔧 N/A | Legacy content—consolidate with UserSpice Services page |
-| [Plugins-and-Customization](Plugins-and-Customization.md) | 🔧 N/A | Legacy content—consolidate with Customization-and-Integration-Patterns |
+| [Navigation-and-Menus](Navigation-and-Menus.md) | ⚠️ Needs Review | Specialized guide to menu system and database-driven menus |
+| [Users-Profiles-and-the-Owner-Concept](Users-Profiles-and-the-Owner-Concept.md) | ⚠️ Needs Review | Foundational concepts for User vs Owner terminology |
 
 ### System Files (Not Reviewed)
 
@@ -93,7 +97,8 @@ This page tracks which wiki pages have been reviewed for content accuracy. Forma
 
 **Pages Reviewed**: 0 / 13
 **Pages Needing Review**: 13
-**Legacy/Deprecated**: 5
+**Pages Consolidated**: 3 (deleted, content merged)
+**Specialized Reference Pages**: 2 (kept as-is)
 
 ---
 

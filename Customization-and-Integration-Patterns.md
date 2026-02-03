@@ -696,6 +696,355 @@ try {
 9. **Owner Data**: Update source (users/profiles), triggers handle sync
 10. **Plugin System**: Use plugins for optional features
 
+## Plugin System
+
+### What is a Plugin?
+
+A plugin extends UserSpice functionality by:
+- Adding new functions
+- Overriding default behavior
+- Hooking into page initialization
+- Adding settings to admin panel
+
+### Plugin Structure
+
+Each plugin is a directory with:
+
+```
+/usersc/plugins/pluginname/
+├── info.xml           ← Plugin metadata
+├── override.php       ← Override UserSpice defaults
+├── functions.php      ← Custom functions
+├── footer.php         ← Footer injection (javascript, etc)
+└── icon.jpg           ← Admin panel icon
+```
+
+### info.xml - Plugin Metadata
+
+**Location**: `plugins/pluginname/info.xml`
+
+**Purpose**: Describe plugin to UserSpice
+
+**Example**:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin>
+  <name>Recaptcha</name>
+  <author>UserSpice Team</author>
+  <website>https://userspice.com</website>
+  <version>1.0</version>
+  <description>Add Google reCaptcha to login and registration forms</description>
+  <permissions>
+    <permission name="manage_recaptcha">Manage reCaptcha Settings</permission>
+  </permissions>
+  <settings>
+    <setting name="recaptcha_site_key">Site Key</setting>
+    <setting name="recaptcha_secret_key">Secret Key</setting>
+  </settings>
+</plugin>
+```
+
+### Enabling Plugins
+
+**File**: `/usersc/plugins.ini.php`
+
+**Example**:
+```php
+<?php
+// List of enabled plugins
+return [
+    'recaptcha' => true,
+    'sendinblue' => true,
+    'hooker' => true,
+];
+?>
+```
+
+**To Enable**: Set plugin value to `true`
+**To Disable**: Set plugin value to `false`
+
+### Plugin Loading Sequence
+
+1. UserSpice loads `plugins.ini.php`
+2. For each enabled plugin:
+   - Load `info.xml`
+   - Include `functions.php` (if exists)
+   - Include `override.php` (if exists)
+   - Include `footer.php` during page footer (if exists)
+3. Custom functions available throughout application
+
+### Elan Registry Installed Plugins
+
+| Plugin | Purpose |
+|--------|---------|
+| `autoassignun` | Auto-assign usernames from email |
+| `getsettings` | Load app settings from database |
+| `hooker` | Hook system for extensibility |
+| `recaptcha` | Google reCaptcha for forms |
+| `sendinblue` | Email service integration |
+
+## Custom Loader Pattern
+
+### Purpose
+
+Site-wide initialization that runs on **every page request**.
+
+### Location
+
+**File**: `/usersc/includes/loader.php`
+
+**Purpose**: Custom initialization hooks before template renders
+
+### Example: Custom Loader
+
+```php
+<?php
+// /usersc/includes/loader.php
+
+// This runs on every page request
+
+// Example 1: Set up custom globals
+if (isset($user)) {
+    // User is loaded, do something
+    define('CURRENT_USER_ID', (int)$user->data()->id);
+}
+
+// Example 2: Initialize services
+// (don't echo - no output allowed here!)
+
+// Example 3: Check conditions
+// (common checks that apply to all pages)
+?>
+```
+
+### ⚠️ CRITICAL: No Echo in Loader!
+
+**WRONG ❌**:
+```php
+<?php
+echo "Loader running";  // ❌ BREAKS PAGES!
+?>
+```
+
+**CORRECT ✅**:
+```php
+<?php
+// Silent execution only - no output
+define('MY_CONSTANT', 'value');
+$_SESSION['check'] = true;
+?>
+```
+
+## Advanced Owner Management Patterns
+
+### Geocoding System
+
+**Automatic Location Geocoding:**
+
+- Location updates automatically trigger Google Maps API geocoding
+- Coordinates are automatically populated when city/state/country is provided
+- Admin interface provides visual feedback for geocoding success/failure
+- Failed geocoding preserves existing coordinates and shows clear error messages
+
+```php
+// ✅ Location updates with automatic geocoding
+$owner = new ElanRegistryOwner($userId);
+$owner->update([
+    'id' => $userId,
+    'city' => 'Portland',
+    'state' => 'Oregon',
+    'country' => 'United States',
+    'csrf' => Token::generate()
+]);
+// Coordinates automatically populated via Google Maps API
+```
+
+**Geocoding Configuration:**
+
+- API key stored in settings table as `elan_google_geo_key`
+- Geocoding class: `usersc/classes/LocationGeocoder.php` (internal-only)
+- Public API: `ElanRegistryOwner::geocodeAddress()` static method
+- Coordinates rounded to 4 decimal places (~11 meter accuracy)
+- Failed requests are logged for troubleshooting
+
+### Admin Interface Structure
+
+**Consolidated Management Interface:**
+
+- **Location**: `app/admin/manage-consolidated.php`
+- **Purpose**: Unified admin interface for all registry management tasks
+- **Tabs Available**:
+  - **Car/Owner Relationships**: Transfer requests and ownership management
+  - **Manage Cars**: Car data quality issues and duplicate detection
+  - **Owner Management**: Owner profiles with search and quality reports
+  - **System Maintenance**: Database cleanup and maintenance tasks
+  - **Settings**: Configuration management
+  - **Account Cleanup**: User account management
+
+**Quality Badge System:**
+
+- Dynamic badges show issue counts on relevant tabs
+- Owner Management tab shows owner-specific quality issues
+- Manage Cars tab shows car-specific quality issues
+- Badges update in real-time based on database state
+
+**Owner Management Features:**
+
+- Advanced search with UNION-based prioritization (exact matches first)
+- Real-time geocoding feedback with visual indicators
+- Profile quality scoring and completion tracking
+- Bulk location synchronization to owned cars
+
+### Owner Profile Access
+
+```php
+// ✅ PREFERRED: Use existing custom function for complete owner data
+$owner = getUserWithProfile($userId);
+if ($owner) {
+    echo "Owner: {$owner->fname} {$owner->lname}";
+    echo "Location: {$owner->city}, {$owner->state}, {$owner->country}";
+    echo "Coordinates: {$owner->lat}, {$owner->lon}";
+}
+
+// ✅ ACCEPTABLE: When you need additional owner context
+class ElanRegistryOwner {
+    public static function getOwnerProfile(int $userId): ?object {
+        return getUserWithProfile($userId);
+    }
+
+    public function getCarsOwned(): array {
+        return $this->_db->query("SELECT * FROM cars WHERE user_id = ?", [$this->_data->id])->results();
+    }
+}
+```
+
+### Location Updates with Geocoding
+
+```php
+// ✅ CORRECT: Use ElanRegistryOwner geocoding API
+public function updateLocation(array $locationData): bool {
+    // Use static geocoding method
+    $geoResult = ElanRegistryOwner::geocodeAddress(
+        $locationData['city'],
+        $locationData['state'],
+        $locationData['country']
+    );
+
+    // Update profile with geocoded coordinates
+    if (!empty($geoResult)) {
+        $updateFields = array_merge($locationData, $geoResult);
+        return $this->_db->update('profiles', $this->_profileId, $updateFields);
+    }
+
+    return false;
+}
+```
+
+### Owner Search and Management Interface
+
+```php
+// ✅ CORRECT: Admin search functionality
+public function searchOwners(string $searchTerm): array {
+    $searchTerm = '%' . $searchTerm . '%';
+
+    return $this->_db->query(
+        "SELECT u.id, u.fname, u.lname, u.email,
+                p.city, p.state, p.country
+         FROM users u
+         LEFT JOIN profiles p ON u.id = p.user_id
+         WHERE u.fname LIKE ? OR u.lname LIKE ? OR u.email LIKE ?
+            OR p.city LIKE ? OR p.state LIKE ?
+         ORDER BY u.lname, u.fname",
+        [$searchTerm, $searchTerm, $searchTerm,
+         $searchTerm, $searchTerm]
+    )->results();
+}
+```
+
+### Data Quality Integration
+
+```php
+// ✅ CORRECT: Profile completeness scoring
+public function getProfileQualityScore(): float {
+    $owner = $this->data();
+    $totalFields = 7;
+    $completedFields = 0;
+
+    if (!empty($owner->fname))
+        $completedFields++;
+    if (!empty($owner->lname))
+        $completedFields++;
+    if (!empty($owner->email))
+        $completedFields++;
+    if (!empty($owner->city))
+        $completedFields++;
+    if (!empty($owner->state))
+        $completedFields++;
+    if (!empty($owner->country))
+        $completedFields++;
+    if (!empty($owner->lat) && !empty($owner->lon))
+        $completedFields++;
+
+    return round(($completedFields / $totalFields) * 100, 1);
+}
+```
+
+## Update Procedures
+
+### When UserSpice Updates
+
+1. **Before Update**: Backup `/usersc/` directory
+2. **Update `/users/`**: UserSpice updates this directory
+3. **Test thoroughly**: Check all customizations still work
+4. **Check for breaking changes**: Review UserSpice release notes
+
+### Handling Breaking Changes
+
+If UserSpice update breaks your customization:
+
+1. **Identify issue**: Which feature broke?
+2. **Check release notes**: Was API changed?
+3. **Update custom code**: Adapt to new API
+4. **Test**: Verify fix works
+5. **Document**: Note what changed
+
+## Migration Patterns
+
+### Migrating from Global Variables to Custom Functions
+
+**Before** (❌ Old Pattern):
+```php
+// Direct global access scattered throughout code
+global $user, $db, $settings;
+$userId = (int)$user->data()->id;
+```
+
+**After** (✅ New Pattern):
+```php
+// Use helper function
+$userId = currentUserId();
+```
+
+### Migrating from Scattered Functions to Services
+
+**Before** (❌ Old Pattern):
+```php
+// Random helper functions everywhere
+function getCars() { ... }
+function getCarById() { ... }
+function createCar() { ... }
+```
+
+**After** (✅ New Pattern):
+```php
+// Organized service class
+class CarService {
+    public function getCars() { ... }
+    public function getCarById() { ... }
+    public function createCar() { ... }
+}
+```
+
 ---
 
 **Last Updated**: 2026-02-02
