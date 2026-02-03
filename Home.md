@@ -1,6 +1,6 @@
 # Welcome to the Elan Registry Wiki
 
-This wiki provides comprehensive documentation for developers working with the Elan Registry application, which uses the UserSpice authentication framework.
+This wiki provides documentation for developers working with the Elan Registry application, which uses the UserSpice authentication framework.
 
 ## What This Wiki Is For
 
