@@ -82,8 +82,9 @@ Consolidated into [Customization-and-Integration-Patterns](Customization-and-Int
 - UserSpice-Services-and-Core-Concepts.md ✅
 - Elan-Registry-Architecture-and-Database-Design.md ✅
 
-**Pages Needing Review**: 14
+**Pages Needing Review**: 14 (includes new pages with image placeholders)
 **New Pages Added**: 4 (Admin Dashboard section + Transfer System)
+**Pages with Image Placeholders Added**: 3 (Page-Manager, Database-Driven-Menus, Car-Transfer-System)
 **Pages Consolidated**: 3 (deleted, content merged)
 **Specialized Reference Pages**: 2 (kept as-is)
 
