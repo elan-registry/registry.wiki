@@ -8,7 +8,7 @@ This is the GitHub wiki for the **Elan Registry** application, a PHP application
 
 ## Repository Structure
 
-```
+```text
 elanregistry.wiki/
 ├── Home.md                                    ← Landing page
 ├── WIKI-WORKFLOW.md                          ← REQUIRED: Read this for editing workflow
@@ -85,9 +85,11 @@ All wiki pages follow these conventions:
 ### Markdown Standards
 
 All files must:
+
 - Use clean markdown with proper formatting
 - Pass markdown linting (no extra blank lines, table alignment, etc.)
 - Include proper footer metadata:
+
   ```markdown
   ---
 
@@ -225,7 +227,7 @@ See WIKI-WORKFLOW.md for detailed conflict resolution procedures.
 
 ## Integration with Main Repository
 
-This wiki documents the **main Elan Registry repository** at https://github.com/unibrain1/elanregistry
+This wiki documents the **main Elan Registry repository** at [https://github.com/unibrain1/elanregistry](https://github.com/unibrain1/elanregistry)
 
 Cross-references point to:
 - Development docs: `/docs/development/` (ARCHITECTURE.md, INTEGRATION.md, etc.)
