@@ -600,5 +600,4 @@ Now that you understand the architecture:
 **Applies to Versions**: v2.13.0 - v2.14.x
 **UserSpice Version**: 5.3.x
 
-**Previous**: [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)
-**Next**: [Customization and Integration Patterns](Customization-and-Integration-Patterns)
+**Previous**: [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts) | **Home**: [Home](Home) | **Next**: [Understanding the Page Framework](Understanding-the-Page-Framework)

@@ -702,5 +702,4 @@ try {
 **Applies to Versions**: v2.13.0 - v2.14.x
 **UserSpice Version**: 5.3.x
 
-**Previous**: [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)
-**Next**: [Understanding the Page Framework](Understanding-the-Page-Framework)
+**Previous**: [Page Security and Access Control](Page-Security-and-Access-Control) | **Home**: [Home](Home) | **Next**: [Development-Patterns](Development-Patterns)

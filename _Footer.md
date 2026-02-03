@@ -2,7 +2,7 @@
 
 **Elan Registry UserSpice Integration Wiki**
 
-| [Home](Home) | [Services](UserSpice-Services-and-Core-Concepts) | [Architecture](Elan-Registry-Architecture-and-Database-Design) | [Patterns](Customization-and-Integration-Patterns) | [Framework](Understanding-the-Page-Framework) | [Security](Page-Security-and-Access-Control) |
+| [Home](Home) | [Getting Started](Getting-Started) | [Services](UserSpice-Services-and-Core-Concepts) | [Architecture](Elan-Registry-Architecture-and-Database-Design) | [Framework](Understanding-the-Page-Framework) | [Security](Page-Security-and-Access-Control) | [Patterns](Customization-and-Integration-Patterns) | [Development](Development-Patterns) | [Tools](Developer-Tools) | [Quick Ref](Quick-Reference) | [Help](Troubleshooting-Guide) |
 
 **Repository**: [Elan Registry on GitHub](https://github.com/unibrain1/elanregistry)
 **Issue**: [#566 - UserSpice Framework Documentation](https://github.com/unibrain1/elanregistry/issues/566)
