@@ -22,19 +22,23 @@ Start here and follow the suggested reading order below. It's designed to take y
 1. **[Getting-Started](Getting-Started)** - Installation, prerequisites, and setup
 
 **Core Concepts** (understand what you're working with):
+
 2. **[UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)** - What UserSpice provides
 3. **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** - System structure and data flow
 
 **Implementation** (how pages work):
+
 4. **[Understanding the Page Framework](Understanding-the-Page-Framework)** - Page initialization and patterns
 5. **[Page Security and Access Control](Page-Security-and-Access-Control)** - Permissions and security
 
 **Building Features** (how to write code):
+
 6. **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** - Safe customization practices
 7. **[Development-Patterns](Development-Patterns)** - Workflows, standards, and best practices
 8. **[Developer-Tools](Developer-Tools)** - Static analysis and code quality tools
 
 **Reference** (look things up):
+
 9. **[Quick-Reference](Quick-Reference)** - Code snippets and common patterns
 10. **[Troubleshooting-Guide](Troubleshooting-Guide)** - Solutions to common problems
 
