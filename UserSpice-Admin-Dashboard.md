@@ -2,6 +2,8 @@
 
 The UserSpice Admin Dashboard is the control center for system administration. It provides consolidated management of pages, permissions, navigation menus, and system logs. Understanding how the dashboard works is essential for both administrators who maintain the system and developers who build features.
 
+<img width="1262" height="613" alt="Screenshot 2026-02-03 at 7 45 31 AM" src="https://github.com/user-attachments/assets/cde0a0f1-f61c-4c08-8c2c-7cb165bd83fa" />
+
 ## What Is the Admin Dashboard?
 
 The Admin Dashboard is a set of interconnected administration tools that let you:
