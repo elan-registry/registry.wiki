@@ -636,7 +636,7 @@ logger(
 - `LogCategories::LOG_CATEGORY_TRANSFER_REQUEST` - Transfer requested
 - `LogCategories::LOG_CATEGORY_ERROR` - Error occurred
 
-See [LOG_CATEGORIES.md](../docs/development/LOG_CATEGORIES.md) for complete list.
+See [LOG_CATEGORIES.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/LOG_CATEGORIES.md) for complete list.
 
 ### Denied Access Logs
 

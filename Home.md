@@ -49,10 +49,10 @@ This wiki focuses on **concepts and understanding**. For specific function signa
 | Need | Location | Use When |
 | ---- | ---- | ---- |
 | Understanding "why" | This wiki | Learning concepts and architecture |
-| Function signatures | [USERSPICE_FUNCTIONS.md](../docs/development/USERSPICE_FUNCTIONS.md) | Looking up how to call a function |
-| Code patterns | [INTEGRATION.md](../docs/development/INTEGRATION.md) | Implementing features |
-| Database schema | [DATABASE.md](../docs/development/DATABASE.md) | Understanding data structure |
-| Debugging issues | [PAGE_LOADING_FLOW.md](../docs/development/PAGE_LOADING_FLOW.md) | Troubleshooting initialization |
+| Function signatures | [USERSPICE_FUNCTIONS.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md) | Looking up how to call a function |
+| Code patterns | [INTEGRATION.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/INTEGRATION.md) | Implementing features |
+| Database schema | [DATABASE.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/DATABASE.md) | Understanding data structure |
+| Debugging issues | [PAGE_LOADING_FLOW.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/PAGE_LOADING_FLOW.md) | Troubleshooting initialization |
 
 ## Quick Navigation
 
@@ -82,7 +82,7 @@ This wiki focuses on **concepts and understanding**. For specific function signa
 - **How to understand UserSpice**: See [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)
 - **How pages work**: See [Understanding the Page Framework](Understanding-the-Page-Framework)
 - **How to write code**: See [Development-Patterns](Development-Patterns)
-- **Function reference**: See [USERSPICE_FUNCTIONS.md](../docs/development/USERSPICE_FUNCTIONS.md)
+- **Function reference**: See [USERSPICE_FUNCTIONS.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
 - **Official UserSpice docs**: [UserSpice Knowledge Base](https://userspice.com/kb/)
 - **How to edit this wiki**: See [WIKI-WORKFLOW](WIKI-WORKFLOW) - Local and GitHub editing guide
 

@@ -245,11 +245,11 @@ See WIKI-WORKFLOW.md for detailed conflict resolution procedures.
 This wiki documents the **main Elan Registry repository** at [https://github.com/unibrain1/elanregistry](https://github.com/unibrain1/elanregistry)
 
 Cross-references point to:
-- Development docs: `/docs/development/` (ARCHITECTURE.md, INTEGRATION.md, etc.)
+- Development docs:https://github.com/unibrain1/elanregistry/blob/master/docs/development/` (ARCHITECTURE.md, INTEGRATION.md, etc.)
 - Function references: `USERSPICE_FUNCTIONS.md`
 - Code examples: Actual files in `/app/`, `/usersc/`, etc.
 
-Links use: `[text](../docs/development/FILE.md)` format to reference main repo docs.
+Links use: `[text](https://github.com/unibrain1/elanregistry/blob/master/docs/development/FILE.md)` format to reference main repo docs.
 
 ## AI Assistant Context
 

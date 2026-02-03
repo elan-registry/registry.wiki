@@ -617,9 +617,9 @@ This page contains solutions to common problems developers encounter when workin
 **If you still can't find the answer**:
 
 1. Check repository documentation:
-   - [PAGE_LOADING_FLOW.md](../docs/development/PAGE_LOADING_FLOW.md) - Detailed initialization sequence
-   - [ENVIRONMENT.md](../docs/development/ENVIRONMENT.md) - Configuration guide
-   - [CODING_STANDARDS.md](../docs/development/CODING_STANDARDS.md) - Code quality standards
+   - [PAGE_LOADING_FLOW.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/PAGE_LOADING_FLOW.md) - Detailed initialization sequence
+   - [ENVIRONMENT.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/ENVIRONMENT.md) - Configuration guide
+   - [CODING_STANDARDS.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/CODING_STANDARDS.md) - Code quality standards
 
 2. Search GitHub Issues:
    - [elanregistry issues](https://github.com/unibrain1/elanregistry/issues)

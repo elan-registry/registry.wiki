@@ -461,10 +461,10 @@ sessionValMessages($errors, [], null);
 ## References
 
 - **Full Documentation**: [Home](Home)
-- **Database Operations**: [Database Documentation](../docs/development/DATABASE.md)
-- **Function Reference**: [USERSPICE_FUNCTIONS.md](../docs/development/USERSPICE_FUNCTIONS.md)
+- **Database Operations**: [Database Documentation](https://github.com/unibrain1/elanregistry/blob/master/docs/development/DATABASE.md)
+- **Function Reference**: [USERSPICE_FUNCTIONS.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
 - **Security**: [Page Security and Access Control](Page-Security-and-Access-Control)
-- **Classes**: [CLASSES.md](../docs/development/CLASSES.md)
+- **Classes**: [CLASSES.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/CLASSES.md)
 
 ---
 
