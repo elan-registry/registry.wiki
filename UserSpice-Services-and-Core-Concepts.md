@@ -121,6 +121,32 @@ $color = Input::sanitize('body_color');
 $id = (int) Input::get('id');
 ```
 
+**How These Work Together**:
+
+The lifecycle of safe user input handling:
+
+1. **Type Cast First**: Convert to expected type immediately
+   ```php
+   $id = (int) Input::get('id');  // Guarantees integer
+   ```
+
+2. **Validate Format**: Check range, patterns, or required fields
+   ```php
+   if ($id < 1) throw new InvalidArgumentException('ID must be positive');
+   ```
+
+3. **Use in Queries**: Parameterized statements prevent SQL injection
+   ```php
+   $result = $db->query("SELECT * FROM cars WHERE id = ?", [$id]);
+   ```
+
+4. **Sanitize Output**: Before displaying to users
+   ```php
+   echo htmlspecialchars($result->model_name);  // Safe HTML output
+   ```
+
+This three-layer approach (type, validate, parameterize, sanitize) provides defense in depth against common web vulnerabilities.
+
 ### 7. Database Operations (Prepared Statements)
 
 **What it does**: Provides safe database queries with automatic SQL injection prevention.

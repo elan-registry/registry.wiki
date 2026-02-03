@@ -737,7 +737,7 @@ When creating a new protected page, verify:
 
 **Last Updated**: 2026-02-02
 **Applies to Versions**: v2.13.0 - v2.14.x
-**UserSpice Version**: 6.0.3
+**UserSpice Version**: 5.3.x
 
 **Previous**: [Understanding the Page Framework](Understanding-the-Page-Framework)
-**Next**: [Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept)
+**Next**: [Customization and Integration Patterns](Customization-and-Integration-Patterns)

@@ -436,6 +436,19 @@ try {
 }
 ```
 
+**ApiResponse Class**:
+
+The `ApiResponse` class provides consistent JSON responses for AJAX endpoints and API calls. It automatically includes proper HTTP status codes and CSRF tokens for subsequent requests.
+
+Available response methods:
+- `ApiResponse::success(message)` - 200 OK response
+- `ApiResponse::badRequest(message)` - 400 Bad Request (invalid input)
+- `ApiResponse::forbidden(message)` - 403 Forbidden (permission denied)
+- `ApiResponse::notFound(message)` - 404 Not Found (resource doesn't exist)
+- `ApiResponse::serverError(message)` - 500 Server Error (unexpected error)
+
+All responses include a CSRF token in the JSON for protecting subsequent requests. Use `->send()` to output and exit.
+
 **Custom Exception Classes**:
 ```php
 // /usersc/classes/Exceptions/CarNotFoundException.php

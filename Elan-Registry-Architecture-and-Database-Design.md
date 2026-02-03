@@ -368,6 +368,18 @@ The `car_transfer_requests` table stores:
 | `denial_reason` | Why it was denied |
 | `timestamps` | created_at, updated_at, approved_at, denied_at |
 
+### Transfer Status Values
+
+The `status` field in `car_transfer_requests` has three valid values:
+
+| Status | Meaning | Can Transition To | Notes |
+| ---- | ---- | ---- | ---- |
+| `pending` | Awaiting current owner approval | completed, denied | Initial state when request created |
+| `completed` | Transfer approved and executed | (none) | Final state - car ownership transferred |
+| `denied` | Transfer rejected by owner or admin | (none) | Final state - owner declined transfer |
+
+A transfer request cannot move backward (e.g., from completed back to pending). Once in a final state (completed or denied), it remains unchanged in the database for audit purposes.
+
 ## Terminology: Users vs Owners
 
 This is critical for understanding the codebase:

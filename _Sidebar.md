@@ -3,12 +3,14 @@
 ## Getting Started
 - [Home](Home) - Overview & Quick Reference
 
-## Main Topics
-1. [Understanding the Page Framework](Understanding-the-Page-Framework)
-2. [Page Security and Access Control](Page-Security-and-Access-Control)
-3. [Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept)
-4. [Navigation and Menus](Navigation-and-Menus)
-5. [Plugins and Customization](Plugins-and-Customization)
+## Core Concepts
+1. [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)
+2. [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)
+
+## Implementation & Customization
+3. [Customization and Integration Patterns](Customization-and-Integration-Patterns)
+4. [Understanding the Page Framework](Understanding-the-Page-Framework)
+5. [Page Security and Access Control](Page-Security-and-Access-Control)
 
 ## External Resources
 - [Official UserSpice KB](https://userspice.com/kb/)

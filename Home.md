@@ -37,10 +37,7 @@ This wiki is designed to help **developers** understand:
 3. **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** - Application structure, database schema, and transfer workflow
 4. **[Understanding the Page Framework](Understanding-the-Page-Framework)** - How pages initialize and load
 5. **[Page Security and Access Control](Page-Security-and-Access-Control)** - Permissions and authentication in practice
-6. **[Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept)** - Data management and terminology
-7. **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** - Safe customization and code patterns
-8. **[Navigation and Menus](Navigation-and-Menus)** - Menu system
-9. **[Plugins and Customization](Plugins-and-Customization)** - Extending UserSpice
+6. **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** - Safe customization and code patterns
 
 ## What Is UserSpice?
 
