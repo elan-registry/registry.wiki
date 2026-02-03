@@ -648,9 +648,8 @@ logger((int)$user->data()->id,
 ### System Logs
 
 All transfer events are recorded in the System Logs view for audit compliance:
+<img width="1614" height="622" alt="Screenshot 2026-02-03 at 8 32 39 AM" src="https://github.com/user-attachments/assets/284220d7-7b81-4a10-b37f-a6ee14a8b976" />
 
-<!-- ADD IMAGE: System Logs showing transfer-related entries with Type, Note, User, Date, and Data columns -->
-![System Logs - Transfer Audit Trail](https://github.com/user-attachments/assets/[ADD_ASSET_ID_HERE])
 
 ## Related Pages
 
