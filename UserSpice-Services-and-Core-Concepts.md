@@ -1,0 +1,305 @@
+# UserSpice Services and Core Concepts
+
+This page explains what UserSpice is and the core services it provides—before looking at how Elan Registry uses those services.
+
+## What is UserSpice?
+
+[UserSpice](https://userspice.com/) is a lightweight PHP authentication and user management framework. Its design philosophy is "unobtrusive, feature-rich without bloat"—meaning it provides powerful features without forcing complexity on you.
+
+Instead of being a heavy framework that dictates your entire application structure, UserSpice handles authentication and user management while staying out of your way. You can build any kind of application on top of it.
+
+## Core Services UserSpice Provides
+
+### 1. Authentication (Login/Logout)
+
+**What it does**: Manages user login and logout, plus session handling.
+
+**How it works**:
+- User submits username/password
+- UserSpice hashes the password and compares to stored hash
+- If match, creates secure session cookie
+- Session is validated on each page request
+
+**You interact with it via**:
+```php
+// Check if logged in
+if ($user->isLoggedIn()) {
+    $userId = $user->data()->id;
+}
+
+// Logout
+$user->logout();
+```
+
+### 2. Sessions and Remember-Me Cookies
+
+**What it does**: Maintains user sessions across page requests and offers optional "remember me" functionality.
+
+**How it works**:
+- Session cookie is created with secure flags (HttpOnly, Secure, SameSite)
+- Session data stored server-side
+- Optional remember-me cookie for persistent login across browser closes
+- Automatic session restoration when remember-me cookie exists
+
+**Configuration**: Session timeout and remember-me duration configured in database settings.
+
+### 3. Permissions (Non-Hierarchical)
+
+**What it does**: Controls what different users are allowed to do.
+
+**Key concept: Permissions are independent, NOT hierarchical**
+
+```
+❌ WRONG (Hierarchical thinking):
+User Level 1 can do: view
+User Level 2 (Admin) can do: everything + admin stuff
+
+✅ CORRECT (Independent thinking):
+Permission Level 1: Can view cars, edit own profile
+Permission Level 2: Can manage all cars, manage users
+Permission Level 3: Can verify cars, approve transfers
+```
+
+Each permission level is independent—you're not inheriting lower permissions.
+
+**You interact with it via**:
+```php
+// Check if user has specific permission
+if (hasPerm([2])) {  // Admin only
+    // Show admin features
+}
+```
+
+### 4. User Management
+
+**What it does**: Create, find, update, and verify users in the system.
+
+**Includes**:
+- User creation with email verification
+- Email validation
+- Password hashing and validation
+- Finding users by ID, email, or username
+- Permission level assignment
+
+**Database table**: `users`
+- id, username, email, password (hashed), fname, lname, permissions, verified, last_login, created_at
+
+### 5. CSRF Protection (Cross-Site Request Forgery)
+
+**What it does**: Prevents attackers from tricking users into performing unwanted actions.
+
+**How it works**:
+1. Each form gets a unique, session-specific token
+2. Token is embedded in form as hidden field
+3. When form submits, UserSpice validates token matches session
+4. If tokens don't match, request is rejected
+
+**You interact with it via**:
+```php
+// Generate token in form
+<?=Token::generate('form_name')?>
+
+// Validate token before processing
+Token::check('form_name');
+```
+
+### 6. Input Validation and Sanitization
+
+**What it does**: Safely retrieve and validate user input.
+
+**How it works**:
+- `Input::get()` retrieves from GET/POST/PUT
+- `Input::sanitize()` removes potentially dangerous characters
+- Prevents XSS and SQL injection attacks
+
+**You interact with it via**:
+```php
+// Get and sanitize in one step
+$color = Input::sanitize('body_color');
+
+// Type casting for integers
+$id = (int) Input::get('id');
+```
+
+### 7. Database Operations (Prepared Statements)
+
+**What it does**: Provides safe database queries with automatic SQL injection prevention.
+
+**How it works**:
+- Uses PDO prepared statements under the hood
+- Values are automatically escaped
+- You pass data separately from SQL structure
+- Prevents SQL injection attacks
+
+**You interact with it via**:
+```php
+// Safe database query with parameterized values
+$result = $db->query(
+    "SELECT * FROM cars WHERE id = ? AND owner_id = ?",
+    [$carId, $userId]
+);
+```
+
+### 8. Page Registration and Security
+
+**What it does**: Registers pages in the system and controls access at the page level.
+
+**How it works**:
+- Pages must be registered in UserSpice admin
+- Each page can require specific permission levels
+- `securePage()` function checks authentication and permission before allowing page access
+- Failed access attempts are logged to audit trail
+
+**You interact with it via**:
+```php
+// Protect a page - checks login + permission
+if (!securePage($php_self)) {
+    die();  // Stop execution if denied
+}
+```
+
+### 9. Database-Driven Menus
+
+**What it does**: Manages navigation menus through the database instead of hard-coding them.
+
+**How it works**:
+- Menus are stored in `us_menus` table
+- Menu items stored in `us_menu_items` table
+- Each item can have permission restrictions
+- Menu class automatically filters items based on user permissions
+
+**You interact with it via**:
+```php
+// Display a menu
+$menu = new Menu('Main Navigation');
+$menu->display();  // Shows only items user has permission for
+```
+
+### 10. Audit Logging
+
+**What it does**: Records who did what, when, and from where.
+
+**Includes**:
+- Login/logout events
+- Denied access attempts
+- User actions (custom logging)
+- IP address tracking
+- Timestamp recording
+
+**You interact with it via**:
+```php
+logger($userId, LogCategories::LOG_CATEGORY_ACTION, "User did something");
+```
+
+## How UserSpice Differs From Custom Implementations
+
+### Custom Authentication System
+
+If you built authentication yourself, you'd need to:
+- Hash passwords securely (and hope you did it right)
+- Manage sessions (validating on every request)
+- Build permission checking
+- Build CSRF token generation
+- Sanitize all user input
+- Create audit logging
+- All in your own code
+
+**Result**: Lots of code, lots of places for security bugs.
+
+### UserSpice Approach
+
+UserSpice provides all of these as tested, maintained components:
+- Secure password hashing (battle-tested algorithms)
+- Session management (secure cookie flags, remember-me)
+- Permission system (non-hierarchical, flexible)
+- CSRF protection (automatic token handling)
+- Input validation (standard patterns)
+- Audit logging (built-in)
+- Database operations (prepared statements)
+
+**Result**: You focus on business logic, security is handled.
+
+## UserSpice Architecture Simplified
+
+```
+User Request
+    ↓
+users/init.php (UserSpice initialization)
+    ├─ Start session
+    ├─ Connect to database
+    ├─ Load current user
+    ├─ Load settings
+    └─ Initialize security
+    ↓
+Your Page Code
+    ├─ Check securePage() (authentication + permission)
+    ├─ Retrieve user input with Input::get/sanitize()
+    ├─ Query database with DB::query() (safe)
+    ├─ Check permissions with hasPerm()
+    ├─ Use Token::generate/check() for forms
+    └─ Call logger() for audit trail
+    ↓
+Response to User
+```
+
+## UserSpice Configuration
+
+UserSpice is configured through:
+
+1. **Database Settings Table** (`us_settings`)
+   - Session timeout duration
+   - Email verification requirements
+   - Password requirements
+   - Custom settings
+
+2. **Admin Panel** (UserSpice web interface)
+   - User management
+   - Permission levels
+   - Page registration
+   - Menu management
+   - Settings
+
+3. **Environment Variables** (`.env` file)
+   - Database credentials
+   - Email configuration
+   - API keys
+
+## Key Files in UserSpice
+
+| File | Purpose |
+|------|---------|
+| `users/init.php` | Entry point - initializes everything |
+| `users/classes/User.php` | User object with authentication methods |
+| `users/classes/DB.php` | Database singleton for safe queries |
+| `users/classes/Token.php` | CSRF token generation and validation |
+| `users/classes/Input.php` | Safe input retrieval and sanitization |
+| `users/classes/Menu.php` | Database-driven menu rendering |
+| `users/helpers/helpers.php` | Helper functions (securePage, hasPerm, etc) |
+
+## Security Philosophy
+
+UserSpice uses **defense in depth**:
+
+1. **Authentication**: Is the user who they claim to be? (login)
+2. **Authorization**: Does the user have permission? (permission check)
+3. **CSRF Protection**: Is this request legitimate? (token validation)
+4. **Input Validation**: Is the data safe? (sanitization)
+5. **Audit Logging**: Can we track what happened? (logging)
+
+Each layer is independent—if one fails, others catch the problem.
+
+## Next Steps
+
+Now that you understand UserSpice's core services:
+
+- **To see how pages initialize**: Read [Understanding the Page Framework](Understanding-the-Page-Framework)
+- **To understand permissions in detail**: Read [Page Security and Access Control](Page-Security-and-Access-Control)
+- **To see how Elan Registry builds on UserSpice**: Read [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)
+
+---
+
+**Last Updated**: 2026-02-02
+**UserSpice Version**: 5.3.x
+**Official Documentation**: [UserSpice Knowledge Base](https://userspice.com/kb/)
+
+**Next**: [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)

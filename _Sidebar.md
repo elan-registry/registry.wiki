@@ -3,7 +3,7 @@
 ## Getting Started
 - [Home](Home) - Overview & Quick Reference
 
-## Learning Path
+## Main Topics
 1. [Understanding the Page Framework](Understanding-the-Page-Framework)
 2. [Page Security and Access Control](Page-Security-and-Access-Control)
 3. [Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept)
