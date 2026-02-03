@@ -17,27 +17,27 @@ Start here and follow the suggested reading order below. It's designed to take y
 
 ## Recommended Reading Order
 
-**Understand First** (10 minutes - know what you're working with):
+**Understand First**:
 
 - **[UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)** - What UserSpice is and what it provides
 - **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** - How the system is structured and how data flows
 
-**Setup** (15 minutes - now that you understand it, install it):
+**Setup**:
 
-- **[Getting-Started](Getting-Started)** - Installation, prerequisites, and initial configuration
+- **[Getting-Started]** - Installation, prerequisites, and initial configuration
 
-**Learn Implementation** (40+ minutes - how to build features safely):
+**Learn Implementation**:
 
 - **[Understanding the Page Framework](Understanding-the-Page-Framework)** - How pages initialize and how the standard pattern works
 - **[Page Security and Access Control](Page-Security-and-Access-Control)** - Permission model and security best practices
 - **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** - How to extend the system safely
 - **[Development-Patterns](Development-Patterns)** - Workflows, standards, and best practices
 
-**Development Tools** (optional):
+**Development Tools**:
 
 - **[Developer-Tools](Developer-Tools)** - Static analysis and code quality tools
 
-**Reference** (look things up when needed):
+**Reference**:
 
 - **[Quick-Reference](Quick-Reference)** - Code snippets and common patterns
 - **[Troubleshooting-Guide](Troubleshooting-Guide)** - Solutions to common problems
