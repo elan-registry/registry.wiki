@@ -355,45 +355,56 @@ LIMIT 10;
 
 ### How Synchronization Works
 
-**Database Triggers** automatically sync owner data:
+**Application-Level Sync via Car Class**: Owner data is denormalized into the cars table when a car is created or updated.
 
-```sql
--- When user is updated, sync to cars table
-CREATE TRIGGER sync_user_to_cars
-AFTER UPDATE ON users
-FOR EACH ROW
-  UPDATE cars SET owner_name = NEW.fname
-  WHERE owner_id = NEW.id;
+**When car data is updated via `Car::update()`**:
 
--- When profile is updated, sync to cars table
-CREATE TRIGGER sync_profile_to_cars
-AFTER UPDATE ON profiles
-FOR EACH ROW
-  UPDATE cars
-  SET owner_location = NEW.city
-  WHERE owner_id = NEW.user_id;
+```php
+// Car::update() accepts owner fields
+$car->update([
+    'id' => $carId,
+    'fname' => 'John',           // Owner first name
+    'lname' => 'Smith',          // Owner last name
+    'city' => 'Portland',        // Owner location
+    'state' => 'Oregon',
+    'country' => 'USA',
+    'lat' => '45.5',
+    'lon' => '-122.6',
+    'token' => $csrfToken
+]);
 ```
 
-### Important: Never Manually Update Denormalized Data
-
-**❌ WRONG - Don't update denormalized fields directly**:
+**The Car class accepts these owner fields** (lines 241-245 in `Car.php`):
 ```php
-// Don't do this!
-$db->query(
-    "UPDATE cars SET owner_location = ? WHERE id = ?",
-    [$newCity, $carId]
-);
-// Triggers will overwrite it!
+$validCarFields = [
+    'id', 'user_id', 'year', 'model', 'series', 'variant', 'type',
+    'chassis', 'color', 'engine', 'purchasedate', 'solddate',
+    'website', 'comments', 'image', 'mtime',
+    'email', 'fname', 'lname', 'join_date', 'city', 'state', 'country', 'lat', 'lon'
+];
 ```
 
-**✅ CORRECT - Update source data, triggers sync**:
+**Important: Direct Updates NOT Recommended**
+
 ```php
-// Update user profile
+// ❌ WRONG - Don't directly update cars table
 $db->query(
-    "UPDATE profiles SET city = ? WHERE user_id = ?",
-    [$newCity, $userId]
+    "UPDATE cars SET fname = ?, lname = ? WHERE id = ?",
+    ['John', 'Smith', $carId]
 );
-// Trigger automatically updates cars table
+// This bypasses validation and doesn't sync with source data
+```
+
+**✅ CORRECT - Use Car class update method**:
+```php
+$car = new Car($carId);
+$car->update([
+    'id' => $carId,
+    'fname' => 'John',
+    'lname' => 'Smith',
+    'token' => $csrfToken
+]);
+// Data is validated and stored in cars table
 ```
 
 ## Practical Examples
@@ -420,42 +431,49 @@ $owner = getUserWithProfile($carData->owner_id);
 </div>
 ```
 
-### Example 2: Edit Owner Profile
+### Example 2: Edit Car with Owner Information
 
 ```php
 <?php
-$userId = (int)$user->data()->id;
-$owner = getUserWithProfile($userId);
+$carId = (int)Input::get('id');
+$car = new Car($carId);
 
 if ($method === 'POST') {
-    // Update profile
-    $db->query(
-        "UPDATE profiles SET city = ?, state = ?, country = ? WHERE user_id = ?",
-        [
-            Input::sanitize('city'),
-            Input::sanitize('state'),
-            Input::sanitize('country'),
-            $userId
-        ]
-    );
+    // Update car with owner information
+    $car->update([
+        'id' => $carId,
+        'fname' => Input::sanitize('fname'),
+        'lname' => Input::sanitize('lname'),
+        'city' => Input::sanitize('city'),
+        'state' => Input::sanitize('state'),
+        'country' => Input::sanitize('country'),
+        'token' => Input::post('token')
+    ]);
 
-    // Data synced automatically by triggers
-    logger($userId, LogCategories::LOG_CATEGORY_ACTION, "Updated profile");
-    ApiResponse::success('Profile updated')->send();
+    logger($userId, LogCategories::LOG_CATEGORY_CAR_UPDATE, "Updated car and owner info");
+    ApiResponse::success('Car updated')->send();
 }
+
+$carData = $car->data();
 ?>
 
 <form method="POST">
-    <?=Token::generate('edit_profile')?>
+    <?=Token::generate('edit_car')?>
+
+    <label>Owner First Name</label>
+    <input type="text" name="fname" value="<?=$carData->fname??''?>">
+
+    <label>Owner Last Name</label>
+    <input type="text" name="lname" value="<?=$carData->lname??''?>">
 
     <label>City</label>
-    <input type="text" name="city" value="<?=$owner->city??''?>">
+    <input type="text" name="city" value="<?=$carData->city??''?>">
 
     <label>State</label>
-    <input type="text" name="state" value="<?=$owner->state??''?>">
+    <input type="text" name="state" value="<?=$carData->state??''?>">
 
     <label>Country</label>
-    <input type="text" name="country" value="<?=$owner->country??''?>">
+    <input type="text" name="country" value="<?=$carData->country??''?>">
 
     <button type="submit">Save</button>
 </form>
@@ -506,40 +524,6 @@ $owner = getUserWithProfile($userId);  // Use helper
 $db->query("UPDATE profiles SET city = ? WHERE user_id = ?",
     [$city, $userId]);  // Update source
 ```
-
-## Migration Guide: From Manual JOINs to getUserWithProfile()
-
-If you're refactoring code that uses manual JOINs:
-
-**Before** (❌ Old Pattern):
-```php
-$result = $db->query(
-    "SELECT u.id, u.username, u.email, u.fname, u.lname,
-            p.city, p.state, p.country, p.lat, p.lon, p.website
-     FROM users u
-     LEFT JOIN profiles p ON u.id = p.user_id
-     WHERE u.id = ?",
-    [$userId]
-);
-
-$owner = $result->first();
-echo $owner->username;
-echo $owner->city;
-```
-
-**After** (✅ New Pattern):
-```php
-$owner = getUserWithProfile($userId);
-echo $owner->username;
-echo $owner->city;
-```
-
-**Benefits**:
-- Single function call
-- Better performance (optimized query)
-- Easier to test
-- Consistent pattern across codebase
-- Easier to maintain
 
 ## Field Reference
 
@@ -594,17 +578,25 @@ $owner = getUserWithProfile((int)$user->data()->id);
 $city = $owner->city;
 ```
 
-### Profile data not updating cars table
+### Car owner fields not updating
 
-**Cause**: Not updating the profile source data
+**Cause**: Not using the Car class `update()` method to sync owner data
 
 **Solution**:
 ```php
 // Wrong - direct cars update
-$db->query("UPDATE cars SET owner_location = ? WHERE id = ?", [$city, $carId]);
+$db->query("UPDATE cars SET fname = ?, lname = ? WHERE id = ?",
+    [$fname, $lname, $carId]);
 
-// Correct - update profile, triggers sync
-$db->query("UPDATE profiles SET city = ? WHERE user_id = ?", [$city, $userId]);
+// Correct - use Car class update method
+$car = new Car($carId);
+$car->update([
+    'id' => $carId,
+    'fname' => $fname,
+    'lname' => $lname,
+    'token' => $csrfToken
+]);
+// Data is validated and stored properly
 ```
 
 ### "Too many JOINs" in custom queries
@@ -615,9 +607,10 @@ $db->query("UPDATE profiles SET city = ? WHERE user_id = ?", [$city, $userId]);
 
 ---
 
-**Last Updated**: 2026-02-02
+**Last Updated**: 2026-02-03
 **Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.0.3
+**Content-Review-Status**: Needs Review
 
 **Previous**: [Page Security and Access Control](Page-Security-and-Access-Control)
 **Next**: [Navigation and Menus](Navigation-and-Menus)
