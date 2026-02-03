@@ -21,6 +21,9 @@
 - [Quick-Reference](Quick-Reference) - Code snippets
 - [Troubleshooting-Guide](Troubleshooting-Guide) - Common issues
 
+## Wiki Maintenance
+- [WIKI-WORKFLOW](WIKI-WORKFLOW) - How to edit this wiki (local and web editing)
+
 ## External Resources
 - [Official UserSpice KB](https://userspice.com/kb/)
 - [Repository Documentation](https://github.com/unibrain1/elanregistry/tree/main/docs/development)

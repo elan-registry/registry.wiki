@@ -80,6 +80,7 @@ This wiki focuses on **concepts and understanding**. For specific function signa
 - **How to write code**: See [Development-Patterns](Development-Patterns)
 - **Function reference**: See [USERSPICE_FUNCTIONS.md](../docs/development/USERSPICE_FUNCTIONS.md)
 - **Official UserSpice docs**: [UserSpice Knowledge Base](https://userspice.com/kb/)
+- **How to edit this wiki**: See [WIKI-WORKFLOW](WIKI-WORKFLOW) - Local and GitHub editing guide
 
 ---
 
