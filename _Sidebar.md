@@ -8,7 +8,7 @@
 - [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design) - Understand the system structure
 
 ## Setup
-- [Getting-Started](Getting-Started) - Installation and prerequisites
+- [Registry-Installation](Registry-Installation) - Installation and prerequisites
 
 ## Implementation Guides
 - [Understanding the Page Framework](Understanding-the-Page-Framework) - How pages work

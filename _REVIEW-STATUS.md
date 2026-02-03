@@ -21,7 +21,7 @@ This page tracks which wiki pages have been reviewed for content accuracy. Forma
 
 | Page | Status | Notes |
 |------|--------|-------|
-| [Getting-Started](Getting-Started.md) | ⚠️ Needs Review | Installation and setup guide |
+| [Registry-Installation](Registry-Installation.md) | ⚠️ Needs Review | Installation and setup guide |
 
 ### Implementation Guides (How to Build)
 

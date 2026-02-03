@@ -135,17 +135,17 @@ This prevents conflicts when you push later.
 Edit markdown files in your preferred editor (VS Code, Sublime Text, etc.).
 
 **Files to edit:**
-- Documentation pages (e.g., `Getting-Started.md`, `Architecture.md`)
+- Documentation pages (e.g., `Registry-Installation.md`, `Architecture.md`)
 - Navigation files: `_Sidebar.md`, `_Footer.md`, `Home.md`
 
-**Example: Adding a new section to Getting-Started.md**
+**Example: Adding a new section to Registry-Installation.md**
 
 ```bash
 # Open in VS Code
-code /Users/jimboone/Documents/Developer/Web/elan-registry-wiki/Getting-Started.md
+code /Users/jimboone/Documents/Developer/Web/elan-registry-wiki/Registry-Installation.md
 
 # Or any editor:
-nano Getting-Started.md
+nano Registry-Installation.md
 ```
 
 **When editing, remember:**
@@ -164,7 +164,7 @@ Before committing, review what you've changed:
 git status
 
 # See the exact changes (by file)
-git diff Getting-Started.md
+git diff Registry-Installation.md
 
 # See all changes
 git diff
@@ -172,7 +172,7 @@ git diff
 
 **Expected output format:**
 ```
-Modified: Getting-Started.md
+Modified: Registry-Installation.md
 Modified: _Sidebar.md
 Untracked: new-page.md
 ```
@@ -183,14 +183,14 @@ Add specific files you've changed (not `git add -A` unless certain):
 
 ```bash
 # Stage specific files
-git add Getting-Started.md _Sidebar.md
+git add Registry-Installation.md _Sidebar.md
 
 # Verify staging
 git status
 
 # Output should show:
 # Changes to be committed:
-#   modified: Getting-Started.md
+#   modified: Registry-Installation.md
 #   modified: _Sidebar.md
 ```
 
@@ -212,7 +212,7 @@ Type can be: Add, Update, Fix, Refactor, Clarify
 
 ✅ **Good commit messages:**
 ```bash
-git commit -m "Add UserSpice integration troubleshooting section to Getting-Started"
+git commit -m "Add UserSpice integration troubleshooting section to Registry-Installation"
 
 git commit -m "Clarify page initialization flow in Understanding-the-Page-Framework"
 
@@ -299,7 +299,7 @@ Use this workflow for quick fixes directly on GitHub.
 #### Step 1: Navigate to the Page on GitHub
 
 1. Go to: `https://github.com/unibrain1/elanregistry/tree/master`
-2. Find the wiki page you want to edit (e.g., `Getting-Started.md`)
+2. Find the wiki page you want to edit (e.g., `Registry-Installation.md`)
 3. Click the file to open it
 
 #### Step 2: Edit the File
@@ -317,7 +317,7 @@ At the bottom of the page:
 
 **Commit message examples:**
 ```
-Fix typo in Getting-Started.md: "occured" → "occurred"
+Fix typo in Registry-Installation.md: "occured" → "occurred"
 
 Clarify UserSpice integration step in Architecture page
 
@@ -626,7 +626,7 @@ These scenarios show real-world situations and how to handle them.
 
 ### Scenario A: You're Working Locally, Someone Edits the Same Page on Web
 
-**Situation**: You've been working on `Getting-Started.md` locally for 30 minutes. Your colleague makes a quick fix to the same file on GitHub web and commits directly to master.
+**Situation**: You've been working on `Registry-Installation.md` locally for 30 minutes. Your colleague makes a quick fix to the same file on GitHub web and commits directly to master.
 
 **What happens:**
 - Your local `master-upload` branch is now out of sync with `master`
@@ -636,8 +636,8 @@ These scenarios show real-world situations and how to handle them.
 
 1. **First, commit your local work:**
    ```bash
-   git add Getting-Started.md
-   git commit -m "Add UserSpice troubleshooting section to Getting-Started"
+   git add Registry-Installation.md
+   git commit -m "Add UserSpice troubleshooting section to Registry-Installation"
    ```
 
 2. **Pull the changes your colleague made:**
@@ -650,11 +650,11 @@ These scenarios show real-world situations and how to handle them.
    git merge master
 
    # Git will report a conflict:
-   # CONFLICT (content): Merge conflict in Getting-Started.md
+   # CONFLICT (content): Merge conflict in Registry-Installation.md
    ```
 
 4. **Resolve the conflict:**
-   - Open `Getting-Started.md`
+   - Open `Registry-Installation.md`
    - Find the conflict markers (<<<<<<, =======, >>>>>>>)
    - Decide: Keep both changes (your section + their fix)
    - Remove the markers
@@ -662,8 +662,8 @@ These scenarios show real-world situations and how to handle them.
 
 5. **Complete the merge:**
    ```bash
-   git add Getting-Started.md
-   git commit -m "Merge master changes into master-upload (resolve conflict in Getting-Started.md)"
+   git add Registry-Installation.md
+   git commit -m "Merge master changes into master-upload (resolve conflict in Registry-Installation.md)"
    ```
 
 6. **Continue working or merge to master:**
@@ -836,8 +836,8 @@ Follow these practices to minimize conflicts and keep the wiki healthy.
 git add Architecture.md
 git commit -m "Expand Architecture page with database schema section"
 
-git add Getting-Started.md
-git commit -m "Add PostgreSQL setup instructions to Getting-Started"
+git add Registry-Installation.md
+git commit -m "Add PostgreSQL setup instructions to Registry-Installation"
 
 git add _Sidebar.md
 git commit -m "Update sidebar navigation to include new sections"
@@ -1147,7 +1147,7 @@ git log master-upload..master --oneline
 git diff master...master-upload
 
 # See differences in one file
-git diff master...master-upload -- Getting-Started.md
+git diff master...master-upload -- Registry-Installation.md
 ```
 
 ---
@@ -1208,16 +1208,16 @@ git pull origin master
 git diff
 
 # See changes to one file
-git diff Getting-Started.md
+git diff Registry-Installation.md
 
 # Stage files
-git add Getting-Started.md Architecture.md
+git add Registry-Installation.md Architecture.md
 
 # Stage all changes (careful!)
 git add .
 
 # Unstage a file
-git reset Getting-Started.md
+git reset Registry-Installation.md
 
 # See staged changes
 git diff --cached
@@ -1269,7 +1269,7 @@ git push origin local-branch:remote-branch
 
 ```bash
 # Undo uncommitted changes to a file
-git checkout -- Getting-Started.md
+git checkout -- Registry-Installation.md
 
 # Undo all uncommitted changes
 git reset --hard
@@ -1428,7 +1428,7 @@ Timeline of events (not to scale)
 ├─ You: Start editing Architecture.md
 │
 10:15 AM
-├─ Team member: Web edit to Getting-Started.md → Pushed to origin/master
+├─ Team member: Web edit to Registry-Installation.md → Pushed to origin/master
 │
 10:30 AM
 ├─ You: Commit your changes       → Local only
@@ -1466,8 +1466,8 @@ git merge master --no-edit           # Sync branches
 # Then:
 
 git status                           # See what changed
-git diff Getting-Started.md          # Review specific file
-git add Getting-Started.md           # Stage the file
+git diff Registry-Installation.md          # Review specific file
+git add Registry-Installation.md           # Stage the file
 git commit -m "Your message"         # Commit locally
 git push origin master-upload        # Push to staging
 ```

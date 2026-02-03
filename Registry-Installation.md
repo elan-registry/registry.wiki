@@ -1,4 +1,4 @@
-# Installation Guide
+# Registry Installation
 
 This document provides step-by-step instructions for setting up the
 Lotus Elan Registry application on your server.

@@ -24,7 +24,7 @@ Start here and follow the suggested reading order below. It's designed to take y
 
 **Setup**:
 
-- **[Getting-Started](Getting-Started)** - Installation, prerequisites, and initial configuration
+- **[Registry-Installation](Registry-Installation)** - Installation, prerequisites, and initial configuration
 
 **Learn Implementation**:
 
@@ -78,7 +78,7 @@ This wiki focuses on **concepts and understanding**. For specific function signa
 
 ## Getting Help
 
-- **Installation issues**: See [Getting-Started](Getting-Started)
+- **Installation issues**: See [Registry-Installation](Registry-Installation)
 - **How to understand UserSpice**: See [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)
 - **How pages work**: See [Understanding the Page Framework](Understanding-the-Page-Framework)
 - **How to write code**: See [Development-Patterns](Development-Patterns)

@@ -643,4 +643,4 @@ Now that you understand the architecture:
 **Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.x.x
 
-**Previous**: [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts) | **Home**: [Home](Home) | **Next**: [Getting-Started](Getting-Started)
+**Previous**: [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts) | **Home**: [Home](Home) | **Next**: [Registry Installation](Registry-Installation)

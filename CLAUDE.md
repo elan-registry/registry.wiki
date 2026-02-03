@@ -18,7 +18,7 @@ elanregistry.wiki/
 │   └── Elan-Registry-Architecture-and-Database-Design.md
 ├──
 ├── Setup (then install)
-│   └── Getting-Started.md                    ← Installation & prerequisites
+│   └── Registry-Installation.md              ← Installation & prerequisites
 ├──
 ├── Implementation Guides (learn how to build)
 │   ├── Understanding-the-Page-Framework.md
