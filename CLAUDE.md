@@ -249,21 +249,25 @@ This wiki documents the **main Elan Registry repository** at [https://github.com
 The wiki is a separate GitHub repository, so relative paths don't work. **Always use absolute GitHub URLs** when linking to main repo files:
 
 **Development documentation**:
-```
+
+```text
 https://github.com/unibrain1/elanregistry/blob/master/docs/development/FILENAME.md
 ```
 
 **Source code files**:
-```
+
+```text
 https://github.com/unibrain1/elanregistry/blob/master/path/to/file.php
 ```
 
 **Directory listings**:
-```
+
+```text
 https://github.com/unibrain1/elanregistry/tree/master/directory/path
 ```
 
 **Markdown format**:
+
 ```markdown
 [Link Text](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
 ```
