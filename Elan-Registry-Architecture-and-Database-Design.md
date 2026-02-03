@@ -50,7 +50,7 @@ The `/usersc/` directory is your "safe zone" for customizations. UserSpice delib
 1. **Same-name files OVERRIDE UserSpice files**
    - File exists in both `/users/` and `/usersc/` with same name
    - UserSpice loads your `/usersc/` version instead
-   - Example: Both `/users/classes/User.php` and `/usersc/classes/User.php` exist
+   - Example: If both `/users/classes/User.php` and `/usersc/classes/User.php` exist then /usersc/classes/User.php would be used
    - UserSpice uses the `/usersc/` version (extended User class)
 
 2. **Different names EXTEND UserSpice**
@@ -64,10 +64,6 @@ The `/usersc/` directory is your "safe zone" for customizations. UserSpice delib
 - **`/includes/`** - Custom helper functions, overrides, or server globals
 - **`/templates/`** - Your application's HTML/CSS templates (overrides default UserSpice templates)
 - **`/plugins/`** - Custom plugins that extend functionality
-
-**Example: Extending the User Class**
-
-UserSpice provides `/users/classes/User.php`. Elan Registry extends it by creating `/usersc/classes/User.php` with additional methods. UserSpice automatically loads the `/usersc/` version instead.
 
 **The `/app/` Directory (Application Pages)**
 
@@ -101,7 +97,7 @@ Elan Registry uses these main tables:
 | `us_menus` | Navigation menus |
 | `us_menu_items` | Menu items |
 | `audit` | Security audit log |
-| `us_settings` | Application configuration |
+| `settings` | Application configuration |
 
 ### Key Relationships
 
@@ -142,30 +138,6 @@ JOIN users u ON c.owner_id = u.id
 LEFT JOIN profiles p ON u.id = p.user_id
 LIMIT 10;
 ```
-
-### Automatic Synchronization with Triggers
-
-Database triggers automatically keep denormalized data in sync:
-
-```sql
--- When a user is updated
-CREATE TRIGGER sync_user_to_cars
-AFTER UPDATE ON users
-FOR EACH ROW
-  UPDATE cars SET owner_name = NEW.fname
-  WHERE owner_id = NEW.id;
-
--- When a profile is updated
-CREATE TRIGGER sync_profile_to_cars
-AFTER UPDATE ON profiles
-FOR EACH ROW
-  UPDATE cars
-  SET owner_location = NEW.city
-  WHERE owner_id = NEW.user_id;
-```
-
-**Key Rule**: Never manually update `owner_name` or `owner_location` in the cars table. Always update the source (users or profiles table), and triggers will sync it automatically.
-
 ## Class Architecture
 
 ### Domain Classes Pattern
@@ -254,6 +226,7 @@ try {
 ## Initialization Sequence
 
 Every page goes through this sequence:
+See [PAGE_LOADING_FLOW](https://github.com/unibrain1/elanregistry/blob/main/docs/development/PAGE_LOADING_FLOW.md) for details.
 
 ### Phase 1: UserSpice Initialization
 
@@ -572,7 +545,7 @@ DATABASE_PASS=secure_password
 
 **Access**: Use `getenv('DATABASE_HOST')` or config object
 
-### Database Settings (us_settings table)
+### Database Settings (settings table)
 
 ```
 session_timeout: 1440 (minutes)
@@ -602,9 +575,9 @@ UserSpice Admin panel (`/users/admin/`) allows configuration of:
 | `usersc/includes/server_globals.php` | Validated server variables |
 | `usersc/includes/security_headers.php` | Security headers |
 | `usersc/templates/ElanRegistry/` | Site templates |
-| `/app/cars/` | Car management pages |
-| `/app/admin/` | Admin interface |
-| `/app/reports/` | Analytics and reporting |
+| `app/cars/` | Car management pages |
+| `app/admin/` | Admin interface |
+| `app/reports/` | Analytics and reporting |
 
 ## Architecture Principles
 
