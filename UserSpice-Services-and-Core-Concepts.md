@@ -19,6 +19,7 @@ Instead of being a heavy framework that dictates your entire application structu
 - UserSpice hashes the password and compares to stored hash
 - If match, creates secure session cookie
 - Session is validated on each page request
+- Optionally use additional login mechanisms (login by email, passkeys, other identity providers via plugins)
 
 **You interact with it via**:
 ```php
@@ -217,34 +218,6 @@ $menu->display();  // Shows only items user has permission for
 logger($userId, LogCategories::LOG_CATEGORY_ACTION, "User did something");
 ```
 
-## How UserSpice Differs From Custom Implementations
-
-### Custom Authentication System
-
-If you built authentication yourself, you'd need to:
-- Hash passwords securely (and hope you did it right)
-- Manage sessions (validating on every request)
-- Build permission checking
-- Build CSRF token generation
-- Sanitize all user input
-- Create audit logging
-- All in your own code
-
-**Result**: Lots of code, lots of places for security bugs.
-
-### UserSpice Approach
-
-UserSpice provides all of these as tested, maintained components:
-- Secure password hashing (battle-tested algorithms)
-- Session management (secure cookie flags, remember-me)
-- Permission system (non-hierarchical, flexible)
-- CSRF protection (automatic token handling)
-- Input validation (standard patterns)
-- Audit logging (built-in)
-- Database operations (prepared statements)
-
-**Result**: You focus on business logic, security is handled.
-
 ## UserSpice Architecture Simplified
 
 ```
@@ -272,7 +245,7 @@ Response to User
 
 UserSpice is configured through:
 
-1. **Database Settings Table** (`us_settings`)
+1. **Database Settings Table** (`settings`)
    - Session timeout duration
    - Email verification requirements
    - Password requirements
@@ -287,8 +260,6 @@ UserSpice is configured through:
 
 3. **Environment Variables** (`.env` file)
    - Database credentials
-   - Email configuration
-   - API keys
 
 ## Key Files in UserSpice
 
