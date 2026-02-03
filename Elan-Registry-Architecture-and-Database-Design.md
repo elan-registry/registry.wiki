@@ -33,10 +33,13 @@ Elan Registry is a car registry application built on top of UserSpice. It's orga
 
 The `/users/` directory contains the complete UserSpice framework—the authentication, user management, and security infrastructure. This is the "vendor code" you install when you add UserSpice to your project.
 
-**Rule: Never edit files in `/users/`** (except configuration)
+**Rule: Never edit files in `/users/`**
 - Editing UserSpice core breaks compatibility with updates
 - When UserSpice updates, it upgrades the `/users/` directory
 - Your custom code would be lost or cause merge conflicts
+
+**Exception:**
+- init.php has been modified from the UserSpice installation to load SecureEnvPHP
 
 **The `/usersc/` Directory (Users Custom)**
 
@@ -642,6 +645,6 @@ Now that you understand the architecture:
 **Last Updated**: 2026-02-02
 **Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Needs Review
+**Content-Review-Status**: Reviewed
 
 **Previous**: [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts) | **Home**: [Home](Home) | **Next**: [Registry Installation](Registry-Installation)
