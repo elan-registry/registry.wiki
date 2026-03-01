@@ -6,23 +6,25 @@ consequences.
 
 We follow the [Michael Nygard ADR template](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions).
 
+ADR files live in the main repository under [`docs/adr/`](https://github.com/unibrain1/elanregistry/tree/main/docs/adr).
+
 ## Index
 
 | ADR | Title | Status |
 | --- | --- | --- |
-| **[ADR-001](ADR-001-userspice-authentication-framework)** | Adopt UserSpice as Authentication and Authorization Framework | Accepted |
-| **[ADR-002](ADR-002-denormalized-cars-table-cached-owner-data)** | Use a Denormalized Cars Table with Cached Owner Data | Accepted |
-| **[ADR-003](ADR-003-database-audit-trails-triggers-history-tables)** | Implement Database Audit Trails via Triggers and History Tables | Accepted |
-| **[ADR-004](ADR-004-standardize-api-architecture-pattern-a-responses)** | Standardize API Architecture: Pattern A Responses | In Review |
-| **[ADR-005](ADR-005-use-encrypted-environment-variables-via-secure-env-php)** | Use Encrypted Environment Variables via SecureEnvPHP | In Review |
-| **[ADR-006](ADR-006-use-database-stored-cdn-urls-for-frontend-dependencies)** | Use Database-Stored CDN URLs for Frontend Dependencies | In Review |
-| **[ADR-007](ADR-007-implement-content-security-policy-and-security-headers)** | Implement Content Security Policy and Security Headers | In Review |
-| **[ADR-008](ADR-008-implement-self-service-car-ownership-transfer-workflow)** | Implement Self-Service Car Ownership Transfer Workflow | In Review |
-| **[ADR-009](ADR-009-use-lightweight-custom-schema-migration-runner)** | Use Lightweight Custom Schema Migration Runner | In Review |
-| **[ADR-010](ADR-010-use-noowner-system-account-for-gdpr-compliant-user-deletion)** | Use noowner System Account for GDPR-Compliant User Deletion | In Review |
-| **[ADR-011](ADR-011-adopt-datatables-with-server-side-processing)** | Adopt DataTables with Server-Side Processing | In Review |
-| **[ADR-012](ADR-012-adopt-brevo-for-transactional-email-delivery)** | Adopt Brevo (Sendinblue) for Transactional Email Delivery | In Review |
-| **[ADR-013](ADR-013-pdf-reference-library-storage)** | Store PDF Reference Library on A2 Hosting with Database-Driven Metadata | In Review |
+| **[ADR-001](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-001-userspice-authentication-framework.md)** | Adopt UserSpice as Authentication and Authorization Framework | Accepted |
+| **[ADR-002](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-002-denormalized-cars-table-cached-owner-data.md)** | Use a Denormalized Cars Table with Cached Owner Data | Accepted |
+| **[ADR-003](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-003-database-audit-trails-triggers-history-tables.md)** | Implement Database Audit Trails via Triggers and History Tables | Accepted |
+| **[ADR-004](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-004-standardize-api-architecture-pattern-a-responses.md)** | Standardize API Architecture: Pattern A Responses | In Review |
+| **[ADR-005](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-005-use-encrypted-environment-variables-via-secure-env-php.md)** | Use Encrypted Environment Variables via SecureEnvPHP | In Review |
+| **[ADR-006](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-006-use-database-stored-cdn-urls-for-frontend-dependencies.md)** | Use Database-Stored CDN URLs for Frontend Dependencies | In Review |
+| **[ADR-007](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-007-implement-content-security-policy-and-security-headers.md)** | Implement Content Security Policy and Security Headers | In Review |
+| **[ADR-008](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-008-implement-self-service-car-ownership-transfer-workflow.md)** | Implement Self-Service Car Ownership Transfer Workflow | In Review |
+| **[ADR-009](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-009-use-lightweight-custom-schema-migration-runner.md)** | Use Lightweight Custom Schema Migration Runner | In Review |
+| **[ADR-010](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-010-use-noowner-system-account-for-gdpr-compliant-user-deletion.md)** | Use noowner System Account for GDPR-Compliant User Deletion | In Review |
+| **[ADR-011](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-011-adopt-datatables-with-server-side-processing.md)** | Adopt DataTables with Server-Side Processing | In Review |
+| **[ADR-012](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-012-adopt-brevo-for-transactional-email-delivery.md)** | Adopt Brevo (Sendinblue) for Transactional Email Delivery | In Review |
+| **[ADR-013](https://github.com/unibrain1/elanregistry/blob/main/docs/adr/ADR-013-pdf-reference-library-storage.md)** | Store PDF Reference Library on A2 Hosting with Database-Driven Metadata | In Review |
 
 ## Statuses
 
