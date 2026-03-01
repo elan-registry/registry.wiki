@@ -28,6 +28,7 @@
 ## Reference
 - [Quick-Reference](Quick-Reference) - Code snippets and common tasks
 - [Troubleshooting-Guide](Troubleshooting-Guide) - Solutions to common problems
+- [Architecture Decision Records](Architecture-Decision-Records) - Significant architectural decisions and rationale
 
 ## Wiki Maintenance
 - [WIKI-WORKFLOW](WIKI-WORKFLOW) - How to edit this wiki (local and web editing)
