@@ -34,30 +34,31 @@ If you're already familiar with git and GitHub, see [Quick Reference](Quick-Refe
 - **1.2** Composer — <https://getcomposer.org> (`composer --version`)
 - **1.3** Node.js and npm — <https://nodejs.org> (`node --version && npm --version`)
 - **1.4** Git (`git --version`)
+- **1.5** GitHub CLI — <https://cli.github.com> (`gh --version`)
 
 ### Clone and Install
 
-- **1.5** Clone the repository:
+- **1.6** Clone the repository:
 
   ```bash
   git clone https://github.com/jimboone/elan-registry.git
   cd elan-registry
   ```
 
-- **1.6** Install dependencies:
+- **1.7** Install dependencies:
 
   ```bash
   composer install
   npm install
   ```
 
-- **1.7** Setup git hooks (CRITICAL — runs quality checks before each commit):
+- **1.8** Setup git hooks (CRITICAL — runs quality checks before each commit):
 
   ```bash
   ./scripts/setup-git-hooks.sh
   ```
 
-- **1.8** Verify hooks installed:
+- **1.9** Verify hooks installed:
 
   ```bash
   ./scripts/check-hooks-status.sh
@@ -65,15 +66,15 @@ If you're already familiar with git and GitHub, see [Quick Reference](Quick-Refe
 
 ### Configuration and Testing
 
-- **1.9** Configure your local environment. See the [environment configuration](https://github.com/jimboone/elan-registry/blob/main/docs/development/ENVIRONMENT.md) guide for database credentials and API keys. Never commit sensitive data — use `.env` (in `.gitignore`).
+- **1.10** Configure your local environment. See the [environment configuration](https://github.com/jimboone/elan-registry/blob/main/docs/development/ENVIRONMENT.md) guide for database credentials and API keys. Never commit sensitive data — use `.env` (in `.gitignore`).
 
-- **1.10** Verify setup with a quick test:
+- **1.11** Verify setup with a quick test:
 
   ```bash
   composer test:quick
   ```
 
-- **1.11** Read the [coding standards](https://github.com/jimboone/elan-registry/blob/main/docs/development/CODING_STANDARDS.md) and [Quick Reference](Quick-Reference) before coding.
+- **1.12** Read the [coding standards](https://github.com/jimboone/elan-registry/blob/main/docs/development/CODING_STANDARDS.md) and [Quick Reference](Quick-Reference) before coding.
 
 ---
 
@@ -114,15 +115,15 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
 
 > **Standalone issues (no milestone/feature branch)** branch from `main` and create a PR directly to `main`. Use `/issue` and it will detect the correct base automatically.
 
-### Authenticate GitHub CLI (one-time setup)
+### Authenticate GitHub CLI (one-time setup) [you]
 
-- **3.0** Claude Code uses the GitHub CLI (`gh`) to work with issues and pull requests. Authenticate before your first `/issue` or `/commit-push-pr`:
+- **3.0** Claude Code needs permission to access GitHub on your behalf (to read issues, create pull requests, etc.). You grant this by running the following command **in your terminal** (not in Claude Code):
 
   ```bash
   gh auth login
   ```
 
-  Follow the prompts to authenticate with your GitHub account. You only need to do this once per machine.
+  This opens a browser where you log in to your GitHub account. Follow the prompts to complete authentication. You only need to do this **once per machine**. If you skip this step, commands like `/issue` and `/commit-push-pr` will fail.
 
 ### Pull the latest code and prepare [git]
 
