@@ -114,16 +114,26 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
 
 > **Standalone issues (no milestone/feature branch)** branch from `main` and create a PR directly to `main`. Use `/issue` and it will detect the correct base automatically.
 
+### Authenticate GitHub CLI (one-time setup)
+
+- **3.0** Claude Code uses the GitHub CLI (`gh`) to work with issues and pull requests. Authenticate before your first `/issue` or `/commit-push-pr`:
+
+  ```bash
+  gh auth login
+  ```
+
+  Follow the prompts to authenticate with your GitHub account. You only need to do this once per machine.
+
 ### Pull the latest code and prepare [git]
 
-- **3.0** Always start by pulling the latest code and cleaning up from previous work:
+- **3.1** Always start by pulling the latest code and cleaning up from previous work:
 
   ```bash
   git checkout main
   git pull origin main
   ```
 
-- **3.1** Clean up old branches that have been merged and removed from GitHub [claude]:
+- **3.2** Clean up old branches that have been merged and removed from GitHub [claude]:
 
   ```text
   /clean_gone
@@ -131,13 +141,13 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
 
 ### Ensure the feature branch exists (if needed) [git]
 
-- **3.2** If your issue has a milestone with a matching feature branch (e.g., `feature/v2.17.0`), that's your base. Check if it exists:
+- **3.3** If your issue has a milestone with a matching feature branch (e.g., `feature/v2.17.0`), that's your base. Check if it exists:
 
   ```bash
   git branch -a | grep feature/v2.17.0
   ```
 
-- **3.3** If it doesn't exist, create it from `main`:
+- **3.4** If it doesn't exist, create it from `main`:
 
   ```bash
   git checkout -b feature/v2.17.0
@@ -148,17 +158,17 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
 
 ### Use `/issue` to start work [claude]
 
-- **3.4** Run the `/issue` command with the issue number:
+- **3.5** Run the `/issue` command with the issue number:
 
   ```text
   /issue 423
   ```
 
-- **3.5** `/issue` automatically detects the correct base branch (feature branch or `main` based on the issue's milestone), creates an issue branch, explores the codebase, plans implementation, writes code, runs tests, and performs a security review. You stay in control — nothing is committed or pushed yet.
+- **3.6** `/issue` automatically detects the correct base branch (feature branch or `main` based on the issue's milestone), creates an issue branch, explores the codebase, plans implementation, writes code, runs tests, and performs a security review. You stay in control — nothing is committed or pushed yet.
 
 ### Review the code [you]
 
-- **3.6** **IMPORTANT:** Do not blindly trust AI-generated code. Review every change:
+- **3.7** **IMPORTANT:** Do not blindly trust AI-generated code. Review every change:
 
   ```bash
   git diff
@@ -166,11 +176,11 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
 
   Check for logic errors, incorrect assumptions, missing edge cases, and code you don't understand.
 
-- **3.7** Ask Claude Code to fix any issues before proceeding. You are responsible for the code that gets committed.
+- **3.8** Ask Claude Code to fix any issues before proceeding. You are responsible for the code that gets committed.
 
 ### Clean up the code (optional, recommended) [claude]
 
-- **3.8** Improve clarity and maintainability:
+- **3.9** Improve clarity and maintainability:
 
   ```text
   /simplify
@@ -178,7 +188,7 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
 
 ### Commit the changes [claude]
 
-- **3.9** When satisfied:
+- **3.10** When satisfied:
 
   ```text
   /commit
@@ -196,26 +206,26 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
 
 ### Test locally [you]
 
-- **3.10** Run test suites:
+- **3.11** Run test suites:
 
   ```bash
   composer test:quick              # Unit tests (under 30s)
   composer test:medium             # Unit + Integration tests
   ```
 
-- **3.11** If your changes affect the UI:
+- **3.12** If your changes affect the UI:
 
   ```bash
   npm run playwright:test
   ```
 
-- **3.12** Do manual functional testing in your browser. Exercise the feature, check edge cases and error states.
+- **3.13** Do manual functional testing in your browser. Exercise the feature, check edge cases and error states.
 
-- **3.13** **IMPORTANT:** Never merge untested code. You are responsible for code quality.
+- **3.14** **IMPORTANT:** Never merge untested code. You are responsible for code quality.
 
 ### Merge into the feature branch [git]
 
-- **3.14** Once the code is reviewed, committed, and all tests pass, merge your issue branch into the feature branch locally:
+- **3.15** Once the code is reviewed, committed, and all tests pass, merge your issue branch into the feature branch locally:
 
   ```bash
   git checkout feature/v2.17.0
@@ -225,23 +235,23 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
 
   Resolve any conflicts (see [section 4](#4-handling-merge-conflicts)).
 
-- **3.15** Push the updated feature branch:
+- **3.16** Push the updated feature branch:
 
   ```bash
   git push origin feature/v2.17.0
   ```
 
-- **3.16** Delete the issue branch locally:
+- **3.17** Delete the issue branch locally:
 
   ```bash
   git branch -d <your-issue-branch>
   ```
 
-- **3.17** Repeat steps 3.4–3.16 for each remaining issue in the milestone.
+- **3.18** Repeat steps 3.5–3.17 for each remaining issue in the milestone.
 
 ### When all issues are complete: create the milestone PR [git + claude]
 
-- **3.18** Once all issues are merged into the feature branch, update it with the latest `main`:
+- **3.19** Once all issues are merged into the feature branch, update it with the latest `main`:
 
   ```bash
   git checkout feature/v2.17.0
@@ -251,7 +261,7 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
 
   Resolve any conflicts (see [section 4](#4-handling-merge-conflicts)).
 
-- **3.19** Create a PR from the feature branch targeting `main` [claude]:
+- **3.20** Create a PR from the feature branch targeting `main` [claude]:
 
   ```text
   /commit-push-pr
@@ -259,25 +269,25 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
 
   > This PR represents the complete milestone. Include `Closes #423, Closes #424, Closes #425` (all issue numbers) in the PR body so issues close automatically on merge.
 
-- **3.20** Run a comprehensive review [claude]:
+- **3.21** Run a comprehensive review [claude]:
 
   ```text
   /review-pr
   ```
 
-- **3.21** Fix any issues identified by the review. Commit your fixes, push the feature branch, and re-run `/review-pr` until all issues are resolved.
+- **3.22** Fix any issues identified by the review. Commit your fixes, push the feature branch, and re-run `/review-pr` until all issues are resolved.
 
-- **3.22** The repo owner reviews and merges this PR. Your work is done.
+- **3.23** The repo owner reviews and merges this PR. Your work is done.
 
 ### Standalone issues (no milestone)
 
-- **3.23** For issues not part of a milestone, `/issue` branches from `main`. After committing and testing, create a PR directly to `main`:
+- **3.24** For issues not part of a milestone, `/issue` branches from `main`. After committing and testing, create a PR directly to `main`:
 
   ```text
   /commit-push-pr
   ```
 
-- **3.24** Run `/review-pr`, fix any issues, then the repo owner reviews and merges.
+- **3.25** Run `/review-pr`, fix any issues, then the repo owner reviews and merges.
 
 ---
 
