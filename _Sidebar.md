@@ -24,6 +24,7 @@
 - [UserSpice Admin Dashboard](UserSpice-Admin-Dashboard) - Dashboard overview and sections
 
 ## Development
+- [Development Workflow](Development-Workflow) - Complete onboarding and workflow guide
 - [Development Patterns](Development-Patterns) - Workflows and standards
 - [Developer Tools](Developer-Tools) - Code quality tools
 
