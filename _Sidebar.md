@@ -5,7 +5,13 @@
 
 ## Understand First
 - [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts) - Know what you're installing
-- [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design) - Understand the system structure
+- [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) - System structure overview
+  - [Database Schema and Data Model](Database-Schema-and-Data-Model)
+  - [PHP Architecture and Class Design](PHP-Architecture-and-Class-Design)
+  - [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control)
+  - [File Storage and Image Handling](File-Storage-and-Image-Handling)
+  - [External Integrations and Infrastructure](External-Integrations-and-Infrastructure)
+  - [Key User Flows](Key-User-Flows)
 - [Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept) - Terminology and ownership model
 
 ## Setup

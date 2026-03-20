@@ -7,4 +7,4 @@
 **Repository**: [Elan Registry on GitHub](https://github.com/unibrain1/elanregistry)
 **Issue**: [#566 - UserSpice Framework Documentation](https://github.com/unibrain1/elanregistry/issues/566)
 
-Last Updated: 2026-02-02 | UserSpice 6.x.x | Elan Registry v2.15.0+
+Last Updated: 2026-03-20 | UserSpice 6.x.x | Elan Registry v2.16.3+

@@ -21,6 +21,7 @@ Start here and follow the suggested reading order below. It's designed to take y
 
 - **[UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)** - What UserSpice is and what it provides
 - **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** - How the system is structured and how data flows
+  - [Database Schema and Data Model](Database-Schema-and-Data-Model) | [PHP Architecture](PHP-Architecture-and-Class-Design) | [UserSpice Integration](UserSpice-Integration-and-Access-Control) | [File Storage](File-Storage-and-Image-Handling) | [External Integrations](External-Integrations-and-Infrastructure) | [User Flows](Key-User-Flows)
 
 **Setup**:
 
