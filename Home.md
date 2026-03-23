@@ -1,6 +1,7 @@
 # Welcome to the Elan Registry Wiki
 
-This wiki provides documentation for developers working with the Elan Registry application, which uses the UserSpice authentication framework.
+This wiki provides documentation for developers working with the Elan
+Registry application, which uses the UserSpice authentication framework.
 
 ## What This Wiki Is For
 
@@ -13,42 +14,60 @@ This wiki helps you understand:
 
 ## For New Developers
 
-Start here and follow the suggested reading order below. It's designed to take you from "What is this?" through "How do I build features?"
+Start here and follow the suggested reading order below. It's designed to take
+you from "What is this?" through "How do I build features?"
 
 ## Recommended Reading Order
 
 **Understand First**:
 
-- **[UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)** - What UserSpice is and what it provides
-- **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** - How the system is structured and how data flows
-  - [Database Schema and Data Model](Database-Schema-and-Data-Model) | [PHP Architecture](PHP-Architecture-and-Class-Design) | [UserSpice Integration](UserSpice-Integration-and-Access-Control) | [File Storage](File-Storage-and-Image-Handling) | [External Integrations](External-Integrations-and-Infrastructure) | [User Flows](Key-User-Flows)
+- **[UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)** —
+  What UserSpice is and what it provides
+- **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** —
+  How the system is structured and how data flows
+  - [Database Schema and Data Model](Database-Schema-and-Data-Model) |
+    [PHP Architecture](PHP-Architecture-and-Class-Design) |
+    [UserSpice Integration](UserSpice-Integration-and-Access-Control) |
+    [File Storage](File-Storage-and-Image-Handling) |
+    [External Integrations](External-Integrations-and-Infrastructure) |
+    [User Flows](Key-User-Flows)
 
 **Setup**:
 
-- **[Registry-Installation](Registry-Installation)** - Installation, prerequisites, and initial configuration
+- **[Registry-Installation](Registry-Installation)** — Installation,
+  prerequisites, and initial configuration
 
 **Learn Implementation**:
 
-- **[Understanding the Page Framework](Understanding-the-Page-Framework)** - How pages initialize and how the standard pattern works
-- **[Page Security and Access Control](Page-Security-and-Access-Control)** - Permission model and security best practices
-- **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** - How to extend the system safely
-- **[Development-Patterns](Development-Patterns)** - Workflows, standards, and best practices
+- **[Understanding the Page Framework](Understanding-the-Page-Framework)** —
+  How pages initialize and how the standard pattern works
+- **[Page Security and Access Control](Page-Security-and-Access-Control)** —
+  Permission model and security best practices
+- **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** —
+  How to extend the system safely
+- **[Development-Patterns](Development-Patterns)** — Workflows, standards,
+  and best practices
 
-**Development Tools**:
+**Development Workflow**:
 
-- **[Developer-Tools](Developer-Tools)** - Static analysis and code quality tools
+- **[Development Workflow](Development-Workflow)** — Milestone lifecycle,
+  Claude Code commands, branching strategy, and step-by-step guide
+- **[Developer-Tools](Developer-Tools)** — Static analysis and code quality
+  tools
 
 **Reference**:
 
-- **[Quick-Reference](Quick-Reference)** - Code snippets and common patterns
-- **[Troubleshooting-Guide](Troubleshooting-Guide)** - Solutions to common problems
+- **[Quick-Reference](Quick-Reference)** — Code snippets and common patterns
+- **[Troubleshooting-Guide](Troubleshooting-Guide)** — Solutions to common
+  problems
 
 ## Documentation vs Repository Docs
 
-This wiki focuses on **concepts and understanding**. For specific function signatures and implementation details, see repository documentation:
+This wiki focuses on **concepts and understanding**. For specific function
+signatures and implementation details, see repository documentation:
 
 | Need | Location | Use When |
-| ---- | ---- | ---- |
+| --- | --- | --- |
 | Understanding "why" | This wiki | Learning concepts and architecture |
 | Function signatures | [USERSPICE_FUNCTIONS.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md) | Looking up how to call a function |
 | Code patterns | [INTEGRATION.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/INTEGRATION.md) | Implementing features |
@@ -80,13 +99,20 @@ This wiki focuses on **concepts and understanding**. For specific function signa
 ## Getting Help
 
 - **Installation issues**: See [Registry-Installation](Registry-Installation)
-- **How to understand UserSpice**: See [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)
-- **How pages work**: See [Understanding the Page Framework](Understanding-the-Page-Framework)
+- **How to understand UserSpice**: See
+  [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)
+- **How pages work**: See
+  [Understanding the Page Framework](Understanding-the-Page-Framework)
 - **How to write code**: See [Development-Patterns](Development-Patterns)
-- **Function reference**: See [USERSPICE_FUNCTIONS.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
-- **Official UserSpice docs**: [UserSpice Knowledge Base](https://userspice.com/kb/)
-- **How to edit this wiki**: See [WIKI-WORKFLOW](WIKI-WORKFLOW) - Local and GitHub editing guide
+- **Development workflow**: See [Development Workflow](Development-Workflow)
+- **Function reference**: See
+  [USERSPICE_FUNCTIONS.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
+- **Official UserSpice docs**:
+  [UserSpice Knowledge Base](https://userspice.com/kb/)
+- **How to edit this wiki**: See [WIKI-WORKFLOW](WIKI-WORKFLOW) — Local and
+  GitHub editing guide
 
 ---
 
-**Last Updated**: 2026-02-02 | **UserSpice Version**: 6.x.x | **Elan Registry**: v2.15.0+ | **Content-Review-Status**: Reviewed
+**Last Updated**: 2026-03-23 | **UserSpice Version**: 6.x.x |
+**Elan Registry**: v2.16.3+ | **Content-Review-Status**: Reviewed

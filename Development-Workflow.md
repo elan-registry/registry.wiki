@@ -1,18 +1,22 @@
 # Development Workflow Guide
 
-This guide covers the complete development workflow for Elan Registry: installation, git basics, the feature development cycle, and merge conflict resolution.
+This guide covers the complete development workflow for Elan Registry:
+installation, git basics, the milestone development lifecycle, and merge
+conflict resolution.
 
-If you're already familiar with git and GitHub, see [Quick Reference](Quick-Reference) for a condensed version.
+If you're already familiar with git and GitHub, see
+[Quick Reference](Quick-Reference) for a condensed version.
 
 ## Table of Contents
 
 - [Command Types Used in This Guide](#command-types-used-in-this-guide)
 - [1. Getting Started — Installation](#1-getting-started--installation)
 - [2. Git Basics](#2-git-basics)
-- [3. Feature Development Workflow](#3-feature-development-workflow)
-- [4. Handling Merge Conflicts](#4-handling-merge-conflicts)
-- [5. Useful Git Commands Reference](#5-useful-git-commands-reference)
-- [6. Getting Help](#6-getting-help)
+- [3. Milestone Development Lifecycle](#3-milestone-development-lifecycle)
+- [4. Standalone Issues (No Milestone)](#4-standalone-issues-no-milestone)
+- [5. Handling Merge Conflicts](#5-handling-merge-conflicts)
+- [6. Useful Git Commands Reference](#6-useful-git-commands-reference)
+- [7. Getting Help](#7-getting-help)
 
 ## Command Types Used in This Guide
 
@@ -21,7 +25,7 @@ If you're already familiar with git and GitHub, see [Quick Reference](Quick-Refe
 | `git ...` | Standard git command | Any terminal |
 | `composer ...` | PHP package manager | Any terminal |
 | `npm ...` | Node.js package manager | Any terminal |
-| `/issue`, `/commit`, `/simplify`, etc. | Claude Code plugin command | Claude Code CLI for this repository |
+| `/start-milestone`, `/start-issue`, etc. | Claude Code command | Claude Code CLI for this repository |
 
 ---
 
@@ -41,8 +45,8 @@ If you're already familiar with git and GitHub, see [Quick Reference](Quick-Refe
 - **1.6** Clone the repository:
 
   ```bash
-  git clone https://github.com/jimboone/elan-registry.git
-  cd elan-registry
+  git clone https://github.com/unibrain1/elanregistry.git
+  cd elanregistry
   ```
 
 - **1.7** Install dependencies:
@@ -66,7 +70,10 @@ If you're already familiar with git and GitHub, see [Quick Reference](Quick-Refe
 
 ### Configuration and Testing
 
-- **1.10** Configure your local environment. See the [environment configuration](https://github.com/jimboone/elan-registry/blob/main/docs/development/ENVIRONMENT.md) guide for database credentials and API keys. Never commit sensitive data — use `.env` (in `.gitignore`).
+- **1.10** Configure your local environment. See the
+  [environment configuration](https://github.com/unibrain1/elanregistry/blob/main/docs/development/ENVIRONMENT.md)
+  guide for database credentials and API keys. Never commit sensitive data —
+  use `.env` (in `.gitignore`).
 
 - **1.11** Verify setup with a quick test:
 
@@ -74,7 +81,9 @@ If you're already familiar with git and GitHub, see [Quick Reference](Quick-Refe
   composer test:quick
   ```
 
-- **1.12** Read the [coding standards](https://github.com/jimboone/elan-registry/blob/main/docs/development/CODING_STANDARDS.md) and [Quick Reference](Quick-Reference) before coding.
+- **1.12** Read the
+  [coding standards](https://github.com/unibrain1/elanregistry/blob/main/docs/development/CODING_STANDARDS.md)
+  and [Quick Reference](Quick-Reference) before coding.
 
 ---
 
@@ -82,102 +91,113 @@ If you're already familiar with git and GitHub, see [Quick Reference](Quick-Refe
 
 ### Key Concepts
 
-- **2.0** **Repository:** Project folder with all files and complete change history. You cloned a remote copy from GitHub.
-- **2.1** **Branch:** Independent line of development. Make changes in isolation, then merge back.
+- **2.0** **Repository:** Project folder with all files and complete change
+  history. You cloned a remote copy from GitHub.
+- **2.1** **Branch:** Independent line of development. Make changes in
+  isolation, then merge back.
 - **2.2** **Commit:** Snapshot of changes with a descriptive message.
 - **2.3** **Push:** Upload local commits to GitHub.
-- **2.4** **Pull Request (PR):** Formal request to merge changes. Requires review before merging.
+- **2.4** **Pull Request (PR):** Formal request to merge changes. Requires
+  review before merging.
 
 ### Golden Rules
 
-- **2.5** Never commit directly to `main` — use feature branches.
+- **2.5** Never commit directly to `main` — use milestone and issue branches.
 - **2.6** Always create a Pull Request — code gets reviewed before merging.
 - **2.7** Keep `main` up to date — pull latest before starting new work.
-- **2.8** Use descriptive branch names: `fix/user-login-bug`, `feature/car-search-filters`.
+- **2.8** Use descriptive branch names:
+  `milestone/v2.17.0`, `bug/512-negative-price`, `feature/423-car-export`.
 
 ---
 
-## 3. Feature Development Workflow
+## 3. Milestone Development Lifecycle
 
-Features typically span multiple issues with a shared feature/milestone branch. Steps are marked **[git]** for git commands, **[claude]** for Claude Code plugins, or **[you]** for manual actions.
+Features and releases follow a structured five-command lifecycle. The branch
+structure is: `main` ← `milestone/vX.Y.Z` ← `issue/NNN-slug`
 
-**For each issue:**
-
-```text
-/issue → review code → /simplify → /commit → test → merge into feature branch → push → delete issue branch
-```
-
-**When all issues are complete:**
+### Overview
 
 ```text
-merge main into feature branch → /commit-push-pr (PR to main) → /review-pr → repo owner merges
+/start-milestone v2.17.0     — Create milestone branch, draft release notes
+  /start-issue 423            — Branch, plan, implement, test, security review
+  /simplify                   — Clean up the code (optional, recommended)
+  /commit                     — Commit changes locally
+  /commit-push-pr             — Push + PR targeting milestone branch
+  /finish-issue 423           — Monitor CI, squash-merge, close issue
+  (repeat for each issue)
+/finish-milestone v2.17.0    — PR to main, finalize release notes, update wiki
+/review-pr                   — Multi-agent PR review before merge
+/release-milestone v2.17.0   — Merge, tag, GitHub release, close milestone
 ```
-
-> **Standalone issues (no milestone/feature branch)** branch from `main` and create a PR directly to `main`. Use `/issue` and it will detect the correct base automatically.
 
 ### Authenticate GitHub CLI (one-time setup) [you]
 
-- **3.0** Claude Code needs permission to access GitHub on your behalf (to read issues, create pull requests, etc.). You grant this by running the following command **in your terminal** (not in Claude Code):
+- **3.0** Claude Code needs permission to access GitHub on your behalf.
+  Run the following command **in your terminal** (not in Claude Code):
 
   ```bash
   gh auth login
   ```
 
-  This opens a browser where you log in to your GitHub account. Follow the prompts to complete authentication. You only need to do this **once per machine**. If you skip this step, commands like `/issue` and `/commit-push-pr` will fail.
+  Follow the prompts to complete authentication. You only need to do this
+  **once per machine**.
 
 ### Pull the latest code and prepare [git]
 
-- **3.1** Always start by pulling the latest code and cleaning up from previous work:
+- **3.1** Always start by pulling the latest code:
 
   ```bash
   git checkout main
   git pull origin main
   ```
 
-- **3.2** Clean up old branches that have been merged and removed from GitHub [claude]:
+- **3.2** Clean up old branches that have been merged and removed from
+  GitHub [claude]:
 
   ```text
   /clean_gone
   ```
 
-### Ensure the feature branch exists (if needed) [git]
+### Start the milestone [claude]
 
-- **3.3** If your issue has a milestone with a matching feature branch (e.g., `feature/v2.17.0`), that's your base. Check if it exists:
-
-  ```bash
-  git branch -a | grep feature/v2.17.0
-  ```
-
-- **3.4** If it doesn't exist, create it from `main`:
-
-  ```bash
-  git checkout -b feature/v2.17.0
-  git push -u origin feature/v2.17.0
-  ```
-
-  > Note: `/issue` can create this for you automatically.
-
-### Use `/issue` to start work [claude]
-
-- **3.5** Run the `/issue` command with the issue number:
+- **3.3** Run the start-milestone command with the version:
 
   ```text
-  /issue 423
+  /start-milestone v2.17.0
   ```
 
-- **3.6** `/issue` automatically detects the correct base branch (feature branch or `main` based on the issue's milestone), creates an issue branch, explores the codebase, plans implementation, writes code, runs tests, and performs a security review. You stay in control — nothing is committed or pushed yet.
+- **3.4** This creates a `milestone/v2.17.0` branch from `main`, pushes it
+  to GitHub, drafts release notes at
+  `docs/releases/RELEASE_NOTES_v2.17.0.md`, lists open issues, and
+  recommends an issue order.
+
+### Work on each issue [claude + you]
+
+- **3.5** Start work on the first issue:
+
+  ```text
+  /start-issue 423
+  ```
+
+- **3.6** `/start-issue` creates an issue branch from the milestone branch
+  (e.g., `feature/423-car-data-export`), explores the codebase, plans
+  implementation, writes code, runs tests, and performs a security review.
+  You stay in control — nothing is committed or pushed yet.
 
 ### Review the code [you]
 
-- **3.7** **IMPORTANT:** Do not blindly trust AI-generated code. Review every change:
+- **3.7** **IMPORTANT:** Do not blindly trust AI-generated code. Review
+  every change:
 
   ```bash
   git diff
   ```
 
-  Check for logic errors, incorrect assumptions, missing edge cases, and code you don't understand.
+  Check for logic errors, incorrect assumptions, missing edge cases, and
+  code you don't understand.
 
-- **3.8** Ask Claude Code to fix any issues before proceeding. You are responsible for the code that gets committed.
+- **3.8** Ask Claude Code to fix any issues before proceeding. You are
+  responsible for the code that gets committed.
 
 ### Clean up the code (optional, recommended) [claude]
 
@@ -196,6 +216,7 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
   ```
 
   > **NOTE:** Pre-commit hooks run quality checks on staged files:
+  >
   > 1. PHP Coding Standards (security, type hints, docs)
   > 2. Markdown Linting
   > 3. Regression Test Validation
@@ -203,72 +224,68 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
   > 5. PHPStan Static Analysis
   > 6. JavaScript Linting (if JS files modified)
   >
-  > If any check fails, the commit is rejected. **You are responsible for fixing the problems** and re-committing.
+  > If any check fails, the commit is rejected. **You are responsible for
+  > fixing the problems** and re-committing.
+
+### Push and create a PR [claude]
+
+- **3.11** Create a PR targeting the milestone branch:
+
+  ```text
+  /commit-push-pr
+  ```
+
+  > **IMPORTANT:** The PR must target the milestone branch
+  > (e.g., `milestone/v2.17.0`), not `main`. Include
+  > `Closes #423` in the PR body.
 
 ### Test locally [you]
 
-- **3.11** Run test suites:
+- **3.12** Run test suites:
 
   ```bash
   composer test:quick              # Unit tests (under 30s)
   composer test:medium             # Unit + Integration tests
   ```
 
-- **3.12** If your changes affect the UI:
+- **3.13** If your changes affect the UI:
 
   ```bash
   npm run playwright:test
   ```
 
-- **3.13** Do manual functional testing in your browser. Exercise the feature, check edge cases and error states.
+- **3.14** Do manual functional testing in your browser. Exercise the
+  feature, check edge cases and error states.
 
-- **3.14** **IMPORTANT:** Never merge untested code. You are responsible for code quality.
+- **3.15** **IMPORTANT:** Never merge untested code. You are responsible for
+  code quality.
 
-### Merge into the feature branch [git]
+### Finish the issue [claude]
 
-- **3.15** Once the code is reviewed, committed, and all tests pass, merge your issue branch into the feature branch locally:
+- **3.16** Once the PR passes CI checks and review:
 
-  ```bash
-  git checkout feature/v2.17.0
-  git pull origin feature/v2.17.0
-  git merge <your-issue-branch>
+  ```text
+  /finish-issue 423
   ```
 
-  Resolve any conflicts (see [section 4](#4-handling-merge-conflicts)).
-
-- **3.16** Push the updated feature branch:
-
-  ```bash
-  git push origin feature/v2.17.0
-  ```
-
-- **3.17** Delete the issue branch locally:
-
-  ```bash
-  git branch -d <your-issue-branch>
-  ```
+- **3.17** This monitors CI checks, squash-merges the PR into the milestone
+  branch (keeping one clean commit per issue), closes the GitHub issue, and
+  deletes the issue branch.
 
 - **3.18** Repeat steps 3.5–3.17 for each remaining issue in the milestone.
 
-### When all issues are complete: create the milestone PR [git + claude]
+### When all issues are complete: finish the milestone [claude]
 
-- **3.19** Once all issues are merged into the feature branch, update it with the latest `main`:
-
-  ```bash
-  git checkout feature/v2.17.0
-  git pull origin feature/v2.17.0
-  git merge main
-  ```
-
-  Resolve any conflicts (see [section 4](#4-handling-merge-conflicts)).
-
-- **3.20** Create a PR from the feature branch targeting `main` [claude]:
+- **3.19** Once all issues are merged into the milestone branch:
 
   ```text
-  /commit-push-pr
+  /finish-milestone v2.17.0
   ```
 
-  > This PR represents the complete milestone. Include `Closes #423, Closes #424, Closes #425` (all issue numbers) in the PR body so issues close automatically on merge.
+- **3.20** This finalizes release notes, updates wiki/architecture
+  documentation if the milestone changed application structure, creates a PR
+  from the milestone branch targeting `main` with all closing keywords, and
+  prepares everything for review.
 
 - **3.21** Run a comprehensive review [claude]:
 
@@ -276,27 +293,65 @@ merge main into feature branch → /commit-push-pr (PR to main) → /review-pr �
   /review-pr
   ```
 
-- **3.22** Fix any issues identified by the review. Commit your fixes, push the feature branch, and re-run `/review-pr` until all issues are resolved.
+- **3.22** Fix any issues identified by the review. Commit fixes, push the
+  milestone branch, and re-run `/review-pr` until all issues are resolved.
 
-- **3.23** The repo owner reviews and merges this PR. Your work is done.
+- **3.23** The repo owner reviews and merges this PR. Your work is ready for
+  release.
 
-### Standalone issues (no milestone)
+### Release the milestone [claude]
 
-- **3.24** For issues not part of a milestone, `/issue` branches from `main`. After committing and testing, create a PR directly to `main`:
+- **3.24** After the milestone PR is merged:
+
+  ```text
+  /release-milestone v2.17.0
+  ```
+
+- **3.25** This merges the PR (if not already merged), creates an annotated
+  git tag, pushes to origin, publishes a GitHub release with release notes,
+  and closes the GitHub milestone.
+
+- **3.26** Deploy manually when ready:
+
+  ```bash
+  # Deploy to TEST first (recommended)
+  git push test main
+  git push test v2.17.0
+
+  # After validation, deploy to PRODUCTION
+  git push prod main
+  git push prod v2.17.0
+  ```
+
+---
+
+## 4. Standalone Issues (No Milestone)
+
+For issues not part of a milestone (quick fixes, hotfixes):
+
+- **4.0** Use `/start-issue` — it detects that the issue has no milestone and
+  branches from `main`.
+
+- **4.1** After committing and testing, create a PR directly to `main`:
 
   ```text
   /commit-push-pr
   ```
 
-- **3.25** Run `/review-pr`, fix any issues, then the repo owner reviews and merges.
+- **4.2** Run `/review-pr`, fix any issues, then the repo owner reviews and
+  merges.
+
+- **4.3** Use `/release` (the standalone release command) for hotfix releases
+  outside the milestone lifecycle.
 
 ---
 
-## 4. Handling Merge Conflicts
+## 5. Handling Merge Conflicts
 
 ### What is a Merge Conflict?
 
-When two people edit the same lines in the same file, git can't automatically decide which changes to keep. This is normal in team development.
+When two people edit the same lines in the same file, git can't automatically
+decide which changes to keep. This is normal in team development.
 
 ### Identifying a Conflict
 
@@ -316,32 +371,27 @@ The conflicted file contains markers:
 >>>>>>> branch-name
 ```
 
-- **4.0** Section between `<<<<<<<` and `=======` is YOUR code.
-- **4.1** Section between `=======` and `>>>>>>>` is the INCOMING code.
+- **5.0** Section between `<<<<<<<` and `=======` is YOUR code.
+- **5.1** Section between `=======` and `>>>>>>>` is the INCOMING code.
 
 ### Resolving a Conflict
 
-- **4.2** Open the conflicted file.
-- **4.3** Look for conflict markers.
-- **4.4** Decide which changes to keep: yours only, theirs only, or both combined.
-- **4.5** Remove ALL conflict markers.
-- **4.6** Save the file.
-- **4.7** Stage the resolved file:
+- **5.2** Open the conflicted file.
+- **5.3** Look for conflict markers.
+- **5.4** Decide which changes to keep: yours only, theirs only, or both
+  combined.
+- **5.5** Remove ALL conflict markers.
+- **5.6** Save the file.
+- **5.7** Stage the resolved file:
 
   ```bash
   git add path/to/file.php
   ```
 
-- **4.8** Complete the merge:
+- **5.8** Complete the merge:
 
   ```bash
   git commit
-  ```
-
-  Or if rebasing:
-
-  ```bash
-  git rebase --continue
   ```
 
 ### Example
@@ -369,30 +419,15 @@ function getUserName($id) {
 }
 ```
 
-### Update Your Branch Before Creating a PR
-
-To avoid conflicts when merging, pull the latest `main` into your feature branch first:
-
-- **4.9** Update your branch:
-
-  ```bash
-  git checkout main
-  git pull origin main
-  git checkout your-feature-branch
-  git merge main
-  ```
-
-- **4.10** Resolve any conflicts using steps 4.2–4.8 above.
-
 ### Tips to Reduce Conflicts
 
-- **4.11** Communicate with teammates about what you're working on.
-- **4.12** Keep branches short-lived — finish and merge quickly.
-- **4.13** Smaller, focused PRs that change fewer files reduce conflicts.
+- **5.9** Communicate with teammates about what you're working on.
+- **5.10** Keep branches short-lived — finish and merge quickly.
+- **5.11** Smaller, focused PRs that change fewer files reduce conflicts.
 
 ---
 
-## 5. Useful Git Commands Reference
+## 6. Useful Git Commands Reference
 
 | Command | Description |
 | --- | --- |
@@ -410,11 +445,13 @@ To avoid conflicts when merging, pull the latest `main` into your feature branch
 
 ---
 
-## 6. Getting Help
+## 7. Getting Help
 
-- Read the [coding standards](https://github.com/jimboone/elan-registry/blob/main/docs/development/CODING_STANDARDS.md) for code quality requirements
+- Read the
+  [coding standards](https://github.com/unibrain1/elanregistry/blob/main/docs/development/CODING_STANDARDS.md)
+  for code quality requirements
 - See [Quick Reference](Quick-Reference) for common tasks
 - Check GitHub Issues for "good first issue" labels
-- Start your first feature with `/issue <number>`
+- Start your first feature with `/start-issue <number>`
 
 Welcome to the team!
