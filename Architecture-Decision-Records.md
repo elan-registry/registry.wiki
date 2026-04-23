@@ -16,7 +16,7 @@ ADR files live in the main repository under [`docs/development/adr/`](https://gi
 | **[ADR-002](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-002-denormalized-cars-table-cached-owner-data.md)** | Use a Denormalized Cars Table with Cached Owner Data | Accepted |
 | **[ADR-003](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-003-database-audit-trails-triggers-history-tables.md)** | Implement Database Audit Trails via Triggers and History Tables | Accepted |
 | **[ADR-004](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-004-standardize-api-architecture-pattern-a-responses.md)** | Standardize API Architecture: Pattern A Responses | In Review |
-| **[ADR-005](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-005-use-encrypted-environment-variables-via-secure-env-php.md)** | Use Encrypted Environment Variables via SecureEnvPHP | In Review |
+| **[ADR-005](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-005-use-encrypted-environment-variables-via-secure-env-php.md)** | Use Encrypted Environment Variables via SecureEnvPHP | Superseded |
 | **[ADR-006](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-006-use-database-stored-cdn-urls-for-frontend-dependencies.md)** | Use Database-Stored CDN URLs for Frontend Dependencies | In Review |
 | **[ADR-007](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-007-implement-content-security-policy-and-security-headers.md)** | Implement Content Security Policy and Security Headers | In Review |
 | **[ADR-008](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-008-implement-self-service-car-ownership-transfer-workflow.md)** | Implement Self-Service Car Ownership Transfer Workflow | In Review |
@@ -25,6 +25,7 @@ ADR files live in the main repository under [`docs/development/adr/`](https://gi
 | **[ADR-011](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-011-adopt-datatables-with-server-side-processing.md)** | Adopt DataTables with Server-Side Processing | In Review |
 | **[ADR-012](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-012-adopt-brevo-for-transactional-email-delivery.md)** | Adopt Brevo (Sendinblue) for Transactional Email Delivery | In Review |
 | **[ADR-013](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-013-pdf-reference-library-storage.md)** | Store PDF Reference Library on A2 Hosting with Database-Driven Metadata | In Review |
+| **[ADR-014](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-014-replace-secure-env-php-with-phpdotenv.md)** | Replace johnathanmiller/secure-env-php with vlucas/phpdotenv | Accepted |
 
 ## Statuses
 

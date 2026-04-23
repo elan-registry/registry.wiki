@@ -110,7 +110,7 @@ Login, Register, Forgot Password.
 | Security headers | `/usersc/includes/security_headers.php` | CSP, HSTS, X-Frame-Options |
 | Email templates | `/usersc/views/` | 8 email template partials for transfers, contacts, feedback, registration |
 | Template override | `/usersc/templates/ElanRegistry/` | Complete site template (Bootstrap 4.5.3, migrating to BS5) |
-| init.php modification | `/users/init.php` | Added SecureEnvPHP loading (only core modification) |
+| init.php modification | `/users/init.php` | Added phpdotenv loading (only core modification) |
 
 ---
 

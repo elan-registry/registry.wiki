@@ -9,27 +9,28 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: "getenv() returns false" or database connection fails immediately after setup.
 
 **Causes**:
-- `.env.key` file missing or unreadable
-- `.env.enc` corrupted during deployment
-- File permissions incorrect
-- Files in wrong directory
+- `.env` file missing or unreadable
+- File permissions incorrect (not 600)
+- Incorrect file location
+- Credentials in `.env` are wrong
 
 **Solutions**:
 
-1. Verify files exist:
+1. Verify file exists:
    ```bash
-   ls -la .env.key .env.enc
+   ls -la .env
    ```
 
-2. Check file permissions (should be 600):
+2. Check file permissions (should be 600, showing `-rw-------`):
    ```bash
-   chmod 600 .env.key .env.enc
+   ls -la .env
+   chmod 600 .env
    ```
 
 3. Verify file ownership (should be web server user):
    ```bash
-   chown www-data:www-data .env.key .env.enc  # Linux
-   chown _www:_www .env.key .env.enc           # macOS
+   chown www-data:www-data .env  # Linux
+   chown _www:_www .env           # macOS
    ```
 
 4. Test if environment loads:
@@ -44,9 +45,9 @@ This page contains solutions to common problems developers encounter when workin
    ?>
    ```
 
-5. If using SecureEnvPHP, verify it's installed:
+5. Verify phpdotenv is installed:
    ```bash
-   cd usersc && composer install && cd ..
+   composer install
    ```
 
 ---

@@ -340,7 +340,7 @@ What the initialization chain does (`init.php` â†’ `users/includes/loader.php` â
 2. Starts PHP session
 3. Finds application root (z_us_root.php)
 4. Loads class autoloaders (including custom autoloader in `/usersc/classes/class.autoloader.php`)
-5. Loads environment variables from `.env.enc` + `.env.key` (via `johnathanmiller/secure-env-php`)
+5. Loads environment variables from `.env` (via `vlucas/phpdotenv`)
 6. Connects to database
 7. Initializes `$user` object
 8. Loads `$settings` from database (via `users/includes/loader.php`)

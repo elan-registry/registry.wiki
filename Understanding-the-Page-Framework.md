@@ -48,7 +48,7 @@ require_once $abs_us_root . $us_url_root . 'users/includes/template/page_footer.
 2. Starts PHP session
 3. Determines application root dynamically
 4. Loads custom class autoloader
-5. Loads environment variables (SecureEnvPHP)
+5. Loads environment variables (phpdotenv)
 6. Sets database configuration from `.env` file
 7. Loads UserSpice helper functions
 8. Checks remember-me cookies and restores sessions
@@ -155,18 +155,17 @@ require_once $abs_us_root . $us_url_root . 'usersc/classes/class.autoloader.php'
 
 ### Phase 4: Environment & Database
 ```php
-// Load encrypted environment variables
-$env = new \johnathanmiller\SecureEnvPHP\SecureEnvPHP();
-$env->load($abs_us_root . $us_url_root . '.env.encrypted');
+// Load environment variables from .env file
+\Dotenv\Dotenv::createImmutable($abs_us_root . $us_url_root)->safeLoad();
 
 // Configure database from environment
 $config = new \Gumlet\Config\Config([
     'database' => [
         'driver'   => getenv('DATABASE_DRIVER'),
-        'host'     => getenv('DATABASE_HOST'),
-        'database' => getenv('DATABASE_NAME'),
-        'username' => getenv('DATABASE_USER'),
-        'password' => getenv('DATABASE_PASS'),
+        'host'     => getenv('DB_HOST'),
+        'database' => getenv('DB_NAME'),
+        'username' => getenv('DB_USER'),
+        'password' => getenv('DB_PASS'),
         'charset'  => 'utf8mb4',
     ]
 ]);

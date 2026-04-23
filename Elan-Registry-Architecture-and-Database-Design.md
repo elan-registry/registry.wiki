@@ -66,8 +66,8 @@ Elan Registry is a car registry application built on top of UserSpice. It's orga
 ├── /userimages/             ← User-uploaded car images by car ID
 ├── /tests/                  ← PHPUnit and Playwright test files
 ├── z_us_root.php           ← Path configuration file
-├── .env.enc                ← Encrypted environment variables
-└── .env.key                ← Decryption key (never commit)
+├── .env                    ← Environment variables (plaintext, chmod 600, never commit)
+└── .env.example            ← Public template for .env (committed)
 ```
 
 ```mermaid
@@ -107,7 +107,7 @@ and security infrastructure. This is the "vendor code" you install when you add 
 
 **Exception:**
 
-- init.php has been modified from the UserSpice installation to load SecureEnvPHP
+- init.php has been modified from the UserSpice installation to load phpdotenv
 
 **The `/usersc/` Directory (Users Custom)**
 
@@ -450,7 +450,7 @@ Comprehensive security headers set in `/usersc/includes/security_headers.php`:
 
 ## Configuration
 
-### Environment Variables (.env.enc)
+### Environment Variables (.env)
 
 ```text
 DB_HOST=localhost
@@ -459,9 +459,9 @@ DB_USER=app_user
 DB_PASS=secure_password
 ```
 
-**Encrypted file**: `.env.enc` with decryption key `.env.key`
+**Plaintext file**: `.env` with `chmod 600` filesystem permissions
 
-**Loaded by**: `users/init.php` via `johnathanmiller/secure-env-php`
+**Loaded by**: `users/init.php` via `vlucas/phpdotenv` (Phase 1.6)
 
 **Access**: Use `getenv('DB_HOST')` etc.
 
@@ -507,7 +507,7 @@ Elan Registry admin panel (`/app/admin/manage-consolidated.php`) adds:
 | File | Purpose |
 | --- | --- |
 | `z_us_root.php` | Path resolution and directory registry |
-| `users/init.php` | UserSpice initialization (modified for SecureEnvPHP) |
+| `users/init.php` | UserSpice initialization (modified for phpdotenv) |
 | **Domain Classes** | |
 | `usersc/classes/Car.php` | Car facade class (delegates to service classes) |
 | `usersc/classes/Car/CarRepository.php` | Database operations for cars |

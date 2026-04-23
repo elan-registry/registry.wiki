@@ -153,7 +153,7 @@ in `header.php`. This allows runtime reconfiguration without code deployment.
 - **Constraint**: External SMTP blocked — uses local MailChannels (see ADR-012)
 - **PHP**: 8.2+
 - **MySQL**: 8.0+
-- **Environment**: `johnathanmiller/secure-env-php` for encrypted environment variables
+- **Environment**: `vlucas/phpdotenv` for plaintext `.env` files (chmod 600)
 
 ---
 

@@ -155,7 +155,7 @@ rm -rf temp_registry
 
 The project uses **dual composer setup**:
 - **Root `composer.json`**: Development dependencies (PHPUnit, PHPStan)
-- **`usersc/composer.json`**: Application runtime dependencies (SecureEnvPHP)
+- **`usersc/composer.json`**: Application runtime dependencies (phpdotenv)
 
 #### Automated Installation (Recommended)
 
@@ -213,7 +213,7 @@ cd ..
 
 **Application Runtime Dependencies (usersc/vendor/):**
 
-- `johnathanmiller/secure-env-php` - Encrypted environment variable management
+- `vlucas/phpdotenv` - Environment variable loading from .env files
 
 **Development-Only Dependencies (root vendor/):**
 
@@ -222,40 +222,27 @@ cd ..
 
 ### 4. Configure Environment Variables
 
-The application uses encrypted environment variables for security. See
+The application uses plaintext `.env` files with filesystem permissions (`chmod 600`). See
 [`ENVIRONMENT.md`](ENVIRONMENT.md) for detailed configuration.
 
 #### Quick Setup
 
-Follow the
-[SecureEnvPHP documentation](https://github.com/johnathanmiller/secure-env-php)
-for complete instructions.
-
-1. **Create Environment Variables**:
+1. **Create `.env` from template**:
 
    ```bash
-   # Create temporary plaintext .env file
-   echo "DB_HOST=localhost" > .env
-   echo "DB_USER=your_database_username" >> .env
-   echo "DB_PASS=your_database_password" >> .env
-   echo "DB_NAME=your_database_name" >> .env
+   # Copy the public template
+   cp .env.example .env
+   
+   # Edit with your database credentials
+   nano .env
    ```
 
-2. **Encrypt and Secure**:
+2. **Secure the file**:
 
    ```bash
-   # Execute usersc/vendor/bin/encrypt-env in your project directory
-   # Follow the command prompts to encrypt your .env file
-   # Press enter to accept the default values in square brackets
-   # Select Y when prompted to create key
-   usersc/vendor/bin/encrypt-env
-
-   # Remove plaintext file for security
-   rm .env
-
-   # Set secure permissions
-   chmod 600 .env.enc .env.key
-   chown www-data:www-data .env.enc .env.key
+   # Set secure permissions (web server user only)
+   chmod 600 .env
+   chown www-data:www-data .env
    ```
 
 #### Required Environment Variables
@@ -492,9 +479,9 @@ npm run test:csp
 1. **File Permissions**:
 
    ```bash
-   # Set restrictive permissions on sensitive files
-   chmod 600 .env.enc .env.key
-   chown www-data:www-data .env.enc .env.key
+   # Set restrictive permissions on .env file
+   chmod 600 .env
+   chown www-data:www-data .env
 
    # Ensure web server cannot serve environment files
    # Configure .htaccess or nginx to block .env* files
@@ -580,7 +567,7 @@ For installation support or questions:
 ## References
 
 - [UserSpice Documentation](https://userspice.com)
-- [SecureEnvPHP Documentation](https://github.com/johnathanmiller/secure-env-php)
+- [phpdotenv Documentation](https://github.com/vlucas/phpdotenv)
 - [Google Maps API Documentation](https://developers.google.com/maps/documentation)
 - [Environment Configuration Guide](ENVIRONMENT.md)
 - [Development Guidelines](../../CLAUDE.md)
