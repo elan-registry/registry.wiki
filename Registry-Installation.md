@@ -97,8 +97,7 @@ these required plugins:
 
 > **Note on spam protection:** The registry uses Cloudflare Turnstile
 > for bot protection (v2.18.0+). Turnstile is built into the registry
-> code — no separate UserSpice plugin is needed. Do not install the
-> `reCAPTCHA` plugin; it has been replaced by Turnstile.
+> code — no separate UserSpice plugin is needed.
 
 **Plugin Installation and Activation:**
 
@@ -111,13 +110,6 @@ these required plugins:
 2. **Optional plugins** can be installed and activated later as needed:
    - **`Brevo Sendinblue`** - Install and activate if you want
      API-based email delivery
-
-**Plugin Manager Configuration:**
-
-After completing plugin installation and activation, your Plugin Manager
-should look like this:
-
-![Plugin Manager Configuration](images/plugin-manager-configuration.png)
 
 **Correct Plugin Status:**
 
