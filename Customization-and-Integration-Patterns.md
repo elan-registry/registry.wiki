@@ -291,35 +291,22 @@ FOR EACH ROW
   WHERE owner_id = NEW.user_id;
 ```
 
-### Geocoding Addresses
+### Location Coordinates
 
-**Built-in Pattern**: Automatic location geocoding
+**Built-in Pattern**: Coordinates come from the frontend `LocationPicker` widget
 
 **How it works**:
-1. Owner updates location (city, state, country)
-2. System calls Google Maps API
-3. Coordinates automatically populated
-4. Admin interface shows success/failure feedback
+1. Owner selects location via the `LocationPicker` widget (city, state, country)
+2. Widget queries OpenStreetMap Nominatim to resolve coordinates
+3. Coordinates are submitted with the form and stored directly
+4. No server-side geocoding API call is made during the normal flow
 
-**Using the API**:
-```php
-// Static method for geocoding
-$result = ElanRegistryOwner::geocodeAddress(
-    'Portland',      // city
-    'Oregon',        // state
-    'United States'  // country
-);
+**LocationService** (`usersc/classes/LocationService.php`) handles server-side
+location autocomplete and reverse geocoding via Nominatim — no API key required.
 
-// Result contains coordinates
-if (!empty($result)) {
-    // $result = ['lat' => 45.5152, 'lon' => -122.6784]
-}
-```
-
-**Configuration**:
-- API key stored in settings: `elan_google_geo_key`
-- Coordinates rounded to 4 decimal places (~11 meter accuracy)
-- Failed requests logged for troubleshooting
+> **Note**: `ElanRegistryOwner::geocodeAddress()` and `LocationGeocoder` are
+> deprecated (v2.11.0). They used the Google Maps Geocoding API (`elan_google_geo_key`)
+> as a server-side fallback and will be removed in v3.0.0. Do not use them in new code.
 
 ## Permission Patterns
 
@@ -835,35 +822,34 @@ $_SESSION['check'] = true;
 
 ## Advanced Owner Management Patterns
 
-### Geocoding System
+### Location Coordinate System
 
-**Automatic Location Geocoding:**
+**How coordinates are set:**
 
-- Location updates automatically trigger Google Maps API geocoding
-- Coordinates are automatically populated when city/state/country is provided
-- Admin interface provides visual feedback for geocoding success/failure
-- Failed geocoding preserves existing coordinates and shows clear error messages
+- Coordinates come from the `LocationPicker` frontend widget via OpenStreetMap Nominatim
+- The widget submits `lat` and `lon` alongside city/state/country in the form POST
+- `ElanRegistryOwner::update()` stores the submitted coordinates directly — no server-side geocoding
 
 ```php
-// ✅ Location updates with automatic geocoding
+// ✅ Location updates — coordinates supplied by frontend LocationPicker
 $owner = new ElanRegistryOwner($userId);
 $owner->update([
-    'id' => $userId,
-    'city' => 'Portland',
-    'state' => 'Oregon',
+    'id'      => $userId,
+    'city'    => 'Portland',
+    'state'   => 'Oregon',
     'country' => 'United States',
-    'csrf' => Token::generate()
+    'lat'     => 45.5152,   // from LocationPicker widget
+    'lon'     => -122.6784, // from LocationPicker widget
+    'csrf'    => Token::generate()
 ]);
-// Coordinates automatically populated via Google Maps API
 ```
 
-**Geocoding Configuration:**
+**Location services:**
 
-- API key stored in settings table as `elan_google_geo_key`
-- Geocoding class: `usersc/classes/LocationGeocoder.php` (internal-only)
-- Public API: `ElanRegistryOwner::geocodeAddress()` static method
+- `LocationService` (`usersc/classes/LocationService.php`) — Nominatim-backed autocomplete and reverse geocoding; no API key required
+- `LocationGeocoder` / `ElanRegistryOwner::geocodeAddress()` — **deprecated** (v2.11.0); used the Google Maps Geocoding API as a server-side fallback; will be removed in v3.0.0
 - Coordinates rounded to 4 decimal places (~11 meter accuracy)
-- Failed requests are logged for troubleshooting
+- Failed location lookups are logged for troubleshooting
 
 ### Admin Interface Structure
 
@@ -916,26 +902,18 @@ class ElanRegistryOwner {
 }
 ```
 
-### Location Updates with Geocoding
+### Location Updates
 
 ```php
-// ✅ CORRECT: Use ElanRegistryOwner geocoding API
+// ✅ CORRECT: Coordinates come from the LocationPicker widget (frontend)
+// lat/lon are submitted in $locationData alongside city/state/country
 public function updateLocation(array $locationData): bool {
-    // Use static geocoding method
-    $geoResult = ElanRegistryOwner::geocodeAddress(
-        $locationData['city'],
-        $locationData['state'],
-        $locationData['country']
-    );
-
-    // Update profile with geocoded coordinates
-    if (!empty($geoResult)) {
-        $updateFields = array_merge($locationData, $geoResult);
-        return $this->_db->update('profiles', $this->_profileId, $updateFields);
-    }
-
-    return false;
+    // Coordinates already present — no server-side geocoding needed
+    return $this->_db->update('profiles', $this->_profileId, $locationData);
 }
+
+// ❌ DEPRECATED: Do not call ElanRegistryOwner::geocodeAddress() in new code
+// It used the Google Maps Geocoding API (elan_google_geo_key) and will be removed in v3.0.0
 ```
 
 ### Owner Search and Management Interface

@@ -171,7 +171,7 @@ UserSpice core fields plus Elan Registry additions:
   `elan_jquery_ui_cdn`, `elan_dropzone_js_cdn`, `elan_dropzone_css_cdn`, `elan_chartjs_cdn`,
   `us_css1`, `us_css2`, `us_css3`
 - **Image Settings**: `elan_image_dir`, `elan_image_max`, `elan_image_upload_max_size`, `elan_image_display_max_size`, `elan_image_thumbnail_sizes`
-- **API Keys**: `elan_google_maps_key`, `elan_google_geo_key`
+- **API Keys**: `elan_google_maps_key` (Maps JavaScript API); `elan_google_geo_key` (deprecated — Google Geocoding API, replaced by OpenStreetMap Nominatim in v2.11.0)
 - **Admin**: `elan_admin_emails`, `elan_backup_age`
 - **Spam Cleanup**: `elan_spam_cleanup_enabled`, `elan_spam_cleanup_dry_run`,
   `elan_spam_inactive_days`, `elan_spam_grace_period_days`, `elan_spam_max_deletions`,

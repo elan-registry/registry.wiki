@@ -8,9 +8,8 @@ The system maintains location synchronization between user profiles and car reco
 
 ### 1. New User Registration (`usersc/scripts/during_user_creation.php`)
 
-- User provides location information (city, state, country) during registration
-- Location is automatically geocoded using Google Maps API via
-  `ElanRegistryOwner::geocodeAddress()`
+- User selects location via the `LocationPicker` widget (city, state, country + coordinates)
+- Coordinates come from the frontend widget via OpenStreetMap Nominatim search
 - Coordinates are stored in the `profiles` table linked to the user account
 
 ### 2. Car Creation (`app/cars/actions/edit.php`)
@@ -28,7 +27,7 @@ The system maintains location synchronization between user profiles and car reco
 ### 4. Owner Location Updates (`usersc/user_settings.php`) 
 
 - When an owner changes their location in user settings:
-  - Profile location is updated and re-geocoded (lines 235-245)
+  - Profile location is updated with new coordinates from the LocationPicker widget (lines 235-245)
   - All cars owned by the user are automatically synchronized (lines 244-277)
   - Car records are updated with new location coordinates  
   - History entries are created with `LOCATION_SYNC` operation type
