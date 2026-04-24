@@ -729,18 +729,14 @@ Each plugin is a directory with:
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <plugin>
-  <name>Recaptcha</name>
+  <name>Hooker</name>
   <author>UserSpice Team</author>
   <website>https://userspice.com</website>
   <version>1.0</version>
-  <description>Add Google reCaptcha to login and registration forms</description>
+  <description>Custom hook injection system for adding code at defined page positions</description>
   <permissions>
-    <permission name="manage_recaptcha">Manage reCaptcha Settings</permission>
+    <permission name="manage_hooks">Manage Hooks</permission>
   </permissions>
-  <settings>
-    <setting name="recaptcha_site_key">Site Key</setting>
-    <setting name="recaptcha_secret_key">Secret Key</setting>
-  </settings>
 </plugin>
 ```
 
@@ -753,7 +749,6 @@ Each plugin is a directory with:
 <?php
 // List of enabled plugins
 return [
-    'recaptcha' => true,
     'sendinblue' => true,
     'hooker' => true,
 ];
@@ -779,9 +774,12 @@ return [
 |--------|---------|
 | `autoassignun` | Auto-assign usernames from email |
 | `getsettings` | Load app settings from database |
-| `hooker` | Hook system for extensibility |
-| `recaptcha` | Google reCaptcha for forms |
-| `sendinblue` | Email service integration |
+| `hooker` | Hook system for extensibility; used by Turnstile bot protection hooks |
+| `sendinblue` | Email service integration (optional) |
+
+> **Note**: The `reCAPTCHA` plugin was removed in v2.18.0. Bot protection is now
+> provided by Cloudflare Turnstile, implemented as Hooker hooks in
+> `usersc/plugins/hooker/hooks/`. No separate plugin is required.
 
 ## Custom Loader Pattern
 

@@ -260,7 +260,7 @@ Use `git commit --no-verify` sparingly - acceptable for emergency hotfixes, non-
 
 ## 🔐 Security & CSP Management
 
-Content Security Policy is configured in `usersc/includes/security_headers.php`. It covers Google Services (Maps, Charts, reCAPTCHA), Cloudflare Analytics, CDN resources, and Font services.
+Content Security Policy is configured in `usersc/includes/security_headers.php`. It covers Google Services (Maps, Charts), Cloudflare (Turnstile challenges, Analytics), CDN resources, and Font services.
 
 **Key points:**
 

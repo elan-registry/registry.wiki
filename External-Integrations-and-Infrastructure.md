@@ -80,11 +80,15 @@ sequenceDiagram
 - **Geocoding**: **Deprecated** — replaced by OpenStreetMap services
 - **CSP allowances**: `maps.googleapis.com`, `maps.gstatic.com`
 
-### Google reCAPTCHA
+### Cloudflare Turnstile (v2.18.0+)
 
-- **Purpose**: Login and registration form protection
-- **Implementation**: UserSpice plugin (`/usersc/plugins/recaptcha/`)
-- **CSP allowances**: `www.google.com`, `gstatic.com/recaptcha/`
+- **Purpose**: Bot protection on login, registration, and password-reset forms
+- **Implementation**: Built into registry code via Hooker hooks in
+  `usersc/plugins/hooker/hooks/` — no separate plugin required
+- **Configuration**: `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `.env`;
+  domain allowlist configured in Cloudflare Dashboard → Turnstile
+- **CSP allowances**: `challenges.cloudflare.com`
+- **Replaces**: Google reCAPTCHA plugin (removed in v2.18.0)
 
 ### Brevo (formerly SendinBlue) — Email
 
