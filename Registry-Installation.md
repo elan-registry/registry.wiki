@@ -25,8 +25,6 @@ The Elan Registry requires several API keys for full functionality:
 
 - **Google Maps API Key** - Required for map displays on car detail
   pages and statistics
-- **Google Geocoding API Key** - Required for location coordinate
-  lookup during user registration
 
 **Optional Services:**
 
