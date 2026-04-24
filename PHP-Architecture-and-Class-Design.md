@@ -218,7 +218,7 @@ class ElanRegistryOwner {
     public function create(array $fields = []): bool;
     public function update(array $fields = []): bool;
     public static function getOwnerProfile(int $userId): ?object;
-    public static function geocodeAddress(string $city, string $state, string $country): array;  // deprecated
+    public static function geocodeAddress(string $city, string $state, string $country): array;
 }
 ```
 
@@ -298,7 +298,7 @@ class StatisticsDataService {
 | `MarkdownParser` | `ElanRegistry\Documentation` | Markdown-to-HTML conversion with XSS protection |
 | `CarModel` | `ElanRegistry\Reference` | Reference queries for `car_models` table |
 | `EmailTemplate` | — | Branded HTML email layout generation |
-| `LocationGeocoder` | — | Backend geocoding (deprecated, replaced by LocationService) |
+| `LocationGeocoder` | — | Backend geocoding via `ElanRegistryOwner::geocodeAddress()` |
 | `BackupManager` | — (global, in `admin/` directory) | Database backup creation and management |
 | `EnhancedSchemaManager` | — (global, in `admin/` directory) | Database schema inspection and migration |
 

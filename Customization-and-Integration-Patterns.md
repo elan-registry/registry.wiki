@@ -304,10 +304,6 @@ FOR EACH ROW
 **LocationService** (`usersc/classes/LocationService.php`) handles server-side
 location autocomplete and reverse geocoding via Nominatim — no API key required.
 
-> **Note**: `ElanRegistryOwner::geocodeAddress()` and `LocationGeocoder` are
-> deprecated (v2.11.0). They used the Google Maps Geocoding API (`elan_google_geo_key`)
-> as a server-side fallback and will be removed in v3.0.0. Do not use them in new code.
-
 ## Permission Patterns
 
 ### Page-Level Access Control
@@ -847,7 +843,6 @@ $owner->update([
 **Location services:**
 
 - `LocationService` (`usersc/classes/LocationService.php`) — Nominatim-backed autocomplete and reverse geocoding; no API key required
-- `LocationGeocoder` / `ElanRegistryOwner::geocodeAddress()` — **deprecated** (v2.11.0); used the Google Maps Geocoding API as a server-side fallback; will be removed in v3.0.0
 - Coordinates rounded to 4 decimal places (~11 meter accuracy)
 - Failed location lookups are logged for troubleshooting
 
@@ -912,8 +907,6 @@ public function updateLocation(array $locationData): bool {
     return $this->_db->update('profiles', $this->_profileId, $locationData);
 }
 
-// ❌ DEPRECATED: Do not call ElanRegistryOwner::geocodeAddress() in new code
-// It used the Google Maps Geocoding API (elan_google_geo_key) and will be removed in v3.0.0
 ```
 
 ### Owner Search and Management Interface

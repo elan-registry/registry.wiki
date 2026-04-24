@@ -32,7 +32,7 @@ flowchart LR
 - **Configuration**: Zone-level at Cloudflare dashboard (not in codebase)
 - **CSP allowances**: `script-src`, `connect-src` for Cloudflare Insights domains
 
-### OpenStreetMap Services (v2.11.0+)
+### OpenStreetMap Services
 
 | Service | API | Purpose |
 | --- | --- | --- |
@@ -44,7 +44,6 @@ flowchart LR
 - **Rate limiting**: 10 requests/minute per user (server-side)
 - **Caching**: 5-minute server-side cache
 - **Language**: English preference for consistent results
-- **Replaces**: Google Maps Geocoding API (deprecated in v2.11.0)
 
 ```mermaid
 sequenceDiagram
@@ -77,7 +76,6 @@ sequenceDiagram
 
 - **Purpose**: Car location display on detail pages and map markers
 - **API key**: Stored in `settings.elan_google_maps_key`
-- **Geocoding**: **Deprecated** — replaced by OpenStreetMap services
 - **CSP allowances**: `maps.googleapis.com`, `maps.gstatic.com`
 
 ### Cloudflare Turnstile (v2.18.0+)
@@ -88,9 +86,8 @@ sequenceDiagram
 - **Configuration**: `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `.env`;
   domain allowlist configured in Cloudflare Dashboard → Turnstile
 - **CSP allowances**: `challenges.cloudflare.com`
-- **Replaces**: Google reCAPTCHA plugin (removed in v2.18.0)
 
-### Brevo (formerly SendinBlue) — Email
+### Brevo — Email
 
 - **Status**: Partially implemented, currently inactive (plugin `status=2`)
 - **Location**: `/usersc/plugins/sendinblue/`

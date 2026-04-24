@@ -473,7 +473,6 @@ Application settings are stored in the `settings` table and available globally v
 session_timeout: 1440 (minutes)
 email_verification_required: 1
 site_name: "Lotus Elan Registry"
-elan_google_geo_key: "..." (API key for geocoding — deprecated)
 elan_google_maps_key: "..." (API key for maps display)
 elan_image_max: 10
 elan_image_upload_max_size: 2.00
