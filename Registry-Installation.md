@@ -25,11 +25,15 @@ The Elan Registry requires several API keys for full functionality:
 
 - **Google Maps API Key** - Required for map displays on car detail
   pages and statistics
+- **Google Geocoding API Key** - Required for location coordinate
+  lookup during user registration
+- **Cloudflare Turnstile Site Key + Secret Key** - Required for bot
+  protection on login, registration, and password-reset forms
+  - Obtain from [Cloudflare Dashboard → Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile)
+  - Free tier available; no billing required for low-traffic sites
 
 **Optional Services:**
 
-- **reCAPTCHA Keys (Site Key + Secret Key)** - Optional, needed only
-  if you want spam protection on forms
 - **Brevo/Sendinblue API Key** - For email delivery (300 emails/day
   free tier)
   - Alternative: Standard SMTP configuration can be used instead
@@ -39,7 +43,7 @@ The Elan Registry requires several API keys for full functionality:
 - **Development**: API keys can be stored in environment variables for
   testing
 - **Production**: API keys are stored securely in the database settings
-  table
+  table (Google Maps, Geocoding) or in `.env` (Turnstile)
 
 ### Email Service Requirements
 
@@ -88,14 +92,15 @@ these required plugins:
 
 **Optional Plugins:**
 
-- **`reCAPTCHA`** - Google reCAPTCHA v2/v3 integration for spam
-  protection
-  - **Note**: Requires Google reCAPTCHA account and API keys
-  - **Alternative**: Can run without spam protection initially
 - **`Brevo Sendinblue`** - API-based email delivery replacing phpmailer
   (300 emails/day free)
   - **Note**: Requires Brevo/Sendinblue account and API credentials
   - **Alternative**: Standard SMTP configuration can be used instead
+
+> **Note on spam protection:** The registry uses Cloudflare Turnstile
+> for bot protection (v2.18.0+). Turnstile is built into the registry
+> code — no separate UserSpice plugin is needed. Do not install the
+> `reCAPTCHA` plugin; it has been replaced by Turnstile.
 
 **Plugin Installation and Activation:**
 
@@ -106,8 +111,6 @@ these required plugins:
    - **`hooker`**
 
 2. **Optional plugins** can be installed and activated later as needed:
-   - **`reCAPTCHA`** - Install and activate when you have Google
-     reCAPTCHA keys configured
    - **`Brevo Sendinblue`** - Install and activate if you want
      API-based email delivery
 
@@ -123,14 +126,13 @@ should look like this:
 - ✅ **Auto Assign Usernames** - Active
 - ✅ **getSettings Function** - Active
 - ✅ **Hooker Plugin** - Active
-- ❌ **reCAPTCHA** - Inactive (install but don't activate initially)
 - ❌ **Brevo Sendinblue** - Inactive (optional for email delivery)
 
 ### 2. Clone the Elan Registry Repository
 
 The registry code sits on top of UserSpice without overwriting core
 UserSpice files. After cloning the registry, you will not be able to
-login until step 4, Configure Environment Variables, is complete.
+login until step 3, Configure Environment Variables, is complete.
 
 ```bash
 # Navigate to your web server directory (where UserSpice is installed)
@@ -149,112 +151,92 @@ rm -rf temp_registry
   does not overwrite core files
 - All customizations follow UserSpice's recommended override patterns
 
-### 3. Install Dependencies
+### 3. Configure Environment Variables
 
-The project uses **dual composer setup**:
-- **Root `composer.json`**: Development dependencies (PHPUnit, PHPStan)
-- **`usersc/composer.json`**: Application runtime dependencies (phpdotenv)
+The application uses `vlucas/phpdotenv` to load a plaintext `.env` file
+at boot. The `.env` file must exist and be readable before the site boots.
 
-#### Automated Installation (Recommended)
+#### Create `.env`
 
-Use the automated installation script for both development and production:
+Create `.env` in the site root (the same directory as `z_us_root.php`):
 
-**Development:**
 ```bash
-./scripts/install-dependencies.sh --dev
+# Create .env with required variables
+cat > .env <<'EOF'
+DB_HOST=localhost
+DB_USER=your_database_username
+DB_PASS=your_database_password
+DB_NAME=your_database_name
+TURNSTILE_SITE_KEY=your_cloudflare_turnstile_site_key
+TURNSTILE_SECRET_KEY=your_cloudflare_turnstile_secret_key
+EOF
+
+# Restrict file permissions — readable by web server only
+chmod 600 .env
+chown www-data:www-data .env
 ```
-
-**Production:**
-```bash
-./scripts/install-dependencies.sh --prod
-```
-
-The script will:
-- Install dependencies in both root and usersc directories
-- Verify successful installation
-- Provide detailed progress output
-- Handle errors gracefully
-
-#### Manual Installation (Alternative)
-
-If you prefer manual installation:
-
-**Development Environment:**
-```bash
-# Install root dependencies (dev tools)
-composer install
-
-# Install usersc dependencies (runtime)
-cd usersc
-composer install
-cd ..
-```
-
-**Production Environment:**
-```bash
-# Install root dependencies (skip dev tools)
-composer install --no-dev
-
-# Install usersc dependencies (runtime)
-cd usersc
-composer install --no-dev --optimize-autoloader
-cd ..
-```
-
-**Important Notes:**
-
-- **Dual Setup**: Both composer.json files must be installed for the application to work
-- **`--no-dev`**: Skips development dependencies (testing frameworks, code analysis tools)
-  - PHPUnit requires PHP 8.3+ but production servers may run PHP 8.2
-  - Development tools are not needed on production servers
-- **`--optimize-autoloader`**: Generates optimized class autoloader for better performance
-
-**Application Runtime Dependencies (usersc/vendor/):**
-
-- `vlucas/phpdotenv` - Environment variable loading from .env files
-
-**Development-Only Dependencies (root vendor/):**
-
-- `phpunit/phpunit` - Unit testing framework (requires PHP 8.3+)
-- `phpstan/phpstan` - Static analysis tool for code quality
-
-### 4. Configure Environment Variables
-
-The application uses plaintext `.env` files with filesystem permissions (`chmod 600`). See
-[`ENVIRONMENT.md`](ENVIRONMENT.md) for detailed configuration.
-
-#### Quick Setup
-
-1. **Create `.env` from template**:
-
-   ```bash
-   # Copy the public template
-   cp .env.example .env
-   
-   # Edit with your database credentials
-   nano .env
-   ```
-
-2. **Secure the file**:
-
-   ```bash
-   # Set secure permissions (web server user only)
-   chmod 600 .env
-   chown www-data:www-data .env
-   ```
 
 #### Required Environment Variables
 
 - **Database Configuration**:
-  - `DB_HOST` - Database server hostname/IP
-  - `DB_USER` - Database username
-  - `DB_PASS` - Database password
-  - `DB_NAME` - Database name
+  - `DB_HOST` — Database server hostname or IP
+  - `DB_USER` — Database username
+  - `DB_PASS` — Database password
+  - `DB_NAME` — Database name
+- **Turnstile Bot Protection** (required — obtain from Cloudflare Dashboard → Turnstile):
+  - `TURNSTILE_SITE_KEY` — Cloudflare Turnstile site key
+  - `TURNSTILE_SECRET_KEY` — Cloudflare Turnstile secret key
 
-#### 4.2 Test login
+#### Security Notes
 
-Test to verify you can login to UserSpice with the encryted environment
-variables. There will be errors on the page.
+- `.env` must never be committed to version control (it is in `.gitignore`)
+- `.htaccess` blocks web access to `.env` files at the server level
+- `chmod 600` ensures only the file owner (web server process) can read it
+- Do not store Google Maps API keys in `.env` — they are stored in the
+  database settings table after the database is configured
+
+### 4. Install Dependencies
+
+The project uses a **dual composer setup**:
+
+- **Root `composer.json`**: Development dependencies only (PHPUnit, PHPStan) —
+  not needed on production servers
+- **`usersc/composer.json`**: Application runtime dependencies (`vlucas/phpdotenv`) —
+  required on all servers
+
+#### Production Servers
+
+Only `usersc/` requires a composer install on production and test servers:
+
+```bash
+cd usersc && composer install --no-dev --optimize-autoloader && cd ..
+```
+
+This installs `vlucas/phpdotenv`, which must be present before the site boots.
+
+#### Development Environment
+
+```bash
+# Install root dependencies (dev tools: PHPUnit, PHPStan)
+composer install
+
+# Install usersc dependencies (runtime: phpdotenv)
+cd usersc && composer install && cd ..
+```
+
+**Application Runtime Dependencies (`usersc/vendor/`):**
+
+- `vlucas/phpdotenv` — Plaintext `.env` loader
+
+**Development-Only Dependencies (root `vendor/`):**
+
+- `phpunit/phpunit` — Unit testing framework (requires PHP 8.3+)
+- `phpstan/phpstan` — Static analysis tool for code quality
+
+#### 4.1 Test Login
+
+Test to verify you can log in to UserSpice. There may be errors on the page
+until the database setup (step 5) is complete.
 
 ### 5. Database Setup
 
@@ -364,9 +346,8 @@ installation:
 - **Google Geocoding API Key**: Required for location lookups
 - **Admin Emails**: Update `elan_admin_emails` setting with actual
   administrator emails
-- **Optional**: reCAPTCHA keys (if using reCAPTCHA plugin)
-- **Optional**: Brevo/Sendinblue API credentials (if using email
-  plugin)
+- **Brevo/Sendinblue API credentials**: If using the email plugin
+  (optional)
 
 #### Step 4: Sample Data (Optional - Development/Testing Only)
 
@@ -406,6 +387,29 @@ environments.
 - User permission restrictions and access control
 - Contact forms and owner communication features
 - Audit trail and history tracking
+
+#### Step 5: Register Turnstile Hooks
+
+Register the five Cloudflare Turnstile hooks via the seed script:
+
+```bash
+mysql -u username -p database_name < database/seed-turnstile-hooks.sql
+```
+
+This registers the hooks that activate Turnstile on login, registration,
+and password-reset forms. The script uses `INSERT IGNORE` and is safe
+to re-run.
+
+Alternatively, add the five hooks manually via Admin → Plugin Manager →
+Hooker → Configure:
+
+| Page | Position | Hook file |
+| ---- | -------- | --------- |
+| `login.php` | `form` | `hooks/login_form_turnstile.php` |
+| `login.php` | `post` | `hooks/post_turnstile.php` |
+| `join.php` | `form` | `hooks/join_form_turnstile.php` |
+| `joinAttempt` | `body` | `hooks/post_turnstile.php` |
+| `forgot_password.php` | `post` | `hooks/post_turnstile.php` |
 
 #### Manual Configuration
 
@@ -459,30 +463,36 @@ npm run test:csp
 
 ### Deployment Steps
 
-1. **Install Production Dependencies**:
+1. **Stage `.env` before pushing** — create or update `.env` on the server
+   with all required variables (see step 3 above) before running `git push`.
+   This ensures database access is maintained immediately after the push:
 
    ```bash
-   # On production/test servers, ALWAYS use --no-dev flag
-   composer install --no-dev --optimize-autoloader
+   chmod 600 .env
    ```
 
-   **Why `--no-dev` is critical for production:**
-   - Excludes testing frameworks (PHPUnit, PHPStan) that aren't needed in production
-   - PHPUnit 11.x requires PHP 8.3+, but production servers may run PHP 8.2
-   - Reduces vendor directory size and attack surface
-   - Improves autoloader performance
+2. **Push the code** — deploy as normal (e.g., `git push prod main`).
+
+3. **Install production dependencies immediately after pushing**:
+
+   ```bash
+   cd usersc && composer install --no-dev --optimize-autoloader && cd ..
+   ```
+
+   Only `usersc/` requires this. The root `composer.json` is for dev tools
+   and is not needed on production servers.
 
 ### Security Considerations
 
 1. **File Permissions**:
 
    ```bash
-   # Set restrictive permissions on .env file
+   # Set restrictive permissions on the .env file
    chmod 600 .env
    chown www-data:www-data .env
 
-   # Ensure web server cannot serve environment files
-   # Configure .htaccess or nginx to block .env* files
+   # .htaccess blocks web access to .env files at the server level
+   # Verify with: curl -I https://yoursite.com/.env (should return 403)
    ```
 
 2. **Database Security**:
@@ -493,7 +503,8 @@ npm run test:csp
 
 3. **API Key Security**:
    - Use separate API keys for production
-   - Configure proper domain restrictions
+   - Configure proper domain restrictions on Google Maps keys
+   - Configure Turnstile domain allowlist in Cloudflare Dashboard
    - Monitor API usage and set quotas
 
 ### Deployment Verification Checklist
@@ -501,6 +512,7 @@ npm run test:csp
 After deployment, verify the following:
 
 - [ ] Google Maps display correctly on all pages
+- [ ] Turnstile challenge appears on login, registration, and forgot password forms
 - [ ] Pages have appropriate UserSpice permission levels
 - [ ] Contact forms send to correct email addresses
 - [ ] Version information displays correctly in footer
@@ -514,22 +526,31 @@ After deployment, verify the following:
 
 1. **Environment Loading Issues**:
 
-   - Verify `.env.key` file exists and is readable
-   - Check file permissions (600) and ownership
-   - Ensure files aren't corrupted during deployment
+   - Verify `.env` file exists in the site root (same directory as `z_us_root.php`)
+   - Check file permissions (`chmod 600`) and ownership (`chown www-data:www-data`)
+   - Ensure all required variables (`DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`,
+     `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) are present and non-empty
+   - Verify `usersc/vendor/vlucas/phpdotenv` exists (run `composer install` in `usersc/`)
 
 2. **Database Connection Issues**:
 
-   - Verify credentials in encrypted environment
+   - Verify credentials in `.env` match the database server configuration
    - Check database server accessibility and user permissions
 
-3. **Google Maps Issues**:
+3. **Turnstile Not Appearing**:
+
+   - Verify `TURNSTILE_SITE_KEY` is set in `.env`
+   - Verify Turnstile hooks are registered (step 5 above) and the Hooker plugin is active
+   - Check that the Cloudflare Turnstile domain allowlist includes your domain
+   - Verify cURL is enabled in PHP (`php -m | grep curl`)
+
+4. **Google Maps Issues**:
 
    - Verify API keys are correctly set in environment
    - Check Google Cloud Console for domain/API restrictions
    - Ensure billing is enabled for Google Cloud project
 
-4. **Menu Navigation Issues**:
+5. **Menu Navigation Issues**:
    - The ElanRegistry template uses the Classic Menu system (`menus`
      table)
    - If navigation menus are missing, verify the menu table is
@@ -541,7 +562,7 @@ After deployment, verify the following:
 
    - Menu permissions are configured via `groups_menus` table
 
-5. **Permission Issues**:
+6. **Permission Issues**:
    - Verify UserSpice page permissions are configured
    - Check that all registry pages are accessible to appropriate users
 
@@ -566,14 +587,15 @@ For installation support or questions:
 
 - [UserSpice Documentation](https://userspice.com)
 - [phpdotenv Documentation](https://github.com/vlucas/phpdotenv)
+- [Cloudflare Turnstile Documentation](https://developers.cloudflare.com/turnstile/)
 - [Google Maps API Documentation](https://developers.google.com/maps/documentation)
 - [Environment Configuration Guide](ENVIRONMENT.md)
 - [Development Guidelines](../../CLAUDE.md)
 
 ---
 
-**Last Updated**: 2026-02-02
-**Applies to Versions**: v2.15.0+
-**Content-Review-Status**: Needs Review
+**Last Updated**: 2026-04-24
+**Applies to Versions**: v2.18.0+
+**Content-Review-Status**: Current
 
 **Previous**: [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design) | **Home**: [Home](Home) | **Next**: [Understanding the Page Framework](Understanding-the-Page-Framework)
