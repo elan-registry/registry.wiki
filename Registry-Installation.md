@@ -25,8 +25,6 @@ The Elan Registry requires several API keys for full functionality:
 
 - **Google Maps API Key** - Required for map displays on car detail
   pages and statistics
-- **Google Geocoding API Key** - Required for location coordinate
-  lookup during user registration
 - **Cloudflare Turnstile Site Key + Secret Key** - Required for bot
   protection on login, registration, and password-reset forms
   - Obtain from [Cloudflare Dashboard → Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile)
@@ -42,8 +40,8 @@ The Elan Registry requires several API keys for full functionality:
 
 - **Development**: API keys can be stored in environment variables for
   testing
-- **Production**: API keys are stored securely in the database settings
-  table (Google Maps, Geocoding) or in `.env` (Turnstile)
+- **Production**: Google Maps API key stored in the database settings
+  table; Turnstile keys stored in `.env`
 
 ### Email Service Requirements
 
@@ -343,7 +341,6 @@ mysql -u username -p database_name < database/3-configuration.sql
 installation:
 
 - **Google Maps API Key**: Required for map displays
-- **Google Geocoding API Key**: Required for location lookups
 - **Admin Emails**: Update `elan_admin_emails` setting with actual
   administrator emails
 - **Brevo/Sendinblue API credentials**: If using the email plugin
