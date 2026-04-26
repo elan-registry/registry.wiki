@@ -1,621 +1,628 @@
-# Elan Registry Architecture and Database Design
+# Elan Registry: Architecture and Database Design
 
-> **Last Updated**: 2026-03-20 | **Applies to**: v2.16.3+ | **UserSpice Version**: 6.x.x
+**Last Updated:** 2026-04-26 (v2.18.2)
 
-## Changes in this update (2026-03-20)
+## Overview
 
-- Split architecture document into focused sub-pages
-- Added Mermaid diagrams throughout
-- Added complete **Page & Route Inventory** section with every public-facing and admin page
-- Added **PDF & File Storage** section covering image uploads, storage, and serving
-- Added **External Integrations** section (Cloudflare, OpenStreetMap, Brevo, reCAPTCHA, Chart.js)
-- Added **Key User Flows** section documenting car registration, search, transfer, and contact workflows
-- Added four new **Mermaid Diagrams**: ER diagram, page/route map, data flow, and admin workflow
-- Added high-level component diagram to Application Structure section
-- Expanded **Database Schema** with full column details, indexes, triggers, and foreign keys for all tables
-- Expanded **Class Architecture** to cover all 16+ classes including CarView, ChassisValidator,
-  LocationService, ApiResponse, StatisticsDataService, and sub-service classes
-- Updated **Initialization Sequence** to reflect server_globals.php (v2.13.0+) and ElanRegistryAPI client (v2.12.0+)
-- Updated **Configuration** section with all 33 custom settings columns and CDN configuration pattern
-- Updated **Key Files Reference** table with all current files
-- Added **.htaccess Security** documentation for all directories
-- Added **Error Pages** documentation (403, 404, 500)
-- Added **Documentation System** (docs/ pages with MarkdownParser)
-- Previous version dated 2026-02-03
+The Elan Registry is a PHP-based car registry web application built on the UserSpice 6 authentication framework.
+The system manages a database of Lotus Elan and Elan +2 vehicles with comprehensive owner, transaction, and technical documentation.
+It's hosted at <https://elanregistry.org> with global CDN distribution via Cloudflare.
+
+**Key Facts:**
+
+- **Language:** PHP 8.2+
+- **Database:** MySQL 8.0+
+- **Template Framework:** Bootstrap 4.5.3 (migrating to Bootstrap 5)
+- **Authentication:** UserSpice 6 framework
+- **Real-time Features:** WebSocket notifications, live connection status
+- **Environment Configuration:** `.env` file via `vlucas/phpdotenv`
 
 ---
 
-This page explains the overall structure of the Elan Registry application and how data flows through the system.
+## Directory Structure
 
-## Architecture Sub-Pages
-
-| Page | Topics Covered |
-| --- | --- |
-| [Database Schema and Data Model](Database-Schema-and-Data-Model) | Tables, columns, ER diagram, triggers, foreign keys, denormalization |
-| [PHP Architecture and Class Design](PHP-Architecture-and-Class-Design) | Classes, service delegation, initialization sequence, API client, data flow |
-| [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control) | Authentication, permissions, navigation, customizations |
-| [File Storage and Image Handling](File-Storage-and-Image-Handling) | Image upload, processing, serving, documentation system |
-| [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) | Cloudflare, OpenStreetMap, email, CDN, hosting |
-| [Key User Flows](Key-User-Flows) | Vehicle registration, search, transfer, contact, admin workflows |
-
-## Application Structure
-
-Elan Registry is a car registry application built on top of UserSpice. It's organized into logical directories:
+### Root Level
 
 ```text
-/elan_registry/
-├── /users/                  ← UserSpice core (NEVER edit)
-├── /usersc/                 ← Custom app code (SAFE to edit)
-│   ├── /classes/           ← Domain classes (Car, ElanRegistryOwner, etc)
-│   ├── /includes/          ← Helper functions and overrides
-│   ├── /templates/         ← Site templates and branding
-│   ├── /plugins/           ← Optional plugins
-│   └── /views/             ← Email templates
-├── /app/                    ← Application pages (your code)
-│   ├── /cars/              ← Car management pages
-│   ├── /admin/             ← Admin pages
-│   ├── /reports/           ← Analytics and reporting
-│   ├── /contact/           ← Contact functionality
-│   ├── /action/            ← Shared AJAX endpoints
-│   ├── /views/             ← Form partials (blocked by .htaccess)
-│   └── /assets/            ← JS, CSS, and static assets
-├── /docs/                   ← Documentation system (user-facing & admin)
-├── /error/                  ← Branded HTTP error pages (403, 404, 500)
-├── /database/               ← SQL schema, reference data, configuration
-├── /FIX/                    ← Numbered maintenance/migration scripts
-├── /userimages/             ← User-uploaded car images by car ID
-├── /tests/                  ← PHPUnit and Playwright test files
-├── z_us_root.php           ← Path configuration file
-├── .env                    ← Environment variables (plaintext, chmod 600, never commit)
-└── .env.example            ← Public template for .env (committed)
+elanregistry/
+├── /app/                   # Main application pages and controllers
+├── /docs/                  # User-facing documentation system
+├── /error/                 # Branded HTTP error pages (403, 404, 500)
+├── /users/                 # UserSpice 6 framework (READ-ONLY - never edit)
+├── /usersc/                # UserSpice customizations and overrides
+├── /userimages/            # User-uploaded car photos
+├── /tests/                 # PHPUnit and Playwright test suites
+├── /scripts/               # Utility scripts (setup, migrations, tools)
+├── /database/              # Database schemas, migrations, seed data
+├── /wiki/                  # GitHub wiki pages (separate git repo)
+├── z_us_root.php           # UserSpice core configuration
+├── header.php              # Global page header with CDN settings
+├── footer.php              # Global page footer with API client
+└── .env                    # Environment configuration (chmod 600)
 ```
 
-```mermaid
-flowchart TD
-    BROWSER["Browser"] --> CF["Cloudflare CDN<br>Edge caching, WAF"]
-    CF --> APACHE["Apache + .htaccess<br>Security headers, error pages,<br>directory blocking"]
+### /app/ — Application Pages
 
-    APACHE --> PAGES["/app/ Pages<br>Cars, Reports, Admin, Contact"]
-    APACHE --> US["/users/ UserSpice<br>Auth, Sessions, Permissions"]
-    APACHE --> ERRORS["/error/ Error Pages<br>403, 404, 500"]
+Main application functionality organized by feature:
 
-    US --> |"securePage, $db,<br>Input, CSRF"| PAGES
-
-    PAGES --> CLASSES["/usersc/classes/<br>Car, CarView,<br>ElanRegistryOwner,<br>ChassisValidator"]
-    PAGES --> TEMPLATES["/usersc/templates/<br>Header, Footer, Layout"]
-    PAGES --> AJAX["/app/action/ AJAX<br>ApiResponse, Pattern A"]
-
-    CLASSES --> DB["MySQL 8.0+<br>Prepared statements"]
-    AJAX --> CLASSES
-    US --> DB
-
-    DB --> TRIGGERS["DB Triggers<br>cars_hist audit trail"]
+```text
+/app/
+├── /cars/               # Car registry management
+│   ├── index.php       # List all cars (public)
+│   ├── detail.php      # Single car detail view (public)
+│   ├── edit.php        # Add/edit car form (authenticated)
+│   ├── delete.php      # Delete car action (authenticated)
+│   ├── factory.php     # Production Records reference (public)
+│   └── /ajax/          # AJAX endpoints for car operations
+├── /reports/           # Analytics and statistics
+│   └── statistics.php  # Registry statistics dashboard (public)
+├── /admin/             # Admin pages
+│   ├── manage-consolidated.php  # Unified admin dashboard
+│   └── /actions/       # Admin action handlers
+├── /contact/           # Feedback and contact forms
+│   └── index.php       # Contact form (authenticated)
+└── /ajax/              # General-purpose AJAX endpoints
+    └── *.php           # Feature-specific endpoints
 ```
 
-### Why This Organization?
+### /docs/ — Documentation System (v2.18.2 Reorganization)
 
-**The Core `/users/` Directory (UserSpice Framework)**
+The documentation system has been reorganized into four distinct categories with different access levels and serving mechanisms:
 
-The `/users/` directory contains the complete UserSpice framework—the authentication, user management,
-and security infrastructure. This is the "vendor code" you install when you add UserSpice to your project.
+```text
+/docs/
+├── /guides/                  # User how-to documentation (markdown → guide-viewer.php)
+│   ├── index.php            # Guides index page
+│   ├── ADD_CAR_GUIDE.md
+│   ├── CAR_TRANSFER_USER_GUIDE.md
+│   ├── CAR_TRANSFER_FAQ.md
+│   ├── PRIVACY.md
+│   └── /screenshots/        # Guide screenshot assets
+├── /reference/              # Technical reference (native PHP pages)
+│   ├── index.php           # Reference library index
+│   ├── identification-guide.php   # Elan identification
+│   ├── chassis-validation.php     # VIN/chassis validation
+│   ├── paint-colors.php          # Original paint color data
+│   ├── workshop.php              # Workshop resources
+│   ├── technical-articles.php    # Technical articles collection
+│   ├── /assets/            # PDF files for reference section
+│   │   ├── Elan_26_36_Workshop_Manual.pdf
+│   │   ├── Elan_S1_S2_Coupe_Masterpartslist.pdf
+│   │   ├── 2016 Jan Elan Engine Types.pdf
+│   │   └── ...
+│   └── /images/            # Reference page images
+├── /admin/                  # Admin documentation (markdown → guide-viewer.php, requires admin access)
+│   ├── index.php           # Admin docs index
+│   ├── CAR_TRANSFER_ADMIN_GUIDE.md
+│   ├── CAR_TRANSFER_ADMIN_QUICK_REFERENCE.md
+│   ├── CAR_TRANSFER_TROUBLESHOOTING.md
+│   ├── EMAIL_STYLING_GUIDELINES.md
+│   └── SPAM_CLEANUP_SYSTEM.md
+├── /stories/               # Car history stories (markdown, no index)
+│   ├── /assets/            # PDF files for stories section
+│   └── *.md files
+├── /development/           # Developer documentation (internal only)
+│   ├── CLAUDE.md
+│   ├── CODING_STANDARDS.md
+│   ├── QUICK_REFERENCE.md
+│   ├── DATABASE.md
+│   ├── ENVIRONMENT.md
+│   ├── DEPLOYMENT.md
+│   ├── ERROR_HANDLING.md
+│   ├── CLASSES.md
+│   ├── USERSPICE_FUNCTIONS.md
+│   ├── PAGE_LOADING_FLOW.md
+│   ├── EMAIL_SYSTEM.md
+│   ├── DataTables setup documentation
+│   ├── CSS customization guide
+│   ├── Testing procedures
+│   └── /adr/              # Architecture Decision Records
+├── /testing/              # Testing documentation
+├── /assets/              # Legacy PDF fallback directory (deprecated)
+├── /faq/                 # Legacy FAQ directory (deprecated, see /guides/)
+├── car-stories.php       # Car stories listing page (public)
+├── guide-viewer.php      # Markdown document viewer for guides and admin docs
+├── pdf-viewer.php        # PDF viewer (accepts subdir parameter: reference, stories)
+├── index.php             # Documentation hub landing page
+├── README.md             # Documentation index and navigation guide
+└── .htaccess            # URL redirects for documentation reorganization
+```
 
-**Rule: Never edit files in `/users/`**
+#### Documentation Categories
 
-- Editing UserSpice core breaks compatibility with updates
-- When UserSpice updates, it upgrades the `/users/` directory
-- Your custom code would be lost or cause merge conflicts
+**Guides** (`/docs/guides/`)
 
-**Exception:**
+- User-facing how-to documentation
+- Markdown files rendered via `guide-viewer.php`
+- Public access (no authentication required)
+- Includes: car registration, transfer procedures, privacy policy
 
-- init.php has been modified from the UserSpice installation to load phpdotenv
+**Reference** (`/docs/reference/`)
 
-**The `/usersc/` Directory (Users Custom)**
+- Technical reference content
+- Native PHP pages (not markdown)
+- Public access
+- Includes: identification guides, chassis validation, paint colors, technical articles
+- Related to `/app/cars/factory.php` (Production Records)
 
-The `/usersc/` directory is your "safe zone" for customizations. UserSpice deliberately protects
-this directory—it will never overwrite files you put here, even during framework updates.
+**Admin** (`/docs/admin/`)
 
-**How `/usersc/` Works**:
+- Administration and maintenance procedures
+- Markdown files rendered via `guide-viewer.php`
+- Admin authentication required
+- Includes: transfer procedures, admin workflows, troubleshooting
 
-1. **Same-name files OVERRIDE UserSpice files**
-   - File exists in both `/users/` and `/usersc/` with same name
-   - UserSpice loads your `/usersc/` version instead
-   - Example: If both `/users/classes/User.php` and `/usersc/classes/User.php` exist then /usersc/classes/User.php would be used
-   - UserSpice uses the `/usersc/` version (extended User class)
+**Stories** (`/docs/stories/`)
 
-2. **Different names EXTEND UserSpice**
-   - New files only in `/usersc/`
-   - Add new functionality without modifying UserSpice
-   - Example: `/usersc/classes/Car.php` (custom domain class)
-   - Example: `/usersc/includes/custom_functions.php` (custom helpers)
+- Individual car history narratives
+- Listed via `/docs/car-stories.php`
+- Markdown files
+- No central index (individual story links only)
 
-**Typical `/usersc/` Contents**:
+#### Document Routing
 
-- **`/classes/`** - Your custom domain classes (Car, ElanRegistryOwner) + overrides
-- **`/includes/`** - Custom helper functions, overrides, or server globals
-- **`/templates/`** - Your application's HTML/CSS templates (overrides default UserSpice templates)
-- **`/plugins/`** - Custom plugins that extend functionality
-- **`/views/`** - Email template partials for transfer notifications, admin contact, feedback
+The documentation system uses two main viewer pages:
 
-**The `/app/` Directory (Application Pages)**
+1. **`guide-viewer.php`** — Renders markdown documents with authentication checks
+   - Serves: `/docs/guides/` and `/docs/admin/`
+   - Uses `DocumentConfig` class for metadata and access control
+   - Handles breadcrumbs, titles, and styling
 
-This is where YOUR application code lives—the pages, API endpoints, and features specific to Elan Registry.
-This is completely separate from UserSpice framework code.
+2. **`pdf-viewer.php`** — Embeds PDF documents
+   - Accepts `subdir` parameter (allowlisted: `reference`, `stories`)
+   - Maps legacy `/docs/assets/` URLs to new locations
+   - Provides PDF.js viewer with controls
 
-**The `z_us_root.php` File (Path Configuration)**
+#### DocumentConfig Class
 
-This file (described in detail below) tells UserSpice where all the PHP directories are, so it can:
+The `DocumentConfig` class (`/usersc/classes/DocumentConfig.php`) centralizes documentation configuration:
 
-- Load classes correctly regardless of where the request came from
-- Monitor file access for security
-- Validate that requests come from registered pages
+```php
+DocumentConfig::getCategories() // Returns 'guides' and 'admin' with paths and permissions
+DocumentConfig::getDocumentInfo() // Returns document metadata (title, icon, description)
+```
 
-**This separation is key to the UserSpice philosophy**: "unobtrusive" means it doesn't dictate your folder
-structure. You control where your code goes (`/app/`, `/usersc/`, etc), while UserSpice stays contained
-in `/users/` and easily updates.
+Note: The `reference` section uses standalone PHP pages and does not use DocumentConfig routing.
 
----
+#### URL Redirects (v2.18.2)
 
-## Page & Route Inventory
+Old documentation URLs redirect automatically via `/docs/.htaccess`:
 
-### Public Pages (No Authentication Required)
+| Old URL | New URL |
+| ------- | ------- |
+| `/docs/reference-library.php` | `/docs/reference/` |
+| `/docs/faq/index.php` | `/docs/guides/index.php` |
+| `/docs/faq/paint-colors.php` | `/docs/reference/paint-colors.php` |
+| `/docs/faq/admin/index.php` | `/docs/admin/index.php` |
+| `/docs/chassis-validation.php` | `/docs/reference/chassis-validation.php` |
+| `/docs/embed.php` | `/docs/pdf-viewer.php` |
+| `/docs/view.php` | `/docs/guide-viewer.php` |
+| `/docs/assets/Elan_26_36_Workshop_Manual.pdf` | `/docs/reference/assets/Elan_26_36_Workshop_Manual.pdf` |
+| `/docs/assets/...` (reference PDFs) | `/docs/reference/assets/...` |
+| `/docs/assets/...` (story PDFs) | `/docs/stories/assets/...` |
+| `/docs/faq/screenshots/*` | `/docs/guides/screenshots/*` |
 
-| Page | URL | Purpose |
-| --- | --- | --- |
-| `index.php` | `/` | Application home/landing page |
-| `app/privacy.php` | `/app/privacy.php` | Privacy policy (renders markdown from `/docs/faq/PRIVACY.md`) |
+### /usersc/ — Custom Application Code
 
-### Authenticated Pages (Login Required)
+Contains all custom classes, helpers, plugins, and template overrides:
 
-| Page | URL | Purpose | Data Displayed |
-| --- | --- | --- | --- |
-| `app/cars/index.php` | `/app/cars/` | Searchable car registry list | All cars via DataTables (year, type, chassis, series, variant, color, image, owner, location) |
-| `app/cars/details.php` | `/app/cars/details.php?car_id=N` | Individual car detail view | Car data, owner info, factory info, images carousel, location map, update history |
-| `app/cars/edit.php` | `/app/cars/edit.php` | Add/edit car form | Car fields (year, model, chassis, color, engine, dates, images) |
-| `app/cars/factory.php` | `/app/cars/factory.php` | Factory production records | Lotus factory specs via DataTables (year, batch, type, serial, engine, gearbox, color, build date) |
-| `app/cars/identify.php` | `/app/cars/identify.php` | 301 redirect to identification guide | Redirects to `/docs/view.php?doc=IDENTIFICATION_GUIDE.md` |
-| `app/cars/mapmarkers.xml.php` | `/app/cars/mapmarkers.xml.php` | XML feed for Google Maps markers | Car locations (id, name, series, year, lat, lng) with random offset to prevent stacking |
-| `app/contact/index.php` | `/app/contact/` | Feedback form to registry admins | Pre-filled user name/email, textarea (max 1000 chars) |
-| `app/contact/owner.php` | `/app/contact/owner.php` | Contact a car owner | Sender/recipient info, message (max 2000 chars) |
-| `app/reports/statistics.php` | `/app/reports/statistics.php` | Analytics dashboard | Tabbed: Overview, Geographic, Production, Colors, Data Quality (Chart.js) |
-| `docs/index.php` | `/docs/` | Documentation hub | List of available user/admin documentation |
-| `docs/view.php` | `/docs/view.php?doc=X` | Render markdown documentation | Parsed markdown from `/docs/` subdirectories |
-| `docs/car-stories.php` | `/docs/car-stories.php` | Car owner stories | User-submitted car histories |
-| `docs/chassis-validation.php` | `/docs/chassis-validation.php` | Chassis validation reference | Validation rules and format examples |
-| `docs/reference-library.php` | `/docs/reference-library.php` | Reference document library | Downloadable reference documents |
-| `docs/embed.php` | `/docs/embed.php` | Embeddable document viewer | Renders markdown for embedding in other pages |
-| `docs/faq/paint-colors.php` | `/docs/faq/paint-colors.php` | Paint color reference | Factory paint color information |
-| `app/version.php` | `/app/version.php` | Application version utility | Returns version from VERSION file with deployment timestamp |
+```text
+/usersc/
+├── /classes/              # Custom application classes
+│   ├── Car.php           # Car registry entity
+│   ├── ElanRegistryOwner.php   # Owner profile entity
+│   ├── ApiResponse.php   # Standardized API response format
+│   ├── DocumentConfig.php   # Documentation metadata and routing
+│   ├── LocationService.php   # OpenStreetMap integration with caching
+│   ├── Logger.php        # Application logging
+│   ├── LogCategories.php   # Log category constants
+│   └── ...
+├── /plugins/             # UserSpice plugins (Brevo email, etc.)
+├── /templates/           # Template overrides and customizations
+│   └── /ElanRegistry/    # Active template (Bootstrap 4.5.3)
+│       ├── /assets/functions/
+│       │   ├── nav.php          # File-based navigation menu (v2.18.2)
+│       │   ├── header.php
+│       │   ├── footer.php
+│       │   └── ...
+│       ├── /css/
+│       ├── /js/
+│       └── /views/
+├── /includes/            # Include files and helpers
+│   ├── server_globals.php   # Validated $_SERVER globals
+│   ├── init.php           # Core initialization
+│   └── ...
+└── /customization/       # Framework hooks and customizations
+```
 
-### Admin Pages (Permission Level 2 or 3)
+### /users/ — UserSpice Framework (Read-Only)
 
-| Page | URL | Purpose |
-| --- | --- | --- |
-| `app/admin/manage-consolidated.php` | `/app/admin/manage-consolidated.php` | Unified admin dashboard (6 tabs — see below) |
+The UserSpice 6 framework directory. **Never edit files in `/users/`** — modifications break framework compatibility during updates. Use `/usersc/` for all customizations.
 
-**Admin Dashboard Tabs** (sub-views of `manage-consolidated.php`):
+Key framework locations:
 
-| Tab | URL Parameter | Purpose | Include File |
-| --- | --- | --- | --- |
-| Car/Owner Relationships | `?tab=car-mgmt` | Transfer queue, car reassignment, merging | `tab-car_mgmt.php` |
-| Manage Cars | `?tab=manage-cars` | Individual car management, quality issues | `tab-manage_cars.php` |
-| Manage Owners | `?tab=owner-mgmt` | Owner profile management, location sync | `tab-owner_mgmt.php` |
-| Owner Cleanup | `?tab=cleanup` | Data quality checks, spam accounts, inactive users | `tab-cleanup.php` |
-| System Maintenance | `?tab=system` | Database backup/restore, FIX scripts, schema management | `tab-system.php` |
-| Settings | `?tab=settings` | CDN URLs, API keys, image settings, email settings | `tab-settings.php` |
-
-**Other Admin Pages**:
-
-| Page | URL | Purpose |
-| --- | --- | --- |
-| `app/admin/verify/index.php` | `/app/admin/verify/` | Car verification status dashboard |
-| `app/admin/verify/send_email.php` | `/app/admin/verify/send_email.php` | Send verification emails to owners |
-| `app/admin/verify/verify_car.php` | `/app/admin/verify/verify_car.php` | Mark cars as verified |
-
-### AJAX/API Endpoints (Not Directly Accessible)
-
-These endpoints require POST requests with CSRF tokens. Endpoints under `app/cars/actions/` are blocked
-from direct browser access by the `/app/.htaccess` rewrite rule. Endpoints under `app/action/` are not
-.htaccess-blocked but are protected by CSRF validation.
-
-| Endpoint | Purpose | Response Format |
-| --- | --- | --- |
-| `app/action/getDataTables.php` | Server-side DataTables for cars and factory tables | `{success, draw, recordsTotal, recordsFiltered, data}` |
-| `app/action/location-search.php` | Location autocomplete via Photon API | `{success, data: {results, count}}` |
-| `app/action/location-reverse.php` | Reverse geocoding via Nominatim API | `{success, data: {location}}` |
-| `app/cars/actions/edit.php` | Car create/update with image uploads | `{success, message}` |
-| `app/cars/actions/validateChassis.php` | Real-time chassis number validation | `{success, valid, format_type, override_used}` |
-| `app/cars/actions/check-chassis.php` | Check if chassis already registered | `{success, data: {taken, available}}` |
-| `app/cars/actions/get-models.php` | Dynamic model data for form dropdowns | `{success, data: {models}}` |
-| `app/cars/actions/history.php` | Car update history for DataTables | `{success, draw, recordsTotal, data}` |
-| `app/cars/actions/request-transfer.php` | Create ownership transfer request | `{success, message, transfer_request_id}` |
-| `app/reports/api/statistics-data.php` | Lazy-loaded statistics tab data | `{success, data}` by tab |
-
-### Form Processors
-
-| Processor | Purpose |
-| --- | --- |
-| `app/contact/send-feedback.php` | Process user feedback and email to admin |
-| `app/contact/send-owner-email.php` | Process owner-to-owner messaging |
-| `app/admin/includes/process-transfer-approve.php` | Approve transfer requests |
-| `app/admin/includes/process-transfer-deny.php` | Deny transfer requests |
-| `app/admin/includes/process-car-details.php` | Update car details from admin |
-| `app/admin/includes/process-owner-update.php` | Update owner profiles from admin |
-| `app/admin/includes/process-owner-search.php` | Search owners by criteria |
-| `app/admin/includes/process-owner-sync-location.php` | Sync owner location data |
-| `app/admin/includes/process-admin-contact.php` | Admin-to-owner messaging |
-| `app/admin/includes/process-user-details.php` | Update user account details from admin |
-| `app/admin/includes/load-owner-info.php` | AJAX partial: load owner info for admin tabs |
-| `app/admin/includes/load-owner-profile.php` | AJAX partial: load owner profile for admin tabs |
-
-### URL Routing and .htaccess Rules
-
-There is no PHP router—URLs map directly to PHP files. Security is enforced via `.htaccess` rewrite rules and UserSpice's `securePage()` function.
-
-**Root `.htaccess`**:
-
-- `Options -Indexes` (disable directory browsing)
-- Custom error pages: 400/401/405/408 → `500.php`, 403 → `403.php`, 404 → `404.php`, 500/502/504 → `500.php`
-- Security headers: X-Frame-Options, X-Content-Type-Options, Referrer-Policy
-- Blocks sensitive files: `.env*`, `CLAUDE.md`, `composer.json`, `composer.lock`, `VERSION`
-- Blocks directories: `@backup/`, `node_modules/`, `vendor/`, `tests/`, `SQL/`
-- FIX directory: Allows `index.php` and numbered scripts, blocks everything else
-
-**`/app/.htaccess`**:
-
-- `RewriteRule ^actions/` — blocks direct access to `app/cars/actions/*.php` (relative path match)
-- `RewriteRule ^views/` — blocks direct access to `app/views/*.php` (template includes only)
-- Note: `app/action/` (shared AJAX endpoints) is NOT blocked by this rule — protected by CSRF validation instead
-
-**`/userimages/.htaccess`**:
-
-- Allows only image files (jpg, gif, png, jpeg, webp)
-- Blocks all other file types (prevents PHP execution in upload directory)
-
-**`/database/.htaccess`**:
-
-- `Require all denied` (blocks all HTTP access to SQL files)
-
-**Other protected directories**:
-
-- `/docs/.htaccess` — allows `.md` and `.html` files, blocks `ENVIRONMENT.md`
-- `/docs/development/.htaccess` — `Require all denied` (blocks all dev docs from web)
-- `/docs/stories/.htaccess` — allows PHP and images, blocks .txt/.log
-- `/scripts/.htaccess` — `Require all denied`
-- `/utilities/.htaccess` — `Require all denied`
-- `/usersc/.htaccess` — `Options -Indexes` only
-
-### Error Pages
-
-| File | Codes Handled | Features |
-| --- | --- | --- |
-| `error/403.php` | 403 Forbidden | Branded card layout, logs attempt with URI/referer/IP/method/user-agent |
-| `error/404.php` | 404 Not Found | Same design pattern, logs contextual information |
-| `error/500.php` | 400, 401, 405, 408, 500, 502, 504 | Dynamic error messages by status code, graceful fallback if UserSpice unavailable |
+- `/users/admin.php` — UserSpice admin dashboard
+- `/users/account.php` — User account management
+- `/users/login.php`, `/users/join.php`, `/users/logout.php` — Authentication
 
 ---
 
-## Ownership Transfer System
+## Navigation Architecture (v2.18.2)
 
-Car ownership transfers in Elan Registry use a multi-step workflow with approval from administrators
-and audit tracking. The system ensures consent, maintains data integrity, and provides
-administrative oversight.
+Navigation has been converted from database-driven to file-based configuration.
 
-**For detailed information about the transfer process, validation, implementation patterns,
-and examples**: See [Car Transfer System](Car-Transfer-System)
+### File-Based Navigation
+
+**Location:** `/usersc/templates/ElanRegistry/assets/functions/nav.php`
+
+This file defines the main navigation structure and is included in the template header. Changes to navigation structure are made directly to this file.
+
+### Top-Level Menu Items (6 items)
+
+1. **List Cars** — Public car listing
+   - `app/cars/index.php`
+
+2. **Statistics** — Registry statistics
+   - `app/reports/statistics.php`
+
+3. **Reference** (dropdown) — Technical reference with 5 sub-items
+   - Reference Library (`docs/reference/index.php`)
+   - Identification Guide (`docs/reference/identification-guide.php`)
+   - Chassis Validation (`docs/reference/chassis-validation.php`)
+   - Production Records (`app/cars/factory.php`)
+   - Paint Colors (`docs/reference/paint-colors.php`)
+
+4. **Car Stories** — Car history narratives
+   - `docs/car-stories.php`
+
+5. **Guides** — User how-to documentation
+   - `docs/guides/index.php`
+
+6. **Account Dropdown** (when logged in)
+   - Account settings (`users/account.php`)
+   - Feedback (`app/contact/index.php`)
+   - Logout (`users/logout.php`)
+
+### Navigation Changes from Previous Version
+
+- **Removed:** "Home" link (logo links to home)
+- **Renamed:** "Technical Resources" → "Reference" dropdown
+- **Renamed:** "FAQ" → "Guides"
+- **Moved:** "Feedback" → Account dropdown (was top-level)
+- **Renamed:** "Factory Data" → "Production Records" (in Reference dropdown)
+- **Consolidated:** 9 items reduced to 6 items
 
 ---
 
-## Important: Users vs Owners Terminology
+## Database Architecture
 
-Elan Registry distinguishes between **Users** (UserSpice authentication) and **Owners**
-(business domain car registry). This distinction is critical for understanding the codebase correctly.
+### Schema Overview
 
-**Users** = Authentication & Sessions (UserSpice framework)
-**Owners** = Car Registry Participants (Business domain)
+The system uses MySQL 8.0+ with comprehensive schema for car registry, owner management, transaction tracking, and audit logs.
 
-**For detailed explanation, usage patterns, and practical examples**: See [Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept)
+**Core Tables:**
+
+- **`cars`** — Vehicle records with denormalized owner info for performance
+- **`owners`** — Owner profiles with contact and preference data
+- **`cars_hist`** — Audit trail of all car table modifications via trigger
+- **`users`** — UserSpice authentication (3rd-party framework)
+- **`notifications`** — User notification queue (WebSocket support)
+- **`settings`** — Application configuration (33+ custom columns)
+- **`contact_form_submissions`** — Feedback and contact form data
+- **`email_log`** — Email transmission log for Brevo integration
+
+**Audit Trail:** Automatic capture via database triggers on cars table. See `docs/development/DATABASE.md` for complete schema.
+
+### Performance Optimization
+
+**Data Denormalization:** Owner information (name, email, etc.) is cached in the cars table to avoid expensive joins.
+The denormalized data is kept in sync via trigger on owner updates.
+
+**Caching:** LocationService implements 5-minute server-side caching for OpenStreetMap API responses.
 
 ---
 
-## Path Management (z_us_root.php)
+## Security Architecture
 
-UserSpice needs to know what directories contain PHP files for security purposes.
+The system employs **defense in depth** with multiple overlapping security layers:
 
-**File**: `/z_us_root.php`
+1. **Authentication & Sessions**
+   - UserSpice 6 framework handles user authentication
+   - Session-based with secure cookie flags
+   - Password hashing via PHP's `password_*` functions
 
-**What it does**:
+2. **Authorization**
+   - `securePage($php_self)` check on protected pages
+   - Role-based menu visibility (admin, users, public)
+   - Admin panel requires `checkMenu(2, $userId)` permission
 
-1. Finds application root (by looking for `z_us_root.php` in parent directories)
-2. Calculates filesystem path and URL path
-3. Makes available as `$abs_us_root` and `$us_url_root`
+3. **Input Validation**
+   - All user input validated and sanitized
+   - Prepared statements for all SQL queries
+   - White-list input validation where possible
 
-**Contains list of all directories with PHP files**:
+4. **CSRF Protection**
+   - CSRF tokens on all forms
+   - Token validation via UserSpice framework
+
+5. **Security Headers**
+   - Content Security Policy (CSP) with script/style allowlist
+   - HSTS for HTTPS enforcement
+   - X-Frame-Options to prevent clickjacking
+   - X-Content-Type-Options: nosniff
+   - See `docs/development/adr/ADR-007-Content-Security-Policy.md`
+
+6. **HTTPS & CDN**
+   - Cloudflare edge caching with automatic HTTPS
+   - Server certificate management via Let's Encrypt
+   - Global CDN distribution (US, EU, AU)
+
+7. **Directory Protection**
+   - `.htaccess` rules prevent direct file browsing
+   - `/docs/assets/` protected from directory listing
+   - Environment files protected from access
+
+8. **Audit Logging**
+   - Application-level logging via Logger class (90+ categories)
+   - Database-level audit via triggers on sensitive tables
+   - Email transmission logged for compliance
+
+---
+
+## Key Integration Points
+
+### Page Security
+
+All protected pages require the `securePage()` check:
+
+```php
+<?php
+securePage($php_self);  // Redirect if not authenticated
+// Page code continues...
+```
+
+**Note:** For admin pages, additional permission check is needed:
+
+```php
+if (!checkMenu(2, $user->data()->id)) {
+    die('Admin access required');
+}
+```
+
+See [UserSpice Integration Guide](https://github.com/unibrain1/elanregistry/wiki/Customization-and-Integration-Patterns) for details.
+
+### Adding New PHP Directories
+
+When adding a new PHP directory (e.g., `/app/new-feature/`), update the `$path` array in `/z_us_root.php` to register it with UserSpice:
 
 ```php
 $path = [
-    '',
-    'users/',
-    'usersc/',
-    'app/',
-    'FIX/',
-    'app/admin/verify/',
-    'app/cars/',
-    'app/contact/',
-    'app/reports/',
-    'app/reports/api/',
-    'app/cars/actions/',
-    'app/admin/',
-    'app/admin/includes/',
-    'error/',
-    'docs/',
-    'docs/admin/',
-    'docs/faq/',
-    'docs/faq/admin/',
-    'docs/stories/',
-    'docs/stories/brian_walton/',
-    'docs/stories/SGO_2F/',
+    'app',
+    'app/cars',
+    'app/reports',
+    'app/admin',
+    'app/contact',
+    'app/new-feature',  // Add new directory here
 ];
 ```
 
-**Important**: When you add a new directory with PHP files, **you must add it to the `$path` array**. This ensures:
+### Database Operations
 
-- Proper path resolution
-- Security monitoring
-- File access logging
+Use prepared statements for all queries. See `docs/development/DATABASE.md` for schema details and `docs/development/CLASSES.md` for ORM patterns.
 
----
-
-## Logging and Audit Trail
-
-All significant actions are logged through two complementary systems:
-
-### Application-Level Logging
+**Example:**
 
 ```php
-logger(
-    (int)$user->data()->id,
-    LogCategories::LOG_CATEGORY_CAR_EDIT,
-    "Updated car $carId: changed color to Blue"
-);
+$stmt = $this->pdo->prepare("SELECT * FROM cars WHERE id = ?");
+$stmt->execute([$carId]);
+$car = $stmt->fetch();
 ```
 
-**Log Categories**: Defined in `LogCategories.php` — 90+ categories covering car operations,
-authentication, email, database, security, admin actions, and more (see [PHP Architecture and Class Design](PHP-Architecture-and-Class-Design)).
+### Email Integration
 
-### Database-Level Audit Trail
+Email is handled by Brevo plugin with UserSpice `sendMail()` function. See `docs/development/EMAIL_SYSTEM.md` for configuration and template setup.
 
-The `cars_hist` table automatically captures every INSERT, UPDATE, and DELETE via MySQL triggers.
-The `cars_update` trigger can be disabled via `@disable_triggers` session variable for bulk operations.
+### External Services
 
-### Denied Access Logging
+The system integrates with:
 
-When `securePage()` denies access, it automatically logs:
+- **Cloudflare** — CDN and edge caching
+- **OpenStreetMap** — Location services with client caching
+- **Google Maps** — Map display (API key in settings)
+- **reCAPTCHA** — Contact form protection
+- **Brevo** — Transactional email service
 
-- User ID
-- Timestamp
-- Page attempted
-- IP address
-
-Viewable in UserSpice Admin → Audit Log
-
-### Error Page Logging
-
-The branded error pages (403, 404, 500) log contextual information including URI, referer, IP, method,
-and user-agent using `LogCategories::LOG_CATEGORY_ACCESS_DENIED` and
-`LogCategories::LOG_CATEGORY_PAGE_NOT_FOUND`.
+All external service credentials stored in database settings (`$settings` global) and configurable via admin panel without code deployment.
 
 ---
 
-## Performance Considerations
+## Template Architecture
 
-### Caching Strategy
+### Active Template
 
-**Data denormalization**: Owner data cached in `cars` table avoids JOINs to `profiles` for common queries. Synchronized when user data changes.
+**Location:** `/usersc/templates/ElanRegistry/`
 
-**LocationService caching**: 5-minute server-side cache for Photon/Nominatim API responses, reducing external API calls.
+**Framework:** Bootstrap 4.5.3 (actively migrating to Bootstrap 5)
 
-**Cloudflare edge caching**: Static assets, images, and fonts cached at CDN edge nodes globally.
+**Dependencies:**
 
-**Browser caching**: DNS prefetch hints for `fonts.googleapis.com` and `cdnjs.cloudflare.com`.
+- jQuery (required by UserSpice 6, cannot be removed)
+- Bootstrap CSS/JS
+- Font Awesome icons
+- Custom Elan Registry CSS
 
-### Database Indexes
+### Template References
 
-Key indexes exist on:
+**UserSpice 6 Reference Templates:**
 
-| Table | Indexed Columns |
-| --- | --- |
-| `users` | `id` (PK), `email` (unique) |
-| `cars` | `id` (unique), `chassis`, `year`, `series`, `city`, `state`, `country` |
-| `cars_hist` | `id` (unique), `car_id`, `timestamp` |
-| `car_user` | `id` (PK), `car_id`, `userid` |
-| `car_transfer_requests` | `id` (PK), `security_token` (unique), `existing_car_id`, `requested_by_user_id`, `status`, `request_date`, `expires_at`, `submitted_chassis`, `submitted_type`, plus composite indexes |
-| `car_models` | `id` (PK), `model_value` (unique), `series`+`variant`+`type_code` (unique), `year_available_from`+`year_available_to`, `series_normalized`, `type_code` |
-| `fix_script_runs` | `id` (PK), `script_name` |
+- `/users/journal/` (Bootstrap 5.2) — Reference for BS5 migration
+- `/users/customizer/` (Bootstrap 5.3) — Modern reference implementation
 
-### Security Headers
+Use these templates as patterns when migrating components to Bootstrap 5.
 
-Comprehensive security headers set in `/usersc/includes/security_headers.php`:
+### CDN Configuration
 
-| Header | Value | Purpose |
-| --- | --- | --- |
-| Content-Security-Policy | Comprehensive policy (see `security_headers.php` and [ADR-007](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-007-implement-content-security-policy-and-security-headers.md)) | XSS and injection prevention |
-| Strict-Transport-Security | `max-age=31536000; includeSubDomains; preload` | Force HTTPS (1 year) |
-| X-Frame-Options | `SAMEORIGIN` | Clickjacking prevention |
-| X-Content-Type-Options | `nosniff` | MIME sniffing prevention |
-| X-XSS-Protection | `1; mode=block` | Browser XSS filter |
-| Referrer-Policy | `strict-origin-when-cross-origin` | Referrer information control |
-| X-Powered-By | Removed | Hide PHP version |
+CDN URLs are stored in database settings with HTML entity encoding:
+
+- `elan_bootstrap_cdn` — Bootstrap CSS/JS
+- `elan_jquery_cdn` — jQuery (UserSpice 6 dependency)
+- `elan_fontawesome_cdn` — Font Awesome icons
+- `elan_custom_css_cdn` — Custom CSS
+
+**Note:** Decoded via `html_entity_decode()` in `header.php` for security.
+
+### Architecture Decision Records
+
+Frontend dependency changes and CSP updates require updating ADRs:
+
+- `docs/development/adr/ADR-006-Frontend-Dependencies.md`
+- `docs/development/adr/ADR-007-Content-Security-Policy.md`
 
 ---
 
-## Configuration
+## Application Classes
 
-### Environment Variables (.env)
+Key classes are documented in `docs/development/CLASSES.md`:
 
-```text
-DB_HOST=localhost
-DB_NAME=elan_registry
-DB_USER=app_user
-DB_PASS=secure_password
+- **`Car`** — Car entity with properties and methods
+- **`ElanRegistryOwner`** — Owner profile with contact/preference data
+- **`ApiResponse`** — Standardized response format for AJAX endpoints
+- **`DocumentConfig`** — Documentation metadata and routing
+- **`LocationService`** — OpenStreetMap integration with caching
+- **`Logger`** — Application event logging
+- **`LogCategories`** — Logging category constants
+
+---
+
+## Server Environment Globals
+
+**Available Since:** v2.13.0
+
+Validated server environment globals are initialized in `usersc/includes/server_globals.php` and available on every page after `init.php`:
+
+```php
+$scheme         // http or https
+$is_https       // boolean
+$host          // Domain name
+$method        // GET, POST, etc.
+$request_uri   // Full request URI
+$current_url   // Complete current URL
+$current_origin // Scheme + host
+$php_self      // Current PHP file
+$remote_addr   // Client IP
+$referer       // HTTP Referer header
+$user_agent    // Client User-Agent
 ```
 
-**Plaintext file**: `.env` with `chmod 600` filesystem permissions
+**IMPORTANT:** Never use raw `$_SERVER` directly. Use these validated globals instead. See `docs/development/PAGE_LOADING_FLOW.md` for usage examples.
 
-**Loaded by**: `users/init.php` via `vlucas/phpdotenv` (Phase 1.6)
+---
 
-**Access**: Use `getenv('DB_HOST')` etc.
+## Frontend API Client
 
-### Database Settings (settings table)
+**Pattern A (v2.12.0+)** is the standard for all AJAX endpoints.
 
-Application settings are stored in the `settings` table and available globally via `$settings`:
+**Available Globally:** Via `footer.php` as `ElanRegistryAPI`
 
-```text
-session_timeout: 1440 (minutes)
-email_verification_required: 1
-site_name: "Lotus Elan Registry"
-elan_google_maps_key: "..." (API key for maps display)
-elan_image_max: 10
-elan_image_upload_max_size: 2.00
-elan_admin_emails: "admin1@example.com,admin2@example.com"
+**Response Format:**
+
+```json
+{
+  "success": true/false,
+  "message": "Status or error message",
+  "data": { /* Additional data */ }
+}
 ```
 
-CDN URLs are stored in `elan_*_cdn` columns and decoded via `html_entity_decode()` in the template
-`header.php`. This allows runtime CDN reconfiguration without code deployment (see ADR-006).
+See `docs/development/ERROR_HANDLING.md` for:
 
-### Admin Configuration
-
-UserSpice Admin panel (`/users/admin/`) allows configuration of:
-
-- User accounts
-- Permission levels
-- Page registration
-- Menu management
-- Settings
-
-Elan Registry admin panel (`/app/admin/manage-consolidated.php`) adds:
-
-- Car and owner management
-- Transfer request processing
-- System maintenance and backups
-- Application-specific settings (CDN URLs, API keys, image settings, spam cleanup)
+- Pattern A usage examples
+- Migration guide from `jQuery.ajax()`
+- Error handling patterns
 
 ---
 
-## Key Files Reference
+## Testing
 
-| File | Purpose |
-| --- | --- |
-| `z_us_root.php` | Path resolution and directory registry |
-| `users/init.php` | UserSpice initialization (modified for phpdotenv) |
-| **Domain Classes** | |
-| `usersc/classes/Car.php` | Car facade class (delegates to service classes) |
-| `usersc/classes/Car/CarRepository.php` | Database operations for cars |
-| `usersc/classes/Car/CarValidator.php` | Input validation and sanitization |
-| `usersc/classes/Car/CarImageProcessor.php` | Image encoding, resizing, storage |
-| `usersc/classes/Car/CarAdministrationService.php` | Admin operations (delete, transfer, merge) |
-| `usersc/classes/Car/CarVerificationManager.php` | Verification workflow |
-| `usersc/classes/Car/CarDataTablesService.php` | Server-side DataTables for cars and factory |
-| `usersc/classes/Car/FactoryDataFormatter.php` | Factory data formatting and display |
-| `usersc/classes/CarView.php` | Image display and carousel rendering |
-| `usersc/classes/ChassisValidator.php` | Chassis number format validation |
-| `usersc/classes/ElanRegistryOwner.php` | Owner (user+profile) management |
-| `usersc/classes/ApiResponse.php` | Standardized JSON response (Pattern A) |
-| `usersc/classes/LogCategories.php` | 90+ logging category constants |
-| `usersc/classes/CarErrorMessages.php` | Context-specific error messages |
-| `usersc/classes/LocationService.php` | OpenStreetMap location services |
-| `usersc/classes/StatisticsDataService.php` | Analytics data aggregation |
-| `usersc/classes/Resize.php` | Image resizing with EXIF correction |
-| `usersc/classes/DocumentConfig.php` | Document categories and access control (`ElanRegistry\Documentation` namespace) |
-| `usersc/classes/MarkdownParser.php` | Markdown-to-HTML conversion (`ElanRegistry\Documentation` namespace) |
-| `usersc/classes/ElanRegistry/Reference/CarModel.php` | Car models reference queries |
-| `usersc/classes/admin/BackupManager.php` | Database backup management |
-| `usersc/classes/admin/EnhancedSchemaManager.php` | Schema inspection and migration |
-| **Configuration & Integration** | |
-| `usersc/includes/config.php` | Backup configuration and global constants |
-| `usersc/includes/custom_functions.php` | Helper functions (getUserWithProfile, isRegistryAdmin, etc.) |
-| `usersc/includes/server_globals.php` | Validated `$_SERVER` replacements |
-| `usersc/includes/security_headers.php` | CSP, HSTS, X-Frame-Options |
-| `usersc/includes/transfer_email_notifications.php` | Transfer email handlers |
-| **Templates** | |
-| `usersc/templates/ElanRegistry/` | Active site template (Bootstrap 4.5.3) |
-| `usersc/templates/ElanRegistry/header.php` | Page header with CDN loading |
-| `usersc/templates/ElanRegistry/footer.php` | Page footer with API client |
-| `usersc/templates/ElanRegistry/navigation.php` | Navigation system |
-| **Application Pages** | |
-| `app/cars/` | Car listing, details, editing, factory data |
-| `app/admin/manage-consolidated.php` | Unified admin dashboard (6 tabs) |
-| `app/reports/statistics.php` | Analytics dashboard |
-| `app/contact/` | Feedback and owner messaging |
-| `app/action/` | Shared AJAX endpoints |
-| `app/assets/js/api-client.js` | ElanRegistryAPI frontend client |
-| **Database** | |
-| `database/1-schema.sql` | Complete schema definition |
-| `database/2-reference-data.sql` | Country and factory data |
-| `database/3-configuration.sql` | Settings and menu configuration |
-| `database/4-sample-data.sql` | Test data |
+### PHP Testing
+
+```bash
+composer test:quick     # Unit tests only (~30s)
+composer test:medium    # Unit + Integration (~2min)
+composer test:full      # All PHP tests
+composer test:coverage  # Coverage report
+```
+
+### Code Quality
+
+```bash
+composer check:php      # PHP standards + PHPStan
+composer check          # Full: PHP standards + PHPStan + ESLint
+npm run lint            # ESLint for JavaScript
+npm run lint:fix        # ESLint with auto-fix
+```
+
+### End-to-End Testing
+
+**Local (MAMP at localhost:9999):**
+
+```bash
+npm run playwright:install      # Install browsers
+npm run playwright:test         # All tests
+npm run playwright:security     # Security checks
+npm run playwright:maps         # Maps & charts
+npm run playwright:csp          # CSP validation
+```
+
+**Against Deployed:**
+
+```bash
+npm run test:e2e                # elanregistry.org
+npm run test:e2e:test           # test.elanregistry.org
+```
 
 ---
 
-## Architecture Principles
+## Development Requirements
 
-### 1. Separation of Concerns
+**PHP:** 8.2+ with `declare(strict_types=1)` required for all new files
 
-- UserSpice handles authentication and security
-- Domain classes handle business logic (Car facade + service classes)
-- Pages handle user interaction
-- Templates handle presentation
-- ApiResponse standardizes AJAX communication
+**Type Hints:** Complete parameter and return type hints required
 
-### 2. Defense in Depth
+**Documentation:** PHPDoc blocks for all public methods
 
-Multiple overlapping security layers:
-
-- Authentication (login via UserSpice)
-- Authorization (permissions via `securePage()` and `hasPerm()`)
-- CSRF protection (tokens via `Token::check()`)
-- Input validation (sanitization via `Input::sanitize()` and domain validators)
-- Prepared statements (all database queries)
-- Security headers (CSP, HSTS, X-Frame-Options)
-- .htaccess rules (directory protection, file type restrictions)
-- Audit logging (application + database trigger levels)
-
-### 3. Safe Defaults
-
-- Never update denormalized data directly (use triggers)
-- Always use prepared statements
-- Always validate user input
-- Always check permissions
-- Always log significant actions
-- Never access `$_SERVER` directly (use server globals)
+See `docs/development/CODING_STANDARDS.md` for complete standards.
 
 ---
 
-## Next Steps
+## Quick Reference
 
-Now that you understand the architecture:
+**Key Documentation Files:**
 
-- **To see integration patterns**: Read [Customization and Integration Patterns](Customization-and-Integration-Patterns)
-- **To understand page structure**: Read [Understanding the Page Framework](Understanding-the-Page-Framework)
-- **For security details**: Read [Page Security and Access Control](Page-Security-and-Access-Control)
+| Document | Purpose |
+| -------- | ------- |
+| `CLAUDE.md` | AI assistant guidance and quick reference |
+| `docs/development/CODING_STANDARDS.md` | Code quality requirements |
+| `docs/development/DATABASE.md` | Schema and queries |
+| `docs/development/CLASSES.md` | Application classes |
+| `docs/development/ERROR_HANDLING.md` | Error patterns and AJAX |
+| `docs/development/QUICK_REFERENCE.md` | Common tasks lookup |
+| `docs/development/DEPLOYMENT.md` | Production procedures |
+| `docs/development/ENVIRONMENT.md` | Setup and configuration |
+| `docs/development/USERSPICE_FUNCTIONS.md` | UserSpice API reference |
+
+**GitHub Resources:**
+
+- [Architecture Guide](https://github.com/unibrain1/elanregistry/wiki/Elan-Registry-Architecture-and-Database-Design) (this page)
+- [UserSpice Integration Guide](https://github.com/unibrain1/elanregistry/wiki/Customization-and-Integration-Patterns)
+- [Development Workflow](https://github.com/unibrain1/elanregistry/wiki/Development-Workflow)
 
 ---
 
-**Previous**: [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts) | **Home**: [Home](Home) | **Next**: [Registry Installation](Registry-Installation)
+## Version History
 
----
-
-**Elan Registry UserSpice Integration Wiki**
-[Home](Home) |
-[Services](UserSpice-Services-and-Core-Concepts) |
-[Architecture](Elan-Registry-Architecture-and-Database-Design) |
-[Registry Installation](Registry-Installation) |
-[Framework](Understanding-the-Page-Framework) |
-[Security](Page-Security-and-Access-Control) |
-[Patterns](Customization-and-Integration-Patterns) |
-[Development](Development-Patterns) |
-[Tools](Developer-Tools) |
-[Quick Ref](Quick-Reference) |
-[Help](Troubleshooting-Guide)
-
-**Repository**: [Elan Registry on GitHub](https://github.com/unibrain1/elanregistry)
-**Issue**: [#566 - UserSpice Framework Documentation](https://github.com/unibrain1/elanregistry/issues/566)
+| Version | Date | Changes |
+| ------- | ---- | ------- |
+| 2.18.2 | 2026-04-26 | Documentation reorganization: guides/reference/admin/stories split, file-based navigation, DocumentConfig updates |
+| 2.18.0+ | 2026-03-20+ | Server environment globals, improved AJAX patterns, CSP refinements |
+| Earlier | — | Previous architecture versions |
