@@ -1,6 +1,6 @@
 # File Storage and Image Handling
 
-> **Last Updated**: 2026-03-20 | **Applies to**: v2.16.3+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-04-29 | **Applies to**: v2.19.0+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
@@ -10,7 +10,13 @@
 
 **Upload directory**: `/userimages/{carId}/` (configurable via `elan_image_dir` setting)
 
-**Upload handling** (`/app/cars/actions/edit.php`):
+**Upload handling** (`/app/cars/actions/edit.php` — called from `app/cars/form.php`):
+
+**Frontend:** FilePond 4.x (replaces Dropzone 5.7.6 + jQuery UI Sortable since v2.19.0). FilePond provides
+drag-to-reorder, thumbnail previews, EXIF orientation correction for mobile photos, and client-side
+file type/size validation. Images are resized client-side to `elan_image_display_max_size` before upload.
+
+**Server-side flow:**
 
 1. Images uploaded via multipart form POST with CSRF validation
 2. Files temporarily stored in `/app/images/tmp/`
@@ -21,8 +27,8 @@
 
 ```mermaid
 flowchart TD
-    A["User selects images"] --> B["Multipart POST + CSRF token"]
-    B --> C["edit.php receives request"]
+    A["User selects images via FilePond"] --> B["Multipart POST + CSRF token"]
+    B --> C["actions/edit.php receives request"]
     C --> D{"Token::check()"}
     D -- Invalid --> E["Token error response"]
     D -- Valid --> F["CarImageProcessor validates MIME type"]
@@ -84,41 +90,17 @@ No PDF generation library is currently installed. PDF reference library storage 
 
 ## Documentation System
 
-User-facing documentation is stored as Markdown files in `/docs/` subdirectories and rendered via `MarkdownParser::toHtml()`:
+User-facing documentation is stored as Markdown files in `/docs/` subdirectories and rendered via `guide-viewer.php`. See the [Architecture Guide](Elan-Registry-Architecture-and-Database-Design) for the full docs directory structure (reorganized in v2.18.2).
 
-| Page | Purpose |
-| --- | --- |
-| `docs/view.php` | General document viewer (renders markdown by `?doc=` parameter) |
-| `docs/index.php` | Documentation hub/index |
-| `docs/car-stories.php` | Car owner history stories |
-| `docs/chassis-validation.php` | Chassis format reference |
-| `docs/reference-library.php` | Downloadable reference documents |
-| `docs/embed.php` | Embeddable document viewer |
+Document access control is managed via `DocumentConfig::getCategories()` which defines categories (guides, admin) with paths and permission requirements.
 
-Document access control is managed via `DocumentConfig::getCategories()` which defines categories (FAQ, Admin) with paths and permission requirements.
+**User guides** (`docs/guides/`) — public, rendered via `guide-viewer.php`
 
-**User documentation** (`docs/faq/`):
+**Admin docs** (`docs/admin/`) — requires admin authentication, rendered via `guide-viewer.php`
 
-- `ADD_CAR_GUIDE.md` — How to register a car
-- `CAR_TRANSFER_FAQ.md` — Transfer FAQ for owners
-- `CAR_TRANSFER_USER_GUIDE.md` — Step-by-step transfer guide
-- `IDENTIFICATION_GUIDE.md` — Chassis identification reference
-- `PRIVACY.md` — Privacy policy
-- `paint-colors.php` — Paint color reference (PHP, not markdown)
+**Car owner stories** (`docs/stories/`) — listed via `docs/car-stories.php`
 
-**Admin documentation** (`docs/faq/admin/`):
-
-- `CAR_TRANSFER_ADMIN_GUIDE.md` — Admin transfer procedures
-- `CAR_TRANSFER_ADMIN_QUICK_REFERENCE.md` — Quick reference for transfer management
-- `CAR_TRANSFER_TROUBLESHOOTING.md` — Transfer troubleshooting guide
-- `EMAIL_STYLING_GUIDELINES.md` — Email template styling guide
-- `SPAM_CLEANUP_SYSTEM.md` — Spam detection and cleanup procedures
-
-**Car owner stories** (`docs/stories/`):
-
-- Individual subdirectories per story (e.g., `brian_walton/`, `SGO_2F/`)
-- Each contains markdown and associated images
-- Rendered via `docs/car-stories.php`
+**Reference pages** (`docs/reference/`) — standalone PHP pages, public access
 
 ---
 

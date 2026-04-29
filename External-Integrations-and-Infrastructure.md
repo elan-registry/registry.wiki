@@ -1,6 +1,6 @@
 # External Integrations and Infrastructure
 
-> **Last Updated**: 2026-03-20 | **Applies to**: v2.16.3+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-04-29 | **Applies to**: v2.19.0+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
@@ -130,23 +130,28 @@ Located in `/usersc/views/`:
 | `_join.php` | Custom registration welcome email |
 | `app/admin/verify/_email_template.php` | Car verification request email (in verify directory, not `/usersc/views/`) |
 
-### CDN Dependencies
+### Self-Hosted Frontend Libraries (v2.19.0+)
 
-All CDN URLs are stored in the `settings` table and loaded at runtime via `html_entity_decode()`
-in `header.php`. This allows runtime reconfiguration without code deployment.
+All third-party JS/CSS libraries are source-controlled and vendored into:
 
-| Library | Setting Column | Purpose |
+- `usersc/js/` — JavaScript libraries
+- `usersc/css/` — CSS libraries
+
+This replaces the previous database-driven CDN configuration. Libraries are loaded directly from these
+directories; no runtime CDN settings are required. Dependabot tracks version updates and security alerts.
+
+| Library | Location | Purpose |
 | --- | --- | --- |
-| jQuery | `elan_jquery_cdn` | UserSpice dependency (cannot remove) |
-| Bootstrap 4.5.3 | `elan_bootstrap_js_cdn`, `elan_bootstrap_css_cdn` | UI framework (migrating to BS5) |
-| Popper.js | `elan_popper_cdn` | Bootstrap dependency |
-| DataTables | `elan_datatables_js_cdn`, `elan_datatables_css_cdn` | Server-side data tables |
-| Chart.js 4.4.0 | `elan_chartjs_cdn` | Statistics dashboard charts |
-| Font Awesome | `elan_fontawesome_cdn` | UI icons |
-| Bootswatch | `elan_bootswatch_cdn` | Bootstrap theme |
-| Datepicker | `elan_datepicker_js_cdn`, `elan_datepicker_css_cdn` | Date selection |
-| Dropzone | `elan_dropzone_js_cdn`, `elan_dropzone_css_cdn` | File upload UI |
-| jQuery UI | `elan_jquery_ui_cdn` | UI interactions |
+| jQuery | `users/js/jquery.php` (UserSpice-managed CDN) | UserSpice 6 dependency (cannot remove) |
+| Bootstrap 5.3.3 | `usersc/js/`, `usersc/css/` | UI framework |
+| DataTables | `usersc/js/`, `usersc/css/` | Server-side data tables |
+| Chart.js | `usersc/js/` | Statistics dashboard charts |
+| Font Awesome | `usersc/css/` | UI icons |
+| Flatpickr | `usersc/js/`, `usersc/css/` | Date selection |
+| FilePond 4.x + plugins | `usersc/js/`, `usersc/css/` | Photo upload UI (replaces Dropzone) |
+
+**FilePond plugins:** image-exif-orientation, file-validate-type, file-validate-size, image-preview,
+image-resize, image-transform. Removed: Dropzone 5.7.6, jQuery UI Sortable.
 
 ### Hosting
 

@@ -1,6 +1,6 @@
 # Key User Flows
 
-> **Last Updated**: 2026-03-20 | **Applies to**: v2.16.3+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-04-29 | **Applies to**: v2.19.0+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
@@ -11,7 +11,7 @@
 ```mermaid
 sequenceDiagram
     participant U as User (Browser)
-    participant E as edit.php (Form)
+    participant E as form.php (Add/Edit Form)
     participant V as validateChassis.php
     participant C as check-chassis.php
     participant A as actions/edit.php
@@ -19,13 +19,13 @@ sequenceDiagram
     participant DB as MySQL
 
     U->>E: Navigate to Add Car
-    E->>U: Display form (year, model, chassis, color, engine, images)
+    E->>U: Display accordion form (3 sections: Details, Comments, Photos)
     U->>V: Enter chassis number (AJAX)
     V->>U: Validate format (ChassisValidator)
     U->>C: Check uniqueness (AJAX)
     C->>DB: SELECT WHERE chassis = ?
     C->>U: Available / Taken (triggers transfer flow if taken)
-    U->>A: Submit form (POST + CSRF + images)
+    U->>A: Submit form (POST + CSRF + images via FilePond)
     A->>A: Token::check() + Input validation
     A->>Car: Car::create($fields)
     Car->>DB: INSERT INTO cars

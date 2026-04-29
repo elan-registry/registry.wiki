@@ -1,6 +1,6 @@
 # Elan Registry: Architecture and Database Design
 
-**Last Updated:** 2026-04-26 (v2.18.2)
+**Last Updated:** 2026-04-29 (v2.19.0)
 
 ## Overview
 
@@ -12,7 +12,7 @@ It's hosted at <https://elanregistry.org> with global CDN distribution via Cloud
 
 - **Language:** PHP 8.2+
 - **Database:** MySQL 8.0+
-- **Template Framework:** Bootstrap 4.5.3 (migrating to Bootstrap 5)
+- **Template Framework:** Bootstrap 5.3.3 (Customizer template with `elanregistry` child theme)
 - **Authentication:** UserSpice 6 framework
 - **Real-time Features:** WebSocket notifications, live connection status
 - **Environment Configuration:** `.env` file via `vlucas/phpdotenv`
@@ -50,7 +50,7 @@ Main application functionality organized by feature:
 ├── /cars/               # Car registry management
 │   ├── index.php       # List all cars (public)
 │   ├── detail.php      # Single car detail view (public)
-│   ├── edit.php        # Add/edit car form (authenticated)
+│   ├── form.php        # Add/edit car form (authenticated)
 │   ├── delete.php      # Delete car action (authenticated)
 │   ├── factory.php     # Production Records reference (public)
 │   └── /ajax/          # AJAX endpoints for car operations
@@ -219,15 +219,10 @@ Contains all custom classes, helpers, plugins, and template overrides:
 │   └── ...
 ├── /plugins/             # UserSpice plugins (Brevo email, etc.)
 ├── /templates/           # Template overrides and customizations
-│   └── /ElanRegistry/    # Active template (Bootstrap 4.5.3)
-│       ├── /assets/functions/
-│       │   ├── nav.php          # File-based navigation menu (v2.18.2)
-│       │   ├── header.php
-│       │   ├── footer.php
-│       │   └── ...
-│       ├── /css/
-│       ├── /js/
-│       └── /views/
+│   └── /customizer/      # Active template (Bootstrap 5.3.3 Customizer + elanregistry child theme)
+│       └── file_nav_custom.php  # Project-owned navigation (only tracked file in this directory)
+├── /js/                  # Self-hosted third-party JS libraries (v2.19.0+)
+├── /css/                 # Self-hosted third-party CSS libraries (v2.19.0+)
 ├── /includes/            # Include files and helpers
 │   ├── server_globals.php   # Validated $_SERVER globals
 │   ├── init.php           # Core initialization
@@ -253,9 +248,9 @@ Navigation has been converted from database-driven to file-based configuration.
 
 ### File-Based Navigation
 
-**Location:** `/usersc/templates/ElanRegistry/assets/functions/nav.php`
+**Location:** `/usersc/templates/customizer/file_nav_custom.php`
 
-This file defines the main navigation structure and is included in the template header. Changes to navigation structure are made directly to this file.
+This file defines the main navigation structure and is included by the Customizer template. It is the only project-tracked file in the `customizer/` directory (the rest is gitignored upstream). Changes to navigation structure are made directly to this file.
 
 ### Top-Level Menu Items (6 items)
 
@@ -440,42 +435,49 @@ All external service credentials stored in database settings (`$settings` global
 
 ### Active Template
 
-**Location:** `/usersc/templates/ElanRegistry/`
+**Location:** `/usersc/templates/customizer/` (upstream Customizer template, gitignored) with `elanregistry` child theme
 
-**Framework:** Bootstrap 4.5.3 (actively migrating to Bootstrap 5)
+**Framework:** Bootstrap 5.3.3
 
 **Dependencies:**
 
-- jQuery (required by UserSpice 6, cannot be removed)
-- Bootstrap CSS/JS
-- Font Awesome icons
-- Custom Elan Registry CSS
+- jQuery (required by UserSpice 6, cannot be removed; loaded via `users/js/jquery.php`)
+- Bootstrap 5.3.3 CSS/JS (loaded by Customizer `header.php`; self-hosted in `usersc/css/` and `usersc/js/`)
+- Font Awesome icons (self-hosted in `usersc/css/`)
+- DataTables (self-hosted in `usersc/js/` and `usersc/css/`)
+- Flatpickr date picker (self-hosted in `usersc/js/` and `usersc/css/`)
+- FilePond 4.x + plugins (self-hosted in `usersc/js/` and `usersc/css/`)
+- Chart.js (self-hosted in `usersc/js/`)
 
-### Template References
+**Template Customization Rule:** `usersc/templates/customizer/` is gitignored upstream. The **only** project-tracked file in this directory is `file_nav_custom.php`. To add header/nav content, edit that file. To inject footer content, use `usersc/includes/footer.php`.
 
-**UserSpice 6 Reference Templates:**
+### Self-Hosted Frontend Libraries (v2.19.0+)
 
-- `/users/journal/` (Bootstrap 5.2) — Reference for BS5 migration
-- `/users/customizer/` (Bootstrap 5.3) — Modern reference implementation
+All third-party JS/CSS libraries are source-controlled and versioned in:
 
-Use these templates as patterns when migrating components to Bootstrap 5.
+- `usersc/js/` — Third-party JavaScript (Bootstrap, DataTables, FilePond, Chart.js, Flatpickr, etc.)
+- `usersc/css/` — Third-party CSS
 
-### CDN Configuration
+This replaces the previous database-driven CDN configuration (`elan_bootstrap_cdn`, `elan_jquery_cdn`, etc. settings). Benefits: Dependabot security alerts for JS/CSS dependencies, offline-capable, version-controlled upgrades.
 
-CDN URLs are stored in database settings with HTML entity encoding:
+### Build Pipeline (v2.19.0+)
 
-- `elan_bootstrap_cdn` — Bootstrap CSS/JS
-- `elan_jquery_cdn` — jQuery (UserSpice 6 dependency)
-- `elan_fontawesome_cdn` — Font Awesome icons
-- `elan_custom_css_cdn` — Custom CSS
+First-party JS and CSS (in `app/assets/js/`, `app/assets/css/`, `app/admin/assets/`) are minified with **esbuild** and committed to git as `.min.js` / `.min.css` files:
 
-**Note:** Decoded via `html_entity_decode()` in `header.php` for security.
+```bash
+npm run build       # Regenerate all 12 minified assets
+npm run lint        # ESLint for JavaScript
+npm run lint:fix    # ESLint with auto-fix
+```
+
+The pre-commit hook auto-rebuilds minified files when source files change. Developers without Node.js will see a warning but are not blocked from committing.
 
 ### Architecture Decision Records
 
 Frontend dependency changes and CSP updates require updating ADRs:
 
-- `docs/development/adr/ADR-006-Frontend-Dependencies.md`
+- `docs/development/adr/ADR-015-Self-Hosted-Frontend-Libraries.md` (supersedes ADR-006)
+- `docs/development/adr/ADR-016-File-Based-Navigation.md`
 - `docs/development/adr/ADR-007-Content-Security-Policy.md`
 
 ---
@@ -544,7 +546,7 @@ See `docs/development/ERROR_HANDLING.md` for:
 
 ## Testing
 
-### PHP Testing
+### PHP Testing (PHPUnit 12)
 
 ```bash
 composer test:quick     # Unit tests only (~30s)
@@ -553,9 +555,10 @@ composer test:full      # All PHP tests
 composer test:coverage  # Coverage report
 ```
 
-### Code Quality
+### Build & Code Quality
 
 ```bash
+npm run build           # Minify all first-party JS/CSS (esbuild)
 composer check:php      # PHP standards + PHPStan
 composer check          # Full: PHP standards + PHPStan + ESLint
 npm run lint            # ESLint for JavaScript
@@ -569,9 +572,10 @@ npm run lint:fix        # ESLint with auto-fix
 ```bash
 npm run playwright:install      # Install browsers
 npm run playwright:test         # All tests
-npm run playwright:security     # Security checks
+npm run playwright:security     # Security checks (incl. image ownership guards)
 npm run playwright:maps         # Maps & charts
 npm run playwright:csp          # CSP validation
+npm run playwright:bs5          # Bootstrap 5 JS API regression tests
 ```
 
 **Against Deployed:**
@@ -623,6 +627,7 @@ See `docs/development/CODING_STANDARDS.md` for complete standards.
 
 | Version | Date | Changes |
 | ------- | ---- | ------- |
+| 2.19.0 | 2026-04-29 | Bootstrap 5.3.3 Customizer template; self-hosted frontend libraries; esbuild build pipeline; FilePond replaces Dropzone; accordion form replaces 4-step wizard; `edit.php` → `form.php`; PHPUnit 12 |
 | 2.18.2 | 2026-04-26 | Documentation reorganization: guides/reference/admin/stories split, file-based navigation, DocumentConfig updates |
 | 2.18.0+ | 2026-03-20+ | Server environment globals, improved AJAX patterns, CSP refinements |
 | Earlier | — | Previous architecture versions |
