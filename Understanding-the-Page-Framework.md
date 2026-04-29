@@ -273,29 +273,57 @@ Response sent to browser
 
 ### Elan Registry Template Location
 
-**Path**: `/usersc/templates/ElanRegistry/`
+**Path**: `/usersc/templates/customizer/` with the `elanregistry` child theme
 
 **Components**:
-- `header.php` - Site header with logo and meta tags
-- `navigation.php` - Database-driven navigation menu
+- `header.php` - Bootstrap 5.3.3 (cdnjs, SRI-hashed), Font Awesome, DataTables CSS, jQuery, Customizer CSS
+- `navigation.php` - File-based or database-driven navigation (see below)
 - `footer.php` - Page footer and API client script
 - `container_open.php` - Container div opening
 - `container_close.php` - Container div closing
-- `/assets/` - Template-specific CSS and JavaScript
+- `file_nav_custom.php` - Custom site navigation (survives Spice Shaker upgrades)
+- `/assets/` - Template-specific CSS, child themes, and JavaScript
+
+### Navigation: `file_nav_custom.php` vs `file_nav.php`
+
+For file-based navigation (`$settings->navigation_type == 0`), the Customizer template
+checks for `file_nav_custom.php` **before** `file_nav.php`. Always put site-specific nav
+in `file_nav_custom.php` — Spice Shaker template upgrades overwrite `file_nav.php` but
+leave `file_nav_custom.php` intact.
+
+### Customizer CSS Loading Mechanism
+
+The Customizer template uses a versioned/timestamped CSS system:
+
+1. `header.php` loads `assets/css/revision.php` which defines:
+   - `$css_revision` — current base theme filename (e.g., `custom-bootstrap-20260427100615.css`)
+   - `$child_themes` — map of child theme names to timestamped CSS files
+
+2. If `$child_theme` is set and matches a key in `$child_themes[]`, the file from
+   `assets/child_themes/` is loaded (child theme path).
+
+3. If no child theme loaded, falls back to `assets/css/$css_revision` (base theme).
+
+4. If `usersc/templates/customizer.css` exists at template root, it loads last as override.
+
+**Setting `$child_theme`** — must be set **before** `prep.php` is included:
+
+- **App pages** — use `usersc/includes/elanregistry_prep.php` instead of `prep.php` directly:
+
+  ```php
+  // Sets $child_theme = 'elanregistry' then includes prep.php
+  require_once $abs_us_root . $us_url_root . 'usersc/includes/elanregistry_prep.php';
+  ```
+
+- **Admin dashboard** — `usersc/includes/dashboard_overrides.php` sets
+  `$child_theme = 'dashboard'` (and `$template_override = 'customizer'`).
 
 ### Customizing Templates
 
-To override UserSpice template files:
-1. Create file in `/usersc/templates/ElanRegistry/`
-2. UserSpice will use your version instead of default
-3. Your template survives UserSpice updates
-
-**Example**: Override header
-```
-/users/templates/header.php           (default)
-/usersc/templates/ElanRegistry/header.php   (your custom version)
-                                      ↓ UserSpice uses this
-```
+To customize the template without losing changes on upgrades:
+1. Put site nav in `usersc/templates/customizer/file_nav_custom.php`
+2. Use the `elanregistry` child theme in `assets/child_themes/` for CSS customizations
+3. Never edit `file_nav.php` or the base theme CSS directly — they can be overwritten by Spice Shaker
 
 ## Server Globals (v2.15.0+)
 
@@ -562,8 +590,8 @@ require_once $abs_us_root . $us_url_root . 'users/init.php';
 
 ---
 
-**Last Updated**: 2026-02-02
-**Applies to Versions**: v2.15.0+
+**Last Updated**: 2026-04-28
+**Applies to Versions**: v2.19.0+
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review
 
