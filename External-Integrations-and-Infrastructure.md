@@ -31,6 +31,11 @@ flowchart LR
 - **Analytics**: Cloudflare Insights beacon (`static.cloudflareinsights.com`)
 - **Configuration**: Zone-level at Cloudflare dashboard (not in codebase)
 - **CSP allowances**: `script-src`, `connect-src` for Cloudflare Insights domains
+- **Trusted-proxy HTTPS detection (v2.21.0+)**: Cloudflare terminates TLS at the edge,
+  so `$_SERVER['HTTPS']` is not set on the origin. `Server::getScheme(CLOUDFLARE_CIDRS)`
+  reads `X-Forwarded-Proto` only when `REMOTE_ADDR` is a known Cloudflare IP (defined in
+  `CLOUDFLARE_CIDRS` constant in `users/init.php`), preventing header spoofing from
+  non-Cloudflare sources. The same constant sets the session cookie `secure` flag.
 
 ### OpenStreetMap Services
 
