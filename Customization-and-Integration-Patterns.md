@@ -111,12 +111,11 @@ function logAction(int $userId, string $category, string $message): void {
 
 **Location**: `/usersc/includes/server_globals.php`
 
-**Purpose**: Validated server variables safe to use. Set via `Server::get()` and
-`Server::getScheme(CLOUDFLARE_CIDRS)` — Cloudflare-aware HTTPS detection (v2.21.0+).
+**Purpose**: Validated server variables safe to use
 
 **Pattern**:
 ```php
-// Set via Server::get() / Server::getScheme(CLOUDFLARE_CIDRS)
+// Already validated by UserSpice
 $scheme              // 'http' or 'https'
 $is_https            // boolean
 $host                // hostname
