@@ -1,6 +1,6 @@
 # Elan Registry: Architecture and Database Design
 
-**Last Updated:** 2026-06-25 (v2.25.0)
+**Last Updated:** 2026-06-28 (v2.25.1)
 
 ## Overview
 
@@ -50,12 +50,21 @@ Main application functionality organized by feature:
 ```text
 /app/
 ├── /cars/               # Car registry management
-│   ├── index.php       # List all cars (public)
-│   ├── detail.php      # Single car detail view (public)
-│   ├── form.php        # Add/edit car form (authenticated)
-│   ├── delete.php      # Delete car action (authenticated)
+│   ├── index.php       # List all cars (public); emits NEW_CAR_IDS for badge rendering
+│   ├── details.php     # Single car detail view (public)
+│   ├── edit.php        # Add/edit car form (authenticated)
 │   ├── factory.php     # Production Records reference (public)
-│   └── /ajax/          # AJAX endpoints for car operations
+│   └── /actions/       # AJAX action endpoints
+│       ├── check-chassis.php    # Chassis availability check
+│       ├── edit.php             # Car save/update handler
+│       ├── get-models.php       # Model options by year
+│       ├── history.php          # Car ownership history
+│       ├── request-transfer.php # Ownership transfer request
+│       └── validateChassis.php  # Full chassis validation
+├── /action/            # General AJAX endpoints
+│   ├── getDataTables.php       # Server-side DataTables handler (car list)
+│   ├── location-reverse.php    # Reverse geocoding via Nominatim
+│   └── location-search.php     # Location search via Nominatim
 ├── /reports/           # Analytics and statistics
 │   └── statistics.php  # Registry statistics dashboard (public)
 ├── /admin/             # Admin pages and maintenance interface
@@ -182,7 +191,6 @@ The documentation system uses two main viewer pages:
 
 1. **`guide-viewer.php`** — Renders markdown documents with authentication checks
    - Serves: `/docs/guides/` and `/docs/admin/`
-   - Uses `DocumentConfig` class for metadata and access control
    - Handles breadcrumbs, titles, and styling
 
 2. **`pdf-viewer.php`** — Embeds PDF documents
@@ -190,18 +198,7 @@ The documentation system uses two main viewer pages:
    - Maps legacy `/docs/assets/` URLs to new locations
    - Provides PDF.js viewer with controls
 
-#### DocumentConfig Class
-
-The `DocumentConfig` class (`/usersc/classes/DocumentConfig.php`) centralizes
-documentation configuration:
-
-```php
-DocumentConfig::getCategories() // Returns 'guides' and 'admin' with paths
-DocumentConfig::getDocumentInfo() // Returns document metadata
-```
-
-Note: The `reference` section uses standalone PHP pages and does not use
-DocumentConfig routing.
+Note: The `reference` section uses standalone PHP pages for native rendering.
 
 #### URL Redirects
 
@@ -213,14 +210,24 @@ Contains all custom classes, helpers, plugins, and template overrides:
 
 ```text
 /usersc/
+├── account.php           # Full-page account/profile override (v2.25.1)
 ├── /classes/              # Custom application classes
 │   ├── Car.php           # Car registry entity
 │   ├── ElanRegistryOwner.php   # Owner profile entity
 │   ├── ApiResponse.php   # Standardized API response format
-│   ├── DocumentConfig.php   # Documentation metadata and routing
 │   ├── LocationService.php   # OpenStreetMap integration
-│   ├── Logger.php        # Application logging
 │   ├── LogCategories.php   # Log category constants
+│   ├── OwnerView.php     # Static owner display utilities (v2.25.1)
+│   ├── CarView.php       # Car photo carousel and display utilities
+│   ├── /Car/                 # Car subsystem classes
+│   │   ├── CarShowcaseService.php   # Homepage showcase pool builder (v2.25.1)
+│   │   ├── CarAdministrationService.php
+│   │   ├── CarDataTablesService.php
+│   │   ├── CarImageProcessor.php
+│   │   ├── CarRepository.php
+│   │   └── FactoryDataFormatter.php
+│   ├── /Exceptions/          # Typed exception hierarchy (20+ classes)
+│   │   └── ...               # CarNotFoundException, ImageProcessingException, etc.
 │   └── ...
 ├── /plugins/             # UserSpice plugins (Brevo email, etc.)
 ├── /templates/           # Template overrides and customizations
@@ -229,9 +236,18 @@ Contains all custom classes, helpers, plugins, and template overrides:
 ├── /js/                  # Self-hosted third-party JS libraries
 ├── /css/                 # Self-hosted third-party CSS libraries
 ├── /includes/            # Include files and helpers
-│   ├── server_globals.php   # Validated $_SERVER globals
-│   ├── init.php           # Core initialization
-│   └── ...
+│   ├── server_globals.php    # Validated $_SERVER globals
+│   ├── elanregistry_prep.php # Per-page initialization
+│   ├── footer.php            # Footer includes (JS injection point)
+│   └── /partials/            # Reusable UI card components
+│       ├── _vehicle_info_card.php   # Vehicle info card
+│       ├── _factory_data_card.php   # Factory data card
+│       └── car_hero_actions.php     # Car detail hero action buttons
+├── /views/               # Email templates and view partials
+│   ├── _email_admin_contact_owner.php
+│   ├── _email_contact_owner.php
+│   ├── _email_feedback.php
+│   └── _email_transfer_*.php  # Transfer workflow email templates
 └── /customization/       # Framework hooks and customizations
 ```
 
@@ -413,7 +429,7 @@ template. It is the only project-tracked file in the `customizer/` directory.
    - `docs/guides/index.php`
 
 6. **Account Dropdown** (when logged in)
-   - Account settings (`users/account.php`)
+   - Account page (`usersc/account.php`) [full-page override since v2.25.1]
    - Feedback (`app/contact/index.php`)
    - Logout (`users/logout.php`)
 
@@ -451,6 +467,84 @@ management, transaction tracking, and audit logs.
 **Audit Trail:** Automatic capture via database triggers on cars table. See
 `docs/development/DATABASE.md` for complete schema.
 
+**Entity Relationship Diagram:**
+
+```mermaid
+erDiagram
+    cars {
+        int id PK
+        int user_id FK
+        string chassis
+        int year
+        string series
+        string variant
+        string type
+        string color
+        string image
+        tinyint chassis_override
+        datetime ctime
+        datetime mtime
+    }
+    users {
+        int id PK
+        string username
+        string email
+        string password
+    }
+    profiles {
+        int id PK
+        int user_id FK
+        string fname
+        string lname
+        string city
+        string state
+        string country
+        float lat
+        float lon
+        string website
+    }
+    car_user {
+        int id PK
+        int car_id FK
+        int user_id FK
+        string role
+        date purchasedate
+        date solddate
+    }
+    cars_hist {
+        int id PK
+        int car_id FK
+        string action
+        datetime changed_at
+    }
+    car_user_hist {
+        int id PK
+        int car_id FK
+        int user_id FK
+        string action
+        datetime changed_at
+    }
+    notifications {
+        int id PK
+        int user_id FK
+        string message
+        tinyint is_read
+        datetime created_at
+    }
+    fix_script_runs {
+        int id PK
+        string script_name
+        datetime run_at
+        tinyint success
+    }
+    cars ||--o{ car_user : "owned by"
+    users ||--o{ car_user : "owns"
+    users ||--|| profiles : "has profile"
+    cars ||--o{ cars_hist : "audited by"
+    car_user ||--o{ car_user_hist : "audited by"
+    users ||--o{ notifications : "receives"
+```
+
 ### Performance Optimization
 
 **Data Denormalization:** Owner information (name, email, etc.) is cached in the
@@ -462,66 +556,148 @@ OpenStreetMap API responses.
 
 ---
 
+## Key User Flows
+
+### Car Registration Sequence
+
+```mermaid
+sequenceDiagram
+    actor Owner
+    participant Browser
+    participant edit.php as app/cars/edit.php
+    participant action as app/cars/actions/edit.php
+    participant DB as MySQL
+
+    Owner->>Browser: Navigate to Add Car
+    Browser->>edit.php: GET (authenticated)
+    edit.php->>DB: Load year/model options
+    DB-->>edit.php: Options data
+    edit.php-->>Browser: Render form
+
+    Owner->>Browser: Fill form, upload photos
+    Browser->>action: POST (FilePond uploads first)
+    action->>action: Validate CSRF token
+    action->>action: CarValidator::validate()
+    action->>DB: INSERT INTO cars
+    DB-->>action: New car ID
+    action->>DB: INSERT INTO car_user
+    action-->>Browser: ApiResponse {success, car_id}
+    Browser-->>Owner: Redirect to car details
+```
+
+---
+
 ## Security Architecture
 
 The system employs **defense in depth** with multiple overlapping security layers:
 
-1. **Authentication & Sessions**
-   - UserSpice 6 framework handles user authentication
-   - Session-based with secure cookie flags
-   - Password hashing via PHP's `password_*` functions
+### Authentication & Sessions
 
-2. **Authorization**
-   - `securePage($php_self)` check on protected pages
-   - Role-based menu visibility (admin, users, public)
-   - Admin panel requires `checkMenu(2, $userId)` permission
-   - Admin scripts require UserSpice authentication via `.htaccess`
+**User Authentication Flow:**
 
-3. **Input Validation & Encoding** (v2.23.0+)
-   - All user input validated and sanitized
-   - Prepared statements for all SQL queries
-   - White-list input validation where possible
-   - **Encode-at-output pattern**: text fields stored raw via
-     `ElanRegistry\Input::raw()` and escaped with
-     `htmlspecialchars($v, ENT_QUOTES, 'UTF-8')` at the render layer only.
-     Never use UserSpice's `\Input::get()` for values destined for storage —
-     it applies `htmlspecialchars()` before returning, which causes
-     double-encoding on display. See
-     `docs/development/CODING_STANDARDS.md` for field coverage.
+```mermaid
+flowchart TD
+    A[Request arrives] --> B{securePage called?}
+    B -- No --> C[Public page — render directly]
+    B -- Yes --> D{User session valid?}
+    D -- No --> E[Redirect to login]
+    E --> F[UserSpice login.php]
+    F --> G{Credentials valid?}
+    G -- No --> H[Show error, retry]
+    G -- Yes --> I[Create session]
+    I --> J[Redirect back to page]
+    D -- Yes --> K{Admin page?}
+    K -- No --> L[Render page]
+    K -- Yes --> M{checkMenu permission?}
+    M -- No --> N[403 / die]
+    M -- Yes --> L
+```
 
-4. **CSRF Protection**
-   - CSRF tokens on all forms
-   - Token validation via UserSpice framework
-   - Token generation in both main admin pages
-   - Fix scripts require POST + CSRF token to execute (as of v2.25.0)
+**Details:**
 
-5. **Security Headers**
-   - Content Security Policy (CSP) with script/style allowlist
-   - HSTS for HTTPS enforcement
-   - X-Frame-Options to prevent clickjacking
-   - X-Content-Type-Options: nosniff
-   - See `docs/development/adr/ADR-007-Content-Security-Policy.md`
+- **Authentication & Sessions**
+  - UserSpice 6 framework handles user authentication
+  - Session-based with secure cookie flags
+  - Password hashing via PHP's `password_*` functions
 
-6. **HTTPS & CDN**
-   - Cloudflare edge caching with automatic HTTPS
-   - Server certificate management via Let's Encrypt
-   - Global CDN distribution (US, EU, AU)
+- **Authorization**
+  - `securePage($php_self)` check on protected pages
+  - Role-based menu visibility (admin, users, public)
+  - Admin panel requires `checkMenu(2, $userId)` permission
+  - Admin scripts require UserSpice authentication via `.htaccess`
 
-7. **Directory Protection**
-   - `.htaccess` rules prevent direct file browsing
-   - Admin scripts require authentication
-   - `/docs/assets/` protected from directory listing
-   - Environment files protected from access
+- **Input Validation & Encoding** (v2.23.0+)
+  - All user input validated and sanitized
+  - Prepared statements for all SQL queries
+  - White-list input validation where possible
+  - **Encode-at-output pattern**: text fields stored raw via
+    `ElanRegistry\Input::raw()` and escaped with
+    `htmlspecialchars($v, ENT_QUOTES, 'UTF-8')` at the render layer only.
+    Never use UserSpice's `\Input::get()` for values destined for storage —
+    it applies `htmlspecialchars()` before returning, which causes
+    double-encoding on display. See
+    `docs/development/CODING_STANDARDS.md` for field coverage.
 
-8. **Audit Logging**
-   - Application-level logging via Logger class (90+ categories)
-   - Database-level audit via triggers on sensitive tables
-   - Email transmission logged for compliance
-   - Admin script runs logged in `fix_script_runs` table
+- **CSRF Protection**
+  - CSRF tokens on all forms
+  - Token validation via UserSpice framework
+  - Token generation in both main admin pages
+  - Fix scripts require POST + CSRF token to execute (as of v2.25.0)
+
+- **Security Headers**
+  - Content Security Policy (CSP) with script/style allowlist
+  - HSTS for HTTPS enforcement
+  - X-Frame-Options to prevent clickjacking
+  - X-Content-Type-Options: nosniff
+  - See `docs/development/adr/ADR-007-Content-Security-Policy.md`
+
+- **HTTPS & CDN**
+  - Cloudflare edge caching with automatic HTTPS
+  - Server certificate management via Let's Encrypt
+  - Global CDN distribution (US, EU, AU)
+
+- **Directory Protection**
+  - `.htaccess` rules prevent direct file browsing
+  - Admin scripts require authentication
+  - `/docs/assets/` protected from directory listing
+  - Environment files protected from access
+
+- **Audit Logging**
+  - Application-level logging via LogCategories constants (90+ categories)
+  - Database-level audit via triggers on sensitive tables
+  - Email transmission logged for compliance
+  - Admin script runs logged in `fix_script_runs` table
 
 ---
 
 ## Key Integration Points
+
+### Request & Response Data Flow
+
+**Typical PHP Read Path:**
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Browser
+    participant PHP as PHP Page
+    participant US as UserSpice Framework
+    participant DB as MySQL
+    participant CF as Cloudflare CDN
+
+    User->>CF: HTTP GET request
+    CF-->>Browser: Cached response (if hit)
+    CF->>PHP: Forward (if miss)
+    PHP->>US: require init.php
+    US->>DB: Validate session
+    DB-->>US: Session data
+    PHP->>PHP: securePage() check
+    PHP->>DB: Query data
+    DB-->>PHP: Result set
+    PHP->>PHP: Render HTML (htmlspecialchars at output)
+    PHP-->>CF: HTML response
+    CF-->>Browser: HTML response (cache for next request)
+```
 
 ### Page Security
 
@@ -621,6 +797,10 @@ upstream. The **only** project-tracked file in this directory is
 `file_nav_custom.php`. To add header/nav content, edit that file. To inject
 footer content, use `usersc/includes/footer.php`.
 
+**Custom CSS Classes:**
+
+- `.er-badge-yellow` — High-contrast badge using `--er-accent` (Lotus Yellow #fff200) with `--er-on-accent` text; used for NEW car badges and other accent CTAs.
+
 ### Self-Hosted Frontend Libraries (v2.19.0+)
 
 All third-party JS/CSS libraries are source-controlled and versioned in:
@@ -654,6 +834,17 @@ Frontend dependency changes and CSP updates require updating ADRs:
 - `docs/development/adr/ADR-016-File-Based-Navigation.md`
 - `docs/development/adr/ADR-007-Content-Security-Policy.md`
 
+### Homepage Showcase (v2.25.1)
+
+The home page "Recent Additions" card cycles through up to 12 cars using `CarShowcaseService::buildShowcasePool($db)`:
+
+- **Pool**: 6 most recently added cars with valid images + 6 random older cars, shuffled
+- **NEW badge**: Cars added within 90 days OR among the 5 most recently registered (`CarShowcaseService::getNewCarIds($db)`)
+- **Rotation**: `car-showcase.js` fades between slides every 5 seconds; respects `prefers-reduced-motion`
+- **Controls**: Prev/Next buttons reset the auto-rotate timer
+
+The car list page (`app/cars/index.php`) emits `NEW_CAR_IDS` as an inline JavaScript constant (populated by `getNewCarIds()`) for DataTables badge rendering.
+
 ---
 
 ## Application Classes
@@ -674,8 +865,21 @@ Key classes are documented in `docs/development/CLASSES.md`:
   field destined for storage.
 - **`CarValidator`** — Validates car form input; includes `chassis_override` field validation (coerces to 0 or 1 integer)
 - **`CarVerificationManager`** — Handles `markVerified()` and `markSold()` with overflow-date rejection
-- **`Logger`** — Application event logging
 - **`LogCategories`** — Logging category constants
+- **`OwnerView`** (v2.25.1, `usersc/classes/OwnerView.php`) — Static utility class
+  consolidating all owner display HTML. Methods: `displayName()`, `qualityBadgeClass()`,
+  `displayQualityBadge()`, `displayQualityProgressBar()`, `displayLocation()`,
+  `displayContactInfo()`, `displayMissingFields()`. Replaces ~200 lines of duplicated inline
+  HTML across 8 templates.
+- **`CarShowcaseService`** (v2.25.1, `usersc/classes/Car/CarShowcaseService.php`) — Builds
+  the cycling homepage showcase pool. `getNewCarIds($db)` returns IDs of cars added within
+  90 days or among the 5 most recently registered. `buildShowcasePool($db)` returns a
+  shuffled array of up to 12 cars (6 recent + 6 random) with valid images, each tagged
+  `is_new`.
+- **`CarView`** (`usersc/classes/CarView.php`) — Car photo carousel and display.
+  `displayCarousel($car, ?int $instanceId)` renders a Bootstrap carousel or single image;
+  `$instanceId` scopes carousel IDs to prevent DOM collisions when multiple cars appear on
+  one page (e.g., the account page).
 
 ---
 
@@ -813,6 +1017,7 @@ See `docs/development/CODING_STANDARDS.md` for complete standards.
 
 | Version | Date | Changes |
 | ------- | ---- | ------- |
+| 2.25.1 | 2026-06-28 | UI/UX improvements: cycling "Recent Additions" showcase on home page (fade carousel, NEW badges, prev/next navigation, 5s rotation, respects prefers-reduced-motion); NEW badge on recently added cars in car list (within 90 days or top 5 most recent); `OwnerView` class consolidates owner presentation across 8 templates (~200 lines eliminated); shared car detail partials (`_vehicle_info_card`, `_factory_data_card`, `car_hero_actions`; ~240 lines eliminated); full-page account override (`usersc/account.php` replaces hook pair); consistent Bootstrap inline validation on website URL field; admin chassis override indicator + filter; Playwright test suite restored (118 tests pass) |
 | 2.25.0 | 2026-06-25 | Security & data integrity: IDOR ownership checks on contact and car-edit endpoints; sender impersonation fix; car website server-side scheme validation; fix-script CSRF hardening; `Car::delete()` CSRF token now required; `chassis_override` column on `cars`/`cars_hist`; `car_user` audit triggers and indexes; overflow-date rejection in `markSold()`; duplicate `cars_hist` row on deletion removed |
 | 2.24.1 | 2026-06-23 | Guide rendering hotfix: replaced `league/commonmark` runtime rendering with static PHP pages; `guide-viewer.php` deleted; Transfer FAQ (`docs/guides/car-transfer-faq.php`) is the sole survivor; `MarkdownRenderer`, `DocumentConfig`, `DocumentationException` classes removed; `docs/admin/` section removed; `document-content.css` added for scoped guide typography |
 | 2.24.0 | 2026-06-22 | UX improvements: factory records context paragraph, paint colors page (larger swatches, filter tabs), statistics timeline charts moved above fold, add/edit car form UX fixes (native date pickers, premature validation icons), identification guide two-column card layout |
