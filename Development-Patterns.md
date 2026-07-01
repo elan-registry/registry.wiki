@@ -315,7 +315,6 @@ Content Security Policy is configured in `usersc/includes/security_headers.php`.
 
 **Key points:**
 
-- Gravatar disabled for CSP compliance and privacy (hook in `usersc/plugins/hooker/hooks/account_body_hook.php`)
 - CSP tests: `php tests/validate-csp-policy.php` (static) and `npm run test:csp` (browser)
 - When adding external resources: update `security_headers.php`, update `tests/validate-csp-policy.php`, run tests
 
