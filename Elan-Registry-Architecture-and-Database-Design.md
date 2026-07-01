@@ -1,6 +1,6 @@
 # Elan Registry: Architecture and Database Design
 
-**Last Updated:** 2026-06-28 (v2.25.1)
+**Last Updated:** 2026-07-01 (v2.25.3)
 
 ## Overview
 
@@ -49,29 +49,52 @@ Main application functionality organized by feature:
 
 ```text
 /app/
-├── /cars/               # Car registry management
+├── /api/               # All AJAX/JSON endpoints, organized by resource (v2.25.3)
+│   ├── /cars/          # Car CRUD, validation, history, models, transfers
+│   │   ├── chassis-availability.php  # Chassis duplicate check
+│   │   ├── chassis-lookup.php        # Chassis-to-car-ID lookup
+│   │   ├── chassis-validate.php      # Full chassis format validation
+│   │   ├── factory-list.php          # Factory records DataTable
+│   │   ├── history.php               # Car ownership history
+│   │   ├── list.php                  # Car listing DataTable
+│   │   ├── models.php                # Model options by year
+│   │   ├── save.php                  # Car save/update handler
+│   │   └── transfer-request.php      # Ownership transfer request
+│   ├── /contact/       # Contact form endpoints (auth-required; in $path)
+│   │   ├── send-feedback.php         # Feedback form handler
+│   │   └── send-owner-email.php      # Owner-to-owner email handler
+│   ├── /shared/        # Public endpoints (no securePage(); not in $path)
+│   │   ├── location-reverse.php      # Reverse geocoding via Nominatim
+│   │   ├── location-search.php       # Location search via Nominatim/Photon
+│   │   └── statistics.php            # Registry statistics data
+│   └── /admin/         # Admin-only settings endpoint (no securePage(); not in $path)
+│       └── process-settings.php      # Admin settings save (level 2 auth guard)
+├── /views/             # Reusable view partials (v2.25.3)
+│   ├── /cars/          # Car page UI partials
+│   │   ├── _car_hero_actions.php     # Car detail hero action buttons
+│   │   ├── _factory_data_card.php    # Factory data card
+│   │   └── _vehicle_info_card.php    # Vehicle info card
+│   └── /email/         # App-domain transactional email templates
+│       ├── _admin_to_owner.php
+│       ├── _feedback.php
+│       ├── _member_to_owner.php
+│       ├── _transfer_admin.php
+│       ├── _transfer_previous_owner.php
+│       ├── _transfer_request.php
+│       └── _transfer_response.php
+├── /cars/              # Car registry management
 │   ├── index.php       # List all cars (public); emits NEW_CAR_IDS for badge rendering
 │   ├── details.php     # Single car detail view (public)
 │   ├── edit.php        # Add/edit car form (authenticated)
-│   ├── factory.php     # Production Records reference (public)
-│   └── /actions/       # AJAX action endpoints
-│       ├── check-chassis.php    # Chassis availability check
-│       ├── edit.php             # Car save/update handler
-│       ├── get-models.php       # Model options by year
-│       ├── history.php          # Car ownership history
-│       ├── request-transfer.php # Ownership transfer request
-│       └── validateChassis.php  # Full chassis validation
-├── /action/            # General AJAX endpoints
-│   ├── getDataTables.php       # Server-side DataTables handler (car list)
-│   ├── location-reverse.php    # Reverse geocoding via Nominatim
-│   └── location-search.php     # Location search via Nominatim
+│   └── factory.php     # Production Records reference (public)
 ├── /reports/           # Analytics and statistics
-│   └── statistics.php  # Registry statistics dashboard (public)
+│   └── statistics.php  # Registry statistics dashboard page (public)
 ├── /admin/             # Admin pages and maintenance interface
-│   ├── manage-consolidated.php  # Main admin dashboard (car/owner mgmt)
-│   ├── manage-maintenance.php    # Maintenance portal (health, backups, etc)
-│   ├── /scripts/        # Administrative scripts (one-time + repeatable)
-│   │   ├── /fix/        # One-time migration and fix scripts
+│   ├── index.php              # Admin Dashboard: car and owner management (v2.25.3)
+│   ├── maintenance.php        # Maintenance portal: health, backups, settings (v2.25.3)
+│   ├── design-system.php      # Design System: CSS token reference (v2.25.3)
+│   ├── /scripts/       # Administrative scripts (one-time + repeatable)
+│   │   ├── /fix/       # One-time migration and fix scripts
 │   │   │   ├── _TEMPLATE_Fix-Script.php
 │   │   │   ├── _ARCHIVE/  # Archived/completed scripts
 │   │   │   └── README.md
@@ -79,22 +102,22 @@ Main application functionality organized by feature:
 │   │       ├── 21-Fix-Page-Permissions.php
 │   │       ├── 24-Regenerate-Optimized-Thumbnails.php
 │   │       └── .htaccess
-│   ├── /includes/       # Admin tab content and modal templates
-│   │   ├── tab-car_mgmt.php        # Car/owner relationships (consolidated)
+│   ├── /includes/      # Admin tab content and modal templates
+│   │   ├── tab-car_mgmt.php        # Car/owner relationships
 │   │   ├── tab-manage_cars.php     # Manage cars interface
 │   │   ├── tab-owner_mgmt.php      # Manage owners interface
-│   │   ├── tab-health.php          # System health monitoring [NEW v2.20]
-│   │   ├── tab-maintenance.php     # Maintenance scripts portal [NEW]
+│   │   ├── tab-health.php          # System health monitoring
+│   │   ├── tab-maintenance.php     # Maintenance scripts portal
 │   │   ├── tab-settings.php        # Configuration settings
-│   │   ├── confirmation-modal.php  # Confirmation dialog [NEW v2.20]
-│   │   ├── input-modal.php         # Input prompt dialog [NEW v2.20]
+│   │   ├── confirmation-modal.php  # Confirmation dialog
+│   │   ├── input-modal.php         # Input prompt dialog
 │   │   └── *.php (other includes)
-│   ├── /assets/         # Admin page assets (CSS, JS, images)
-│   └── /verify/         # Car verification workflow
-├── /contact/           # Feedback and contact forms
-│   └── index.php       # Contact form (authenticated)
-└── /ajax/              # General-purpose AJAX endpoints
-    └── *.php           # Feature-specific endpoints
+│   ├── /assets/        # Admin page assets (CSS, JS, images)
+│   └── /verify/        # Car verification workflow
+├── /contact/           # Feedback and contact form pages
+│   ├── index.php       # Feedback form (authenticated)
+│   └── owner.php       # Owner contact form (authenticated)
+└── /assets/            # First-party JS/CSS source and minified output
 ```
 
 ### /docs/ — Documentation System
@@ -226,7 +249,9 @@ Contains all custom classes, helpers, plugins, and template overrides:
 │   │   ├── CarImageProcessor.php
 │   │   ├── CarRepository.php
 │   │   └── FactoryDataFormatter.php
-│   ├── /Exceptions/          # Typed exception hierarchy (20+ classes)
+│   ├── /Transfer/            # Transfer workflow services (v2.25.3)
+│   │   └── TransferEmailService.php  # Transfer email notifications with injectable deps
+│   ├── /Exceptions/          # Typed exception hierarchy (24 classes)
 │   │   └── ...               # CarNotFoundException, ImageProcessingException, etc.
 │   └── ...
 ├── /plugins/             # UserSpice plugins (Brevo email, etc.)
@@ -239,17 +264,17 @@ Contains all custom classes, helpers, plugins, and template overrides:
 │   ├── server_globals.php    # Validated $_SERVER globals
 │   ├── elanregistry_prep.php # Per-page initialization
 │   ├── footer.php            # Footer includes (JS injection point)
-│   └── /partials/            # Reusable UI card components
-│       ├── _vehicle_info_card.php   # Vehicle info card
-│       ├── _factory_data_card.php   # Factory data card
-│       └── car_hero_actions.php     # Car detail hero action buttons
-├── /views/               # Email templates and view partials
-│   ├── _email_admin_contact_owner.php
-│   ├── _email_contact_owner.php
-│   ├── _email_feedback.php
-│   └── _email_transfer_*.php  # Transfer workflow email templates
-└── /customization/       # Framework hooks and customizations
+│   └── rate_limits.php       # Rate limiting helpers
+└── /views/               # UserSpice framework views only (v2.25.3)
+    ├── _email_template_*.php  # Framework account email templates
+    ├── _forgot_password*.php  # Password reset views
+    └── _join.php             # Registration view
 ```
+
+> **v2.25.3:** App-domain email templates moved to `app/views/email/`. Car page
+> partials (`_vehicle_info_card.php`, `_factory_data_card.php`, `_car_hero_actions.php`)
+> moved to `app/views/cars/`. `usersc/views/` and `usersc/includes/partials/` now
+> contain only UserSpice framework files.
 
 ### /users/ — UserSpice Framework (Read-Only)
 
@@ -264,13 +289,13 @@ Key framework locations:
 
 ---
 
-## Admin Panel Architecture (v2.20.0)
+## Admin Panel Architecture (v2.20.0, renamed v2.25.3)
 
-The admin interface has been split into two focused portals:
+The admin interface consists of three pages under `app/admin/`:
 
-### Registry Management (`manage-consolidated.php`)
+### Admin Dashboard (`index.php`) [renamed v2.25.3]
 
-**Purpose:** Day-to-day car and owner administration.
+Previously `manage-consolidated.php`. **Purpose:** Day-to-day car and owner administration.
 
 **Access:** Admin authentication required via UserSpice permission system.
 
@@ -284,26 +309,25 @@ The admin interface has been split into two focused portals:
 **Includes:**
 
 - `tab-car_mgmt.php` — Car/owner relationship interface
-- `tab-manage_cars.php` — Car management interface (86 KB)
-- `tab-owner_mgmt.php` — Owner management interface (57 KB)
+- `tab-manage_cars.php` — Car management interface
+- `tab-owner_mgmt.php` — Owner management interface
 - Plus supporting include files for form processing
 
-### Registry Maintenance (`manage-maintenance.php`) [NEW v2.20.0]
+### Maintenance Portal (`maintenance.php`) [renamed v2.25.3]
 
-**Purpose:** System maintenance, monitoring, backups, and configuration.
+Previously `manage-maintenance.php`. **Purpose:** System maintenance, monitoring, backups, and configuration.
 
 **Access:** Admin authentication required via UserSpice permission system.
 
 **Tabs:**
 
-- **Health** (`tab-health.php`) [NEW] — Read-only system health monitoring
+- **Health** (`tab-health.php`) — Read-only system health monitoring
   - Database status and statistics
   - Backup storage monitoring
   - Pending migration scripts list (from `/app/admin/scripts/fix/`)
   - All data is read-only; no state changes
 
-- **Maintenance** (`tab-maintenance.php`) [NEW] — Maintenance and backup
-  operations
+- **Maintenance** (`tab-maintenance.php`) — Maintenance and backup operations
   - One-time fix scripts (from `/app/admin/scripts/fix/`)
   - Repeatable maintenance tasks (from `/app/admin/scripts/maintenance/`)
   - Database backup/restore operations
@@ -320,8 +344,13 @@ The admin interface has been split into two focused portals:
 - `tab-health.php` — System health monitoring
 - `tab-maintenance.php` — Maintenance scripts portal
 - `tab-settings.php` — Configuration management
-- `confirmation-modal.php` [NEW] — Confirmation dialog for destructive operations
-- `input-modal.php` [NEW] — Input prompt dialog for backup naming
+- `confirmation-modal.php` — Confirmation dialog for destructive operations
+- `input-modal.php` — Input prompt dialog for backup naming
+
+### Design System (`design-system.php`) [renamed v2.25.3]
+
+Previously `color-preview.php`. **Purpose:** Living CSS token reference showing all `--er-*` design tokens.
+Accessible to Editor-level users and above. Linked from admin navigation.
 
 ### Administrative Scripts (v2.20.0)
 
@@ -565,7 +594,7 @@ sequenceDiagram
     actor Owner
     participant Browser
     participant edit.php as app/cars/edit.php
-    participant action as app/cars/actions/edit.php
+    participant action as app/api/cars/save.php
     participant DB as MySQL
 
     Owner->>Browser: Navigate to Add Car
@@ -575,7 +604,7 @@ sequenceDiagram
     edit.php-->>Browser: Render form
 
     Owner->>Browser: Fill form, upload photos
-    Browser->>action: POST (FilePond uploads first)
+    Browser->>action: POST via ElanRegistryAPI
     action->>action: Validate CSRF token
     action->>action: CarValidator::validate()
     action->>DB: INSERT INTO cars
@@ -723,19 +752,29 @@ for details.
 
 ### Adding New PHP Directories
 
-When adding a new PHP directory (e.g., `/app/new-feature/`), update the `$path`
-array in `/z_us_root.php` to register it with UserSpice:
+Only add a directory to the `$path` array in `/z_us_root.php` when it contains
+files that call `securePage()`. Pure API endpoints, action handlers, and view
+partials that do **not** call `securePage()` are **not** added.
 
 ```php
+// Current $path after v2.25.3 (abridged):
 $path = [
-    'app',
-    'app/cars',
-    'app/reports',
-    'app/admin',
-    'app/contact',
-    'app/new-feature',  // Add new directory here
+    '',
+    'users/', 'usersc/', 'app/', 'app/cars/',
+    'app/contact/',
+    'app/api/contact/',    // ← in $path because send-*.php call securePage()
+    // app/api/cars/, app/api/shared/, app/api/admin/ are NOT here
+    'app/reports/', 'app/admin/', 'app/admin/includes/',
+    'app/admin/includes/system/', 'app/admin/scripts/fix/',
+    'app/admin/scripts/maintenance/', 'app/admin/verify/',
+    'docs/', 'docs/guides/', 'docs/reference/', 'docs/stories/',
+    // ...story subdirs
 ];
 ```
+
+New pages that call `securePage()` → add their directory to `$path`. New API
+endpoints that only check `isLoggedIn()` or a permission level directly → do
+**not** add to `$path`.
 
 ### Database Operations
 
@@ -880,6 +919,10 @@ Key classes are documented in `docs/development/CLASSES.md`:
   `displayCarousel($car, ?int $instanceId)` renders a Bootstrap carousel or single image;
   `$instanceId` scopes carousel IDs to prevent DOM collisions when multiple cars appear on
   one page (e.g., the account page).
+- **`TransferEmailService`** (v2.25.3, `usersc/classes/Transfer/TransferEmailService.php`) —
+  Encapsulates all ownership transfer email notifications (request received, approved,
+  rejected, admin copy). Accepts injectable DB and mailer dependencies so the notification
+  logic is unit-testable without a live database or email server.
 
 ---
 
@@ -1017,6 +1060,8 @@ See `docs/development/CODING_STANDARDS.md` for complete standards.
 
 | Version | Date | Changes |
 | ------- | ---- | ------- |
+| 2.25.3 | 2026-07-01 | App/ directory reorganization Phase 1: all AJAX/JSON endpoints consolidated into `app/api/` (cars/, contact/, shared/, admin/); car page partials moved to `app/views/cars/`; app-domain email templates moved to `app/views/email/`; legacy `app/action/`, `app/cars/actions/`, `app/reports/api/` directories removed; contact form handlers rewritten as Pattern A JSON endpoints with inline success/error feedback; `TransferEmailService` class extracted with injectable dependencies; admin pages renamed (index.php, maintenance.php, design-system.php); design-system.php added to admin nav; admin settings migrated to `ElanRegistryAPI` + new `app/api/admin/process-settings.php` endpoint; car deletion and merge paths routed through `CarAdministrationService` and `CarRepository` |
+| 2.25.2 | 2026-06-29 | Security & correctness: rate limiting on owner-contact, feedback, and transfer endpoints (5/hr user, 10/hr IP); explicit `isLoggedIn()` guard on car-edit AJAX endpoint; GET fallback removed from schema-operations.php; `updateLocation()` DB WHERE form fixed; website URL validation no longer silently strips characters; quality score calculation centralized in `ElanRegistryOwner`; `load-owner-info.php` and `load-owner-profile.php` return correct HTTP 400/404 status codes |
 | 2.25.1 | 2026-06-28 | UI/UX improvements: cycling "Recent Additions" showcase on home page (fade carousel, NEW badges, prev/next navigation, 5s rotation, respects prefers-reduced-motion); NEW badge on recently added cars in car list (within 90 days or top 5 most recent); `OwnerView` class consolidates owner presentation across 8 templates (~200 lines eliminated); shared car detail partials (`_vehicle_info_card`, `_factory_data_card`, `car_hero_actions`; ~240 lines eliminated); full-page account override (`usersc/account.php` replaces hook pair); consistent Bootstrap inline validation on website URL field; admin chassis override indicator + filter; Playwright test suite restored (118 tests pass) |
 | 2.25.0 | 2026-06-25 | Security & data integrity: IDOR ownership checks on contact and car-edit endpoints; sender impersonation fix; car website server-side scheme validation; fix-script CSRF hardening; `Car::delete()` CSRF token now required; `chassis_override` column on `cars`/`cars_hist`; `car_user` audit triggers and indexes; overflow-date rejection in `markSold()`; duplicate `cars_hist` row on deletion removed |
 | 2.24.1 | 2026-06-23 | Guide rendering hotfix: replaced `league/commonmark` runtime rendering with static PHP pages; `guide-viewer.php` deleted; Transfer FAQ (`docs/guides/car-transfer-faq.php`) is the sole survivor; `MarkdownRenderer`, `DocumentConfig`, `DocumentationException` classes removed; `docs/admin/` section removed; `document-content.css` added for scoped guide typography |
