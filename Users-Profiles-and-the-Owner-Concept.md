@@ -11,6 +11,7 @@ This is the **most important concept** for working with Elan Registry!
 **Definition**: A "User" in Elan Registry is an **authenticated account** in the UserSpice framework.
 
 **Technical Details**:
+
 - Stored in `users` table
 - Manages login/logout and sessions
 - Contains credentials (email, password)
@@ -33,6 +34,7 @@ if ($user->isLoggedIn()) {
 **Definition**: An "Owner" in Elan Registry is a **car registry participant** who owns or manages Elan vehicles.
 
 **Technical Details**:
+
 - Primarily business logic concept
 - May have extended profile data (location, website, bio)
 - Represents a person in the car registry context
@@ -50,7 +52,7 @@ $ownerData = $owner->data();
 ### Side-by-Side Comparison
 
 | Aspect | User | Owner |
-|--------|------|-------|
+| -------- | ------ | ------- |
 | **Source** | UserSpice framework | Custom class (ElanRegistryOwner) |
 | **Database Table** | `users` | `users` + `profiles` |
 | **Fields** | id, email, username, password, permissions | id, email, username, fname, lname, city, state, country, website, etc |
@@ -65,6 +67,7 @@ $ownerData = $owner->data();
 **What It Is**: UserSpice's main authentication object
 
 **How to Use**:
+
 ```php
 // Check if logged in
 if ($user->isLoggedIn()) {
@@ -143,7 +146,7 @@ updated_at      DATETIME - Last update date
 
 **One-to-One**: Each user can have one profile
 
-```
+```text
 users table          profiles table
 ┌──────────┐         ┌──────────┐
 │ id    = 5├────────→│ user_id=5│
@@ -152,7 +155,7 @@ users table          profiles table
 └──────────┘         └──────────┘
 ```
 
-### Important Note
+### Important Note — Profile Loading
 
 **Profiles are NOT automatically loaded** when you access the User object.
 
@@ -163,6 +166,7 @@ This is intentional—it avoids unnecessary database queries.
 **Purpose**: Get combined user + profile data in one efficient operation
 
 **Signature**:
+
 ```php
 getUserWithProfile(int $user_id): ?object
 ```
@@ -174,6 +178,7 @@ getUserWithProfile(int $user_id): ?object
 ### What It Does
 
 **Under the Hood**:
+
 ```php
 // Performs single SQL query:
 SELECT u.*, p.city, p.state, p.country, p.lat, p.lon, p.website
@@ -183,6 +188,7 @@ WHERE u.id = ?
 ```
 
 **Returns Combined Object**:
+
 ```php
 $owner = getUserWithProfile(5);
 
@@ -271,6 +277,7 @@ Wrapper around UserSpice User object that adds **business logic** specific to th
 ### What It Provides
 
 Business operations on owner data:
+
 - Find owner by ID
 - Get owner data (user + profile combined)
 - Create new owner
@@ -375,6 +382,7 @@ $car->update([
 ```
 
 **The Car class accepts these owner fields** (lines 241-245 in `Car.php`):
+
 ```php
 $validCarFields = [
     'id', 'user_id', 'year', 'model', 'series', 'variant', 'type',
@@ -384,7 +392,7 @@ $validCarFields = [
 ];
 ```
 
-**Important: Direct Updates NOT Recommended**
+### Important: Direct Updates NOT Recommended
 
 ```php
 // ❌ WRONG - Don't directly update cars table
@@ -396,6 +404,7 @@ $db->query(
 ```
 
 **✅ CORRECT - Use Car class update method**:
+
 ```php
 $car = new Car($carId);
 $car->update([
@@ -569,6 +578,7 @@ $car->owner_location   // Cached: profile city
 **Cause**: Using `$user` instead of `getUserWithProfile()`
 
 **Solution**:
+
 ```php
 // Wrong
 $city = $user->data()->city;  // User doesn't have city!
@@ -583,6 +593,7 @@ $city = $owner->city;
 **Cause**: Not using the Car class `update()` method to sync owner data
 
 **Solution**:
+
 ```php
 // Wrong - direct cars update
 $db->query("UPDATE cars SET fname = ?, lname = ? WHERE id = ?",

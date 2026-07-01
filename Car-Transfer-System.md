@@ -1,10 +1,13 @@
 # Car Transfer System
 
+> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+
 This page explains the car ownership transfer workflow in Elan Registry—how vehicles are transferred from one owner to another with built-in approval and audit mechanisms.
 
 ## Overview
 
 The car transfer system is a multi-step workflow designed to ensure that ownership transfers are:
+
 - **Consensual**: Current owner must approve the transfer
 - **Auditable**: All steps are logged for compliance
 - **Secure**: Unique tokens protect against unauthorized changes
@@ -17,7 +20,7 @@ The transfer process involves four key steps, with status tracking and notificat
 All transfer information is stored in the `car_transfer_requests` table:
 
 | Field | Type | Purpose |
-|-------|------|---------|
+| ------- | ------ | --------- |
 | `id` | INT | Request unique identifier |
 | `status` | VARCHAR | Current state (pending, completed, denied) |
 | `requesting_user_id` | INT | FK to users.id (who requested the transfer) |
@@ -56,7 +59,7 @@ This snapshot is preserved for audit purposes and prevents silent data changes d
 The `status` field tracks transfer progression through three states:
 
 | Status | Initial? | Final? | Meaning | Valid Transitions |
-|--------|----------|--------|---------|-------------------|
+| -------- | ---------- | -------- | --------- | ------------------- |
 | `pending` | Yes | No | Awaiting current owner approval | → completed, → denied |
 | `completed` | No | Yes | Transfer approved and executed | (none—terminal state) |
 | `denied` | No | Yes | Transfer rejected by owner or admin | (none—terminal state) |
@@ -83,6 +86,7 @@ CHECK (status IN ('pending', 'completed', 'denied'))
 **When**: New owner submits transfer request form
 
 **What Happens**:
+
 1. Form submission with car details and new owner info
 2. Validation of all required fields
 3. Security token generated (random, unique)
@@ -91,6 +95,7 @@ CHECK (status IN ('pending', 'completed', 'denied'))
 6. Current owner notified with approval link containing token
 
 **Database Transaction**:
+
 ```sql
 INSERT INTO car_transfer_requests
 (requesting_user_id, car_id, status, security_token,
@@ -99,7 +104,8 @@ VALUES (?, ?, 'pending', ?, DATE_ADD(NOW(), INTERVAL 7 DAY), ?, NOW());
 ```
 
 **Visual Flow**:
-```
+
+```text
 New Owner Submits Request
     ↓
 System Validates Form
@@ -116,6 +122,7 @@ Send Notification to Current Owner
 **Developer Context**:
 
 In your transfer request handler, ensure you:
+
 - Validate all submitted car data
 - Generate a cryptographically secure token
 - Set token expiration window (recommend 7 days)
@@ -143,6 +150,7 @@ $db->insert('car_transfer_requests', [
 **When**: Current owner receives notification and reviews request
 
 **What Happens**:
+
 1. Current owner clicks approval link (contains token)
 2. System verifies token matches request and is not expired
 3. Current owner sees request summary:
@@ -155,6 +163,7 @@ $db->insert('car_transfer_requests', [
 6. Response recorded with timestamp
 
 **Validation Checks**:
+
 - Token exists and matches request
 - Token has not expired
 - Current owner is authenticated
@@ -163,6 +172,7 @@ $db->insert('car_transfer_requests', [
 **Database Updates**:
 
 If **APPROVED**:
+
 ```sql
 UPDATE car_transfer_requests
 SET status = 'completed',
@@ -172,6 +182,7 @@ WHERE id = ? AND security_token = ?;
 ```
 
 If **DENIED**:
+
 ```sql
 UPDATE car_transfer_requests
 SET status = 'denied',
@@ -182,7 +193,8 @@ WHERE id = ? AND security_token = ?;
 ```
 
 **Visual Flow**:
-```
+
+```text
 Current Owner Receives Notification
     ↓
 Clicks Approval Link (token validated)
@@ -235,12 +247,14 @@ if (Input::get('action') === 'approve') {
 **When**: Administrators review pending transfers in Page Manager
 
 **Purpose**:
+
 - Bulk visibility into pending transfers
 - Ability to manually approve/deny
 - Power to add administrative notes
 - Rare case handling (owner email wrong, lost contact, etc.)
 
 **Admin Actions**:
+
 - View all pending transfers with filtering
 - Review submitted car data
 - Add administrative notes
@@ -250,7 +264,8 @@ if (Input::get('action') === 'approve') {
 **Not Required For**: Normal transfer flow (admin is optional, only for edge cases)
 
 **Visual Flow**:
-```
+
+```text
 [Transfer in PENDING state]
     ↓
 Admin Reviews in Page Manager
@@ -266,6 +281,7 @@ Admin Reviews in Page Manager
 ```
 
 **Database Update**:
+
 ```sql
 UPDATE car_transfer_requests
 SET admin_notes = ?,
@@ -278,6 +294,7 @@ WHERE id = ?;
 **When**: Transfer is approved (either by owner or admin)
 
 **What Happens**:
+
 1. Car ownership transferred to requesting user
 2. Car data updated with submitted information
 3. `car_transfer_requests` status changed to `completed`
@@ -330,7 +347,8 @@ VALUES (?, 'CAR_TRANSFER_COMPLETED', '/app/cars/transfer', NOW());
 ```
 
 **Visual Flow**:
-```
+
+```text
 Approval Received
     ↓
 Transfer Car Ownership
@@ -412,7 +430,7 @@ try {
 
 **Actor**: Current owner, approving a legitimate transfer request
 
-```
+```text
 Day 1, 10:00 AM
 ├─ New owner submits transfer request
 ├─ Request ID 42 created (status: pending)
@@ -432,7 +450,7 @@ Day 1, 2:00 PM
 
 **Actor**: Current owner, denying transfer due to concerns
 
-```
+```text
 Day 1, 10:00 AM
 ├─ New owner submits transfer request
 ├─ Request ID 43 created (status: pending)
@@ -451,7 +469,7 @@ Day 2, 9:00 AM
 
 **Actor**: Current owner, delayed response beyond 7 days
 
-```
+```text
 Day 1, 10:00 AM
 ├─ Request created
 ├─ Token valid until: Day 8, 10:00 AM
@@ -470,7 +488,7 @@ Day 10, 2:00 PM
 
 **Actor**: Admin, manually approving due to owner unresponsive
 
-```
+```text
 Day 1-7: Normal flow (pending, owner no response)
 
 Day 8
@@ -488,7 +506,7 @@ Day 8
 
 **Actor**: New owner, resubmitting after token expired
 
-```
+```text
 First Attempt (Day 1)
 ├─ Request ID 44 created
 ├─ Token valid 7 days
@@ -590,9 +608,59 @@ ON car_transfer_requests(security_token);
 ```
 
 These allow fast queries for:
+
 - Finding all pending transfers
 - Finding all transfers for a specific car
 - Token validation
+
+## Email Notifications — TransferEmailService
+
+Transfer notification emails are sent through `ElanRegistry\Transfer\TransferEmailService`
+(v2.25.3+), which replaces the earlier inline `transfer_email_notifications.php` include.
+
+**Location:** `usersc/classes/Transfer/TransferEmailService.php`
+
+**Dependencies (injectable):**
+
+- `DB` instance — read owner/car data
+- Mailer callable — sends the message; production wires this to Brevo/Sendinblue,
+  tests substitute a spy
+
+**Templates used (all under `app/views/email/`, moved from `usersc/views/` in v2.25.3):**
+
+- `_transfer_request.php` — sent to the current owner when a new request is submitted
+- `_transfer_response.php` — sent to the requester when the current owner approves or denies
+- `_transfer_admin.php` — sent to registry admins on approval so they can complete the transfer
+- `_transfer_previous_owner.php` — sent to the previous owner when a transfer completes
+
+**Why the extraction (issue #1030):**
+
+The previous procedural include did DB and mail work at file-scope, which made
+the flows impossible to unit-test. `TransferEmailService` isolates each email path
+as a method with all state passed in, and the constructor accepts the DB and mailer.
+The test suite (`tests/unit/transfer/TransferEmailServiceTest.php`) exercises every
+path with an in-memory DB spy and a null mailer.
+
+```mermaid
+sequenceDiagram
+    participant Endpoint as app/api/cars/transfer-request.php
+    participant Service as TransferEmailService
+    participant DB
+    participant Template as app/views/email/_transfer_request.php
+    participant Mailer as Brevo/Sendinblue
+
+    Endpoint->>Service: sendRequestNotification(requestId)
+    Service->>DB: fetch car, requester, current owner
+    DB-->>Service: rows
+    Service->>Template: render($vars)
+    Template-->>Service: HTML body
+    Service->>Mailer: send(to, subject, body)
+    Mailer-->>Service: message ID / error
+    Service-->>Endpoint: bool success + log entry
+```
+
+Tests substitute a DB spy for `DB` and a null callable for `Mailer` — the
+service call still returns success/failure without any live infrastructure.
 
 ## Security Considerations
 
@@ -649,7 +717,6 @@ logger((int)$user->data()->id,
 
 All transfer events are recorded in the System Logs view for audit compliance:
 <img width="1614" height="622" alt="Screenshot 2026-02-03 at 8 32 39 AM" src="https://github.com/user-attachments/assets/284220d7-7b81-4a10-b37f-a6ee14a8b976" />
-
 
 ## Related Pages
 

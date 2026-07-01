@@ -1,6 +1,6 @@
 # PHP Architecture and Class Design
 
-> **Last Updated**: 2026-04-29 | **Applies to**: v2.19.0+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 
@@ -298,6 +298,7 @@ class StatisticsDataService {
 | `MarkdownParser` | `ElanRegistry\Documentation` | Markdown-to-HTML conversion with XSS protection |
 | `CarModel` | `ElanRegistry\Reference` | Reference queries for `car_models` table |
 | `EmailTemplate` | — | Branded HTML email layout generation |
+| `TransferEmailService` | `ElanRegistry\Transfer` | Sends transfer request/response/admin/previous-owner notification emails with injectable DB and mailer dependencies (v2.25.3; unit-testable without a live DB or email server) |
 | `LocationGeocoder` | — | Backend geocoding via `ElanRegistryOwner::geocodeAddress()` |
 | `BackupManager` | — (global, in `admin/` directory) | Database backup creation and management |
 | `EnhancedSchemaManager` | — (global, in `admin/` directory) | Database schema inspection and migration |

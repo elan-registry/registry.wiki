@@ -78,6 +78,7 @@ The wiki is organized by **learning progression**: UNDERSTAND FIRST, then SETUP,
    - Code snippets, troubleshooting, quick reference
 
 Each page includes:
+
 - Clear navigation links (Previous | Home | Next)
 - Metadata footer with Last Updated date, versions, and branch info
 - Cross-references to related pages
@@ -94,7 +95,7 @@ All wiki pages follow these conventions:
   - **Users** = UserSpice authentication context (users table, sessions)
   - **Owners** = Elan Registry business domain (car ownership, profiles)
 - **Headers**: Use H2 (##) for major sections, H3 (###) for subsections
-- **Code blocks**: Specify language (```php, ```html, ```sql)
+- **Code blocks**: Specify language (```php,```html, ```sql)
 - **Tables**: Use simple format with pipes and dashes
 
 ### Markdown Standards
@@ -172,6 +173,7 @@ When others edit directly on GitHub wiki:
 ## Critical Rules ⚠️
 
 **DO:**
+
 - ✅ Always work on `master-upload` for development
 - ✅ Pull before pushing: `git pull origin master-upload`
 - ✅ Review changes before merging: `git diff master master-upload`
@@ -182,6 +184,7 @@ When others edit directly on GitHub wiki:
 - ✅ Keep both branches in sync regularly
 
 **DON'T:**
+
 - ❌ Never force-push to master
 - ❌ Never edit master directly (it's published)
 - ❌ Don't skip the workflow in WIKI-WORKFLOW.md for complex changes
@@ -285,6 +288,7 @@ https://github.com/unibrain1/elanregistry/tree/master/directory/path
 ## AI Assistant Context
 
 This wiki is intended for:
+
 - **Human developers** learning Elan Registry and UserSpice
 - **AI coding assistants** (like Claude) helping developers understand and modify code
 - **Onboarding** new team members

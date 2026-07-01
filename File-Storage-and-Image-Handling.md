@@ -1,6 +1,6 @@
 # File Storage and Image Handling
 
-> **Last Updated**: 2026-04-29 | **Applies to**: v2.19.0+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
@@ -10,7 +10,7 @@
 
 **Upload directory**: `/userimages/{carId}/` (configurable via `elan_image_dir` setting)
 
-**Upload handling** (`/app/cars/actions/edit.php` — called from `app/cars/form.php`):
+**Upload handling** (`/app/api/cars/save.php` — called from `app/cars/form.php` via `ElanRegistryAPI`; v2.25.3 consolidated all car action endpoints under `app/api/cars/`):
 
 **Frontend:** FilePond 4.x (replaces Dropzone 5.7.6 + jQuery UI Sortable since v2.19.0). FilePond provides
 drag-to-reorder, thumbnail previews, EXIF orientation correction for mobile photos, and client-side

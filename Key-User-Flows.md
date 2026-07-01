@@ -1,6 +1,6 @@
 # Key User Flows
 
-> **Last Updated**: 2026-04-29 | **Applies to**: v2.19.0+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
@@ -58,7 +58,7 @@ sequenceDiagram
 ```
 
 1. User visits `/app/cars/index.php` (DataTables page)
-2. DataTables sends AJAX POST to `/app/action/getDataTables.php` with search/sort/pagination parameters
+2. DataTables sends AJAX POST to `/app/api/cars/list.php` with search/sort/pagination parameters (v2.25.3: split from the former `app/action/getDataTables.php` into resource-named endpoints under `app/api/cars/` — `list.php`, `factory-list.php`, `chassis-lookup.php`)
 3. `CarDataTablesService` executes prepared statement search across: year, type, chassis, series, variant, color, fname, city, state, country
 4. Returns Pattern A response with paginated results
 5. Client renders table rows with image carousels and links to detail pages
@@ -104,7 +104,7 @@ sequenceDiagram
 2. Redirected to `/app/contact/owner.php` with car_id
 3. Sender and recipient info pre-filled from database
 4. User writes message (max 2000 chars), submits with CSRF token
-5. `/app/contact/send-owner-email.php` validates, sends email to car owner with sender's contact info
+5. `/app/api/contact/send-owner-email.php` (Pattern A JSON endpoint, v2.25.3) validates, sends email to car owner with sender's contact info; inline success/error feedback via `ElanRegistryAPI`, no full page reload
 6. Logged to audit trail
 
 ```mermaid
@@ -145,7 +145,7 @@ contact an administrator.
 
 ```mermaid
 flowchart TD
-    Admin["Admin Dashboard<br>manage-consolidated.php"] --> T1["Tab 1: Car/Owner Relationships"]
+    Admin["Admin Dashboard<br>app/admin/index.php"] --> T1["Tab 1: Car/Owner Relationships"]
     Admin --> T2["Tab 2: Manage Cars"]
     Admin --> T3["Tab 3: Manage Owners"]
     Admin --> T4["Tab 4: Owner Cleanup"]

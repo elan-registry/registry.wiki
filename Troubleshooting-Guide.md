@@ -9,6 +9,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: "getenv() returns false" or database connection fails immediately after setup.
 
 **Causes**:
+
 - `.env` file missing or unreadable
 - File permissions incorrect (not 600)
 - Incorrect file location
@@ -17,23 +18,27 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Verify file exists:
+
    ```bash
    ls -la .env
    ```
 
 2. Check file permissions (should be 600, showing `-rw-------`):
+
    ```bash
    ls -la .env
    chmod 600 .env
    ```
 
 3. Verify file ownership (should be web server user):
+
    ```bash
    chown www-data:www-data .env  # Linux
    chown _www:_www .env           # macOS
    ```
 
 4. Test if environment loads:
+
    ```php
    <?php
    require_once 'users/init.php';
@@ -46,6 +51,7 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 5. Verify phpdotenv is installed:
+
    ```bash
    composer install
    ```
@@ -57,6 +63,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: "SQLSTATE[HY000]: General error" or "Unknown MySQL server host".
 
 **Causes**:
+
 - Incorrect database credentials
 - Database server not running
 - Database user doesn't have sufficient permissions
@@ -65,6 +72,7 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Verify credentials in environment:
+
    ```php
    <?php
    require_once 'users/init.php';
@@ -75,17 +83,20 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 2. Test MySQL connection from command line:
+
    ```bash
    mysql -h localhost -u username -p databasename -e "SELECT 1;"
    ```
 
 3. Verify database user has correct permissions:
+
    ```sql
    SHOW GRANTS FOR 'username'@'localhost';
    -- Should include: GRANT ALL PRIVILEGES ON databasename.* TO 'username'@'localhost';
    ```
 
 4. If remote database, verify firewall allows connection:
+
    ```bash
    telnet database.example.com 3306
    ```
@@ -97,6 +108,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: "Error 1050: Table already exists" when running 1-schema.sql.
 
 **Causes**:
+
 - Schema was already installed (script not idempotent)
 - Tables manually created before running script
 - Script run multiple times
@@ -104,6 +116,7 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Check what exists:
+
    ```sql
    SHOW TABLES LIKE 'cars%';
    ```
@@ -111,6 +124,7 @@ This page contains solutions to common problems developers encounter when workin
 2. Only script 1 (schema) should fail if run twice. This is normal. Scripts 2-4 are safe to re-run.
 
 3. To start over, back up your data and drop tables:
+
    ```bash
    # BACKUP FIRST!
    mysqldump -u username -p database_name > backup.sql
@@ -130,6 +144,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: Page displays error message "Page not registered in UserSpice".
 
 **Causes**:
+
 - Page file exists in codebase but not registered in UserSpice admin
 - `$php_self` path doesn't match registration exactly
 - Page registration has wrong file path
@@ -137,11 +152,13 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Verify page exists:
+
    ```bash
    ls -l app/cars/details.php
    ```
 
 2. Check what `$php_self` value is:
+
    ```php
    <?php
    require_once '../../users/init.php';
@@ -156,6 +173,7 @@ This page contains solutions to common problems developers encounter when workin
    - **IMPORTANT**: Path must match `$php_self` exactly (e.g., `/app/cars/details.php`)
 
 4. Verify registration:
+
    ```sql
    SELECT id, page, description FROM pages WHERE page LIKE '%details%';
    ```
@@ -167,6 +185,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: "You do not have permission to access this page" even though you're logged in.
 
 **Causes**:
+
 - User permission level doesn't match page requirement
 - Page requires specific permission level not assigned
 - User record has wrong permission value
@@ -175,6 +194,7 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Check your permission level:
+
    ```php
    <?php
    require_once 'users/init.php';
@@ -185,16 +205,19 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 2. Check page requirement:
+
    ```sql
    SELECT id, page, permission_level FROM pages WHERE page = '/app/cars/details.php';
    ```
 
 3. Check if user has permission assigned:
+
    ```sql
    SELECT id, username, permissions FROM users WHERE id = YOUR_USER_ID;
    ```
 
 4. Assign permission if missing:
+
    ```sql
    UPDATE users SET permissions = 2 WHERE id = YOUR_USER_ID;
    ```
@@ -202,6 +225,7 @@ This page contains solutions to common problems developers encounter when workin
 5. Clear browser cache and log out/back in
 
 6. If still failing, check for feature-level permission checks in page:
+
    ```php
    if (!hasPerm([2])) {
        die('Admin access required');
@@ -215,6 +239,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: Even after logging in, redirected back to login page.
 
 **Causes**:
+
 - Session not persisting (cookie issue)
 - Session timeout configured too short
 - Cookie domain/path mismatch
@@ -223,11 +248,13 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Check session configuration:
+
    ```sql
    SELECT * FROM us_settings WHERE setting LIKE '%session%';
    ```
 
 2. Verify session cookie settings in `users/init.php`:
+
    ```php
    // Should have these flags:
    'httponly' => true,
@@ -236,6 +263,7 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 3. Check if user is being remembered:
+
    ```php
    <?php
    require_once 'users/init.php';
@@ -252,6 +280,7 @@ This page contains solutions to common problems developers encounter when workin
    - HttpOnly flag set
 
 5. Increase session timeout temporarily:
+
    ```sql
    UPDATE us_settings SET value = '86400' WHERE setting = 'session_timeout';
    -- 86400 = 24 hours
@@ -266,6 +295,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: `$_SERVER['HTTP_HOST']` is empty or undefined.
 
 **Causes**:
+
 - Accessing raw `$_SERVER` instead of validated globals
 - init.php not included
 - Validated global not available in current scope
@@ -273,6 +303,7 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Always include init.php first:
+
    ```php
    <?php
    require_once '../../users/init.php';  // MUST be first
@@ -284,6 +315,7 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 2. Use validated globals instead of raw $_SERVER:
+
    ```php
    // WRONG
    $url = $_SERVER['REQUEST_URI'];
@@ -308,6 +340,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: Query returns null/empty results even though data should exist.
 
 **Causes**:
+
 - Parameter value is wrong type (string vs int)
 - SQL syntax error
 - Column name misspelled
@@ -316,6 +349,7 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Check parameter values:
+
    ```php
    $carId = Input::get('id');
    var_dump($carId);  // Should see the ID value
@@ -325,16 +359,19 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 2. Test query directly in MySQL:
+
    ```sql
    SELECT * FROM cars WHERE id = 45;
    ```
 
 3. Verify column names:
+
    ```sql
    DESCRIBE cars;  -- Shows all column names
    ```
 
 4. Check parameterized query syntax:
+
    ```php
    // WRONG - parameter not marked
    $db->query("SELECT * FROM cars WHERE id = $carId");
@@ -344,6 +381,7 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 5. Log the query for debugging:
+
    ```php
    $carId = (int) Input::get('id');
    error_log("Looking for car ID: " . $carId);
@@ -363,6 +401,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: TypeError when passing database value to function that expects int.
 
 **Causes**:
+
 - PDO returns string by default for integer columns
 - Function declares strict types but receives string
 - Missing explicit type cast
@@ -370,6 +409,7 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Cast database values explicitly:
+
    ```php
    // WRONG
    $userId = $row->user_id;
@@ -381,6 +421,7 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 2. Use explicit casts for all database integer values:
+
    ```php
    $id = (int) $user->data()->id;
    $carId = (int) $row->car_id;
@@ -388,6 +429,7 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 3. Check function signature:
+
    ```php
    // This function requires int type
    function Car($id: int) {
@@ -405,6 +447,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: "CSRF token validation failed" on form submission.
 
 **Causes**:
+
 - Token not included in form
 - Token name doesn't match between generation and validation
 - Session changed between form load and submission
@@ -413,6 +456,7 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Verify token in form:
+
    ```php
    <form method="POST">
        <?= Token::generate('form_name') ?>  <!-- Token generated -->
@@ -422,6 +466,7 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 2. Verify token validation in handler:
+
    ```php
    if ($_POST) {
        // Token name must match
@@ -433,6 +478,7 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 3. Check token name matches exactly:
+
    ```php
    // Form
    <?= Token::generate('add_car') ?>
@@ -442,6 +488,7 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 4. For AJAX, include token in header:
+
    ```php
    // In form:
    <input type="hidden" id="csrf" value="<?= Token::generate('ajax') ?>">
@@ -456,6 +503,7 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 5. Verify session exists:
+
    ```php
    if (session_id() === '') {
        die('Session not started');
@@ -469,6 +517,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: Error/success messages set with `usError()` don't show on page.
 
 **Causes**:
+
 - `sessionValMessages()` not called
 - Messages set after session destroyed
 - Messages cleared before display
@@ -477,6 +526,7 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Always call sessionValMessages to display:
+
    ```php
    <?php
    usError('Something went wrong');
@@ -488,6 +538,7 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 2. Set messages BEFORE displaying:
+
    ```php
    // WRONG - message set after display
    sessionValMessages($errors, $successes, null);
@@ -499,12 +550,14 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 3. Verify template includes message display:
+
    ```php
    // Template should include div with id="usError" or "usSuccess"
    // Check usersc/templates/ElanRegistry/container_open.php
    ```
 
 4. Use correct function names:
+
    ```php
    // CORRECT
    usError($msg);      // Sets error
@@ -525,6 +578,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: Maps don't load or show gray box with "Oops!" error.
 
 **Causes**:
+
 - Google Maps API key not set
 - API key invalid or revoked
 - Domain not whitelisted in Google Cloud console
@@ -534,6 +588,7 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Check if API key is set:
+
    ```sql
    SELECT value FROM us_settings WHERE setting = 'google_maps_api_key';
    ```
@@ -571,6 +626,7 @@ This page contains solutions to common problems developers encounter when workin
 **Symptom**: "Unable to save image" or files missing from userimages directory.
 
 **Causes**:
+
 - userimages directory not writable by web server
 - Wrong file permissions
 - Disk full
@@ -579,12 +635,14 @@ This page contains solutions to common problems developers encounter when workin
 **Solutions**:
 
 1. Check directory permissions:
+
    ```bash
    ls -ld userimages/
    # Should show: drwxrwxr-x (owner and web server can write)
    ```
 
 2. Set correct permissions:
+
    ```bash
    chmod 775 userimages/
    chown www-data:www-data userimages/  # Linux
@@ -592,18 +650,21 @@ This page contains solutions to common problems developers encounter when workin
    ```
 
 3. Create subdirectories if needed:
+
    ```bash
    mkdir -p userimages/carID/
    chmod 775 userimages/carID/
    ```
 
 4. Check disk space:
+
    ```bash
    df -h /path/to/web/root
    # If nearly full, delete old images or increase disk
    ```
 
 5. Check file size limits:
+
    ```php
    <?php
    echo "Max upload size: " . ini_get('upload_max_filesize');
@@ -629,6 +690,7 @@ This page contains solutions to common problems developers encounter when workin
    - [UserSpice Knowledge Base](https://userspice.com/kb/)
 
 4. Check application logs:
+
    ```bash
    tail -f /var/log/apache2/error.log     # Apache error log
    tail -f /var/log/php-fpm/www.log       # PHP error log

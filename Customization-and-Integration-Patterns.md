@@ -6,7 +6,7 @@ This page explains how to safely customize and extend Elan Registry using establ
 
 Elan Registry is built to be customizable without breaking when UserSpice updates. The key is understanding where to put code:
 
-```
+```text
 /users/              ← UserSpice core (NEVER customize here)
 /usersc/             ← Safe customization zone (ALWAYS customize here)
 ```
@@ -22,6 +22,7 @@ UserSpice is designed so it knows not to overwrite anything in `/usersc/`, no ma
 **Purpose**: Domain-specific business logic
 
 **Pattern**:
+
 ```php
 // /usersc/classes/Car.php
 class Car {
@@ -63,6 +64,7 @@ class Car {
 ```
 
 **Key Rules**:
+
 - Extend `DB::getInstance()` for database access (never direct queries)
 - Throw custom exceptions for errors
 - Use `logger()` for audit trail
@@ -75,6 +77,7 @@ class Car {
 **Purpose**: Reusable utility functions
 
 **Pattern**:
+
 ```php
 // Get user with profile data
 function getUserWithProfile(int $userId): ?object {
@@ -102,6 +105,7 @@ function logAction(int $userId, string $category, string $message): void {
 ```
 
 **Best Practices**:
+
 - Keep functions focused and single-purpose
 - Document parameters and return types
 - Use global variables sparingly (inject when possible)
@@ -114,6 +118,7 @@ function logAction(int $userId, string $category, string $message): void {
 **Purpose**: Validated server variables safe to use
 
 **Pattern**:
+
 ```php
 // Already validated by UserSpice
 $scheme              // 'http' or 'https'
@@ -130,6 +135,7 @@ $remote_addr         // Client IP
 ```
 
 **Usage**:
+
 ```php
 // ✅ CORRECT: Use validated globals
 if ($is_https) {
@@ -150,6 +156,7 @@ $redirect = $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'];
 **Purpose**: Site branding and layout customization
 
 **Available Templates**:
+
 - `header.php` - Page header with logo and meta tags
 - `navigation.php` - Navigation menu
 - `footer.php` - Page footer
@@ -158,6 +165,7 @@ $redirect = $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'];
 - `/assets/` - CSS and JavaScript
 
 **Pattern**:
+
 ```php
 // /usersc/templates/ElanRegistry/header.php
 // Override UserSpice default header
@@ -177,6 +185,7 @@ $redirect = $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'];
 ```
 
 **Key Points**:
+
 - Copy from `/users/templates/` default if needed
 - Use validated globals for URLs
 - Include security headers in header.php
@@ -189,7 +198,8 @@ $redirect = $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'];
 **Purpose**: Add functionality without modifying core files
 
 **Structure**:
-```
+
+```text
 /usersc/plugins/
 ├── /YourPlugin/
 │   ├── plugin.json
@@ -199,6 +209,7 @@ $redirect = $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'];
 ```
 
 **Example Plugin**:
+
 ```php
 // /usersc/plugins/LocationGeocoder/plugin.json
 {
@@ -229,7 +240,8 @@ class LocationGeocoder {
 
 ### Getting Owner Data
 
-**Pattern 1: Quick lookup**
+### Pattern 1: Quick lookup
+
 ```php
 // Get user with profile data (single query, recommended)
 $owner = getUserWithProfile($userId);
@@ -237,7 +249,8 @@ echo $owner->fname;      // User field
 echo $owner->city;       // Profile field
 ```
 
-**Pattern 2: Full object**
+### Pattern 2: Full object
+
 ```php
 // Use ElanRegistryOwner class for business logic
 $owner = new ElanRegistryOwner($userId);
@@ -253,13 +266,14 @@ $cars = $owner->getCarsOwned();
 ```
 
 **Why?**
+
 - `getUserWithProfile()` is faster for simple lookups
 - `ElanRegistryOwner` provides more methods and validation
 - Choose based on what you need
 
 ### Updating Owner Data
 
-**Pattern: Always update source, triggers handle sync**
+### Pattern: Always update source, triggers handle sync
 
 ```php
 // ❌ WRONG: Don't update denormalized fields
@@ -277,6 +291,7 @@ $db->query(
 ```
 
 **How triggers work**:
+
 ```sql
 -- When user profile updates
 CREATE TRIGGER sync_profile_to_cars
@@ -296,6 +311,7 @@ FOR EACH ROW
 **Built-in Pattern**: Coordinates come from the frontend `LocationPicker` widget
 
 **How it works**:
+
 1. Owner selects location via the `LocationPicker` widget (city, state, country)
 2. Widget queries OpenStreetMap Nominatim to resolve coordinates
 3. Coordinates are submitted with the form and stored directly
@@ -424,6 +440,7 @@ try {
 The `ApiResponse` class provides consistent JSON responses for AJAX endpoints and API calls. It automatically includes proper HTTP status codes and CSRF tokens for subsequent requests.
 
 Available response methods:
+
 - `ApiResponse::success(message)` - 200 OK response
 - `ApiResponse::badRequest(message)` - 400 Bad Request (invalid input)
 - `ApiResponse::forbidden(message)` - 403 Forbidden (permission denied)
@@ -433,6 +450,7 @@ Available response methods:
 All responses include a CSRF token in the JSON for protecting subsequent requests. Use `->send()` to output and exit.
 
 **Custom Exception Classes**:
+
 ```php
 // /usersc/classes/Exceptions/CarNotFoundException.php
 namespace ElanRegistry\Exceptions;
@@ -684,6 +702,7 @@ try {
 ### What is a Plugin?
 
 A plugin extends UserSpice functionality by:
+
 - Adding new functions
 - Overriding default behavior
 - Hooking into page initialization
@@ -693,7 +712,7 @@ A plugin extends UserSpice functionality by:
 
 Each plugin is a directory with:
 
-```
+```text
 /usersc/plugins/pluginname/
 ├── info.xml           ← Plugin metadata
 ├── override.php       ← Override UserSpice defaults
@@ -709,6 +728,7 @@ Each plugin is a directory with:
 **Purpose**: Describe plugin to UserSpice
 
 **Example**:
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <plugin>
@@ -728,6 +748,7 @@ Each plugin is a directory with:
 **File**: `/usersc/plugins.ini.php`
 
 **Example**:
+
 ```php
 <?php
 // List of enabled plugins
@@ -754,7 +775,7 @@ return [
 ### Elan Registry Installed Plugins
 
 | Plugin | Purpose |
-|--------|---------|
+| -------- | --------- |
 | `autoassignun` | Auto-assign usernames from email |
 | `getsettings` | Load app settings from database |
 | `hooker` | Hook system for extensibility; used by Turnstile bot protection hooks |
@@ -798,9 +819,10 @@ if (isset($user)) {
 ?>
 ```
 
-### ⚠️ CRITICAL: No Echo in Loader!
+### ⚠️ CRITICAL: No Echo in Loader
 
 **WRONG ❌**:
+
 ```php
 <?php
 echo "Loader running";  // ❌ BREAKS PAGES!
@@ -808,6 +830,7 @@ echo "Loader running";  // ❌ BREAKS PAGES!
 ```
 
 **CORRECT ✅**:
+
 ```php
 <?php
 // Silent execution only - no output
@@ -850,7 +873,7 @@ $owner->update([
 
 **Consolidated Management Interface:**
 
-- **Location**: `app/admin/manage-consolidated.php`
+- **Location**: `app/admin/index.php` (renamed from `manage-consolidated.php` in v2.25.3)
 - **Purpose**: Unified admin interface for all registry management tasks
 - **Tabs Available**:
   - **Car/Owner Relationships**: Transfer requests and ownership management
@@ -982,6 +1005,7 @@ If UserSpice update breaks your customization:
 ### Migrating from Global Variables to Custom Functions
 
 **Before** (❌ Old Pattern):
+
 ```php
 // Direct global access scattered throughout code
 global $user, $db, $settings;
@@ -989,6 +1013,7 @@ $userId = (int)$user->data()->id;
 ```
 
 **After** (✅ New Pattern):
+
 ```php
 // Use helper function
 $userId = currentUserId();
@@ -997,6 +1022,7 @@ $userId = currentUserId();
 ### Migrating from Scattered Functions to Services
 
 **Before** (❌ Old Pattern):
+
 ```php
 // Random helper functions everywhere
 function getCars() { ... }
@@ -1005,6 +1031,7 @@ function createCar() { ... }
 ```
 
 **After** (✅ New Pattern):
+
 ```php
 // Organized service class
 class CarService {
@@ -1016,8 +1043,8 @@ class CarService {
 
 ---
 
-**Last Updated**: 2026-02-02
-**Applies to Versions**: v2.15.0+
+**Last Updated**: 2026-07-01
+**Applies to Versions**: v2.25.3+
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review
 

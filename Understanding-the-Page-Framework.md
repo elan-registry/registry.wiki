@@ -1,5 +1,7 @@
 # Understanding the Page Framework
 
+> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+
 This page explains how UserSpice pages initialize, load, and render. Understanding this is essential for working with Elan Registry pages.
 
 ## The Standard Page Pattern
@@ -44,6 +46,7 @@ require_once $abs_us_root . $us_url_root . 'users/includes/template/page_footer.
 **Purpose**: Set up UserSpice framework, database, sessions, and globals
 
 **What It Does** (in order):
+
 1. Configures secure session cookie parameters (HttpOnly, Secure, SameSite)
 2. Starts PHP session
 3. Determines application root dynamically
@@ -58,7 +61,7 @@ require_once $abs_us_root . $us_url_root . 'users/includes/template/page_footer.
 **Globals Available After init.php**:
 
 | Global | Type | Description |
-|--------|------|-------------|
+| -------- | ------ | ------------- |
 | `$db` | `DB` | Database singleton for queries |
 | `$user` | `User` | UserSpice user object |
 | `$settings` | `array` | Application settings from database |
@@ -88,6 +91,7 @@ $remote_addr         // Client IP address
 **Purpose**: Initialize UserSpice template system
 
 **What It Does**:
+
 - Loads template configuration
 - Sets up template variables
 - Initializes navigation menu
@@ -101,6 +105,7 @@ $remote_addr         // Client IP address
 **Purpose**: Verify user has access to the page
 
 **What It Checks**:
+
 1. Is user logged in? (redirects to login if not)
 2. Is page registered in UserSpice? (must exist in database)
 3. Does user have required permission? (shows forbidden if denied)
@@ -110,6 +115,7 @@ $remote_addr         // Client IP address
 **Critical Rule**: Always call this immediately after template prep, before any page logic
 
 **Example**:
+
 ```php
 if (!securePage($php_self)) {
     die();  // Stop page execution
@@ -119,6 +125,7 @@ if (!securePage($php_self)) {
 ## What Happens in `users/init.php` - Phase by Phase
 
 ### Phase 1: Session Configuration
+
 ```php
 // Set secure cookie defaults for this session
 session_set_cookie_params([
@@ -132,6 +139,7 @@ session_start();
 ```
 
 ### Phase 2: Root Path Resolution
+
 ```php
 // Determine application root from z_us_root.php
 // This allows pages at any directory depth to find resources
@@ -143,6 +151,7 @@ require_once $abs_us_root . $us_url_root . 'z_us_root.php';
 ```
 
 ### Phase 3: Class Autoloader
+
 ```php
 // Load custom class autoloader
 require_once $abs_us_root . $us_url_root . 'usersc/classes/class.autoloader.php';
@@ -154,6 +163,7 @@ require_once $abs_us_root . $us_url_root . 'usersc/classes/class.autoloader.php'
 ```
 
 ### Phase 4: Environment & Database
+
 ```php
 // Load environment variables from .env file
 \Dotenv\Dotenv::createImmutable($abs_us_root . $us_url_root)->safeLoad();
@@ -175,6 +185,7 @@ $db = DB::getInstance();
 ```
 
 ### Phase 5: UserSpice Initialization
+
 ```php
 // Load UserSpice helper functions
 require_once $abs_us_root . $us_url_root . 'users/helpers/helpers.php';
@@ -187,6 +198,7 @@ $settings = $db->query("SELECT * FROM us_settings")->results();
 ```
 
 ### Phase 6: Session Restoration
+
 ```php
 // Check for remember-me cookie
 if (isset($_COOKIE['remember_me'])) {
@@ -195,6 +207,7 @@ if (isset($_COOKIE['remember_me'])) {
 ```
 
 ### Phase 7: Security Initialization
+
 ```php
 // Final security setup (security headers, IP checks, etc)
 require_once $abs_us_root . $us_url_root . 'users/includes/loader.php';
@@ -205,38 +218,50 @@ require_once $abs_us_root . $us_url_root . 'users/includes/loader.php';
 **Purpose**: Dynamically find application root from any directory depth
 
 **What It Does**:
+
 1. Looks for `composer.json` to determine project root
 2. Calculates filesystem path and URL path
 3. Makes these available as `$abs_us_root` and `$us_url_root`
 
 **Output Variables**:
+
 ```php
 $abs_us_root    // Absolute path: /var/www/elanregistry
 $us_url_root    // Relative URL: /  (or /subdir/ if in subdirectory)
 ```
 
 **Usage**: Include at very beginning of any file that needs root path
+
 ```php
 require_once $abs_us_root . $us_url_root . 'z_us_root.php';
 ```
 
 ### When to Update `z_us_root.php`
 
-The `$path` array in `z_us_root.php` contains all directories with PHP files:
+The `$path` array in `z_us_root.php` contains only directories with PHP files
+that call `securePage()`:
 
 ```php
 $path = [
-    '', 'users/', 'usersc/', 'app/', 'FIX/',
-    'app/admin/verify/', 'app/cars/', 'app/contact/', 'app/reports/',
-    'app/reports/api/', 'app/cars/actions/', 'app/admin/',
-    'app/admin/includes/', 'error/', 'docs/', 'docs/admin/',
-    // ... more paths
+    '', 'users/', 'usersc/', 'app/', 'app/cars/', 'app/contact/', 'app/reports/',
+    'app/api/contact/', 'app/admin/', 'app/admin/includes/',
+    'app/admin/includes/system/', 'app/admin/scripts/fix/',
+    'app/admin/scripts/maintenance/', 'app/admin/verify/',
+    'docs/', 'docs/guides/', 'docs/reference/', 'docs/stories/',
+    'docs/stories/brian_walton/', 'docs/stories/SGO_2F/',
 ];
 ```
 
-**When you add a new directory with PHP files, you MUST add it to this array.**
+**Only add a directory to `$path` when it contains files that call
+`securePage()`.** Pure API endpoints and partials do not — for example
+`app/api/cars/` and `app/api/shared/` are intentionally omitted because those
+endpoints authenticate inline. `app/api/contact/` is the exception: both
+contact endpoints call `securePage()` so the directory is registered.
+Legacy directories `app/reports/api/` and `app/cars/actions/` were removed
+in v2.25.3 (endpoints consolidated under `app/api/`).
 
 This enables:
+
 - Proper file security checks
 - Path-based security policies
 - File monitoring and logging
@@ -247,7 +272,7 @@ This enables:
 
 UserSpice uses a template layer that wraps your page content:
 
-```
+```text
 User Request
     ↓
 /app/cars/details.php (your page)
@@ -276,6 +301,7 @@ Response sent to browser
 **Path**: `/usersc/templates/customizer/` with the `elanregistry` child theme
 
 **Components**:
+
 - `header.php` - Bootstrap 5.3.3 (cdnjs, SRI-hashed), Font Awesome, DataTables CSS, jQuery, Customizer CSS
 - `navigation.php` - File-based or database-driven navigation (see below)
 - `footer.php` - Page footer and API client script
@@ -321,6 +347,7 @@ The Customizer template uses a versioned/timestamped CSS system:
 ### Customizing Templates
 
 To customize the template without losing changes on upgrades:
+
 1. Put site nav in `usersc/templates/customizer/file_nav_custom.php`
 2. Use the `elanregistry` child theme in `assets/child_themes/` for CSS customizations
 3. Never edit `file_nav.php` or the base theme CSS directly — they can be overwritten by Spice Shaker
@@ -355,7 +382,7 @@ logger($userId, LogCategories::LOG_CATEGORY_LOGIN, "Login from $remote_addr");
 ### Available Server Globals
 
 | Variable | Type | Source | Description |
-|----------|------|--------|-------------|
+| ---------- | ------ | -------- | ------------- |
 | `$scheme` | string | `$_SERVER['REQUEST_SCHEME']` | 'http' or 'https' |
 | `$is_https` | bool | `$_SERVER['HTTPS']` | Quick secure check |
 | `$host` | string | `$_SERVER['HTTP_HOST']` | Hostname (no port) |
@@ -450,7 +477,7 @@ try {
 
     // Check if user can view this car (public or owner)
     $canEdit = (int)$user->data()->id === (int)$carData->owner_id
-               || hasPerm([2, 3]);  // Admin or Editor
+               |  |
 
     // Log view
     logger((int)$user->data()->id, LogCategories::LOG_CATEGORY_CAR_VIEW,
@@ -489,7 +516,7 @@ require_once $abs_us_root . $us_url_root . 'users/includes/template/page_footer.
 
 ## Request Flow Diagram
 
-```
+```text
 User Request for /app/cars/details.php?id=123
     ↓
 PHP Processes /app/cars/details.php
@@ -541,12 +568,14 @@ Response sent to browser
 **Cause**: `securePage()` can't find the page in UserSpice database
 
 **Solution**:
+
 1. Go to UserSpice Admin → Page Management
 2. Create/register the page with exact path
 3. Verify path matches your file location exactly
 4. Check that `$php_self` value is correct
 
 **Debug**:
+
 ```php
 // Add before securePage call
 echo "Looking for page: $php_self";
@@ -558,11 +587,13 @@ die();
 **Cause**: User doesn't have required permission level
 
 **Solution**:
+
 1. Check user's permission level in UserSpice Admin → Users
 2. Check page's required permission in Page Management
 3. If page requires specific permission, check `hasPerm()` calls
 
 **Debug**:
+
 ```php
 // Check current user's permissions
 if ($user->isLoggedIn()) {
@@ -576,10 +607,12 @@ if ($user->isLoggedIn()) {
 **Cause**: Path issue in require statement
 
 **Solution**:
+
 1. Use relative path from your page location
 2. Or use absolute path with `$abs_us_root` and `$us_url_root`
 
 **Correct Ways**:
+
 ```php
 // Method 1: Relative path (if in /app/cars/details.php)
 require_once '../../users/init.php';

@@ -1,5 +1,7 @@
 # Page Security and Access Control
 
+> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+
 This page covers UserSpice's comprehensive security model, including authentication, authorization, CSRF protection, and input validation.
 
 ## Security Philosophy: Defense in Depth
@@ -19,6 +21,7 @@ Each layer is independent—if one fails, others catch the problem.
 **Purpose**: Core authentication and authorization check
 
 **What It Does**:
+
 1. Checks if user is logged in (if not, redirects to login)
 2. Checks if page is registered in UserSpice
 3. Checks if page exists in the codebase
@@ -27,18 +30,22 @@ Each layer is independent—if one fails, others catch the problem.
 6. Logs denied access attempts to audit trail
 
 **Signature**:
+
 ```php
 securePage(string $php_self): bool
 ```
 
 **Parameters**:
+
 - `$php_self` - Script path from UserSpice (e.g., `/app/cars/details.php`)
 
 **Returns**:
+
 - `true` - User has access, page execution allowed
 - `false` - User denied access, page execution should stop
 
 **Usage**:
+
 ```php
 if (!securePage($php_self)) {
     die();  // Stop execution
@@ -47,7 +54,7 @@ if (!securePage($php_self)) {
 
 ### How securePage() Works Internally
 
-```
+```text
 User requests page
     ↓
 securePage($php_self) called
@@ -112,7 +119,8 @@ if ((int)$user->data()->id !== (int)$car->data()->owner_id && !hasPerm([2])) {
 ### Key Concept: Permissions Are NOT Hierarchical
 
 **Incorrect Understanding** (❌ Don't Think This Way):
-```
+
+```text
 User Level 1 (Regular User)
   ├─ Can do basic stuff
   └─ CANNOT do admin stuff
@@ -123,7 +131,8 @@ Admin Level 2 (Admin)
 ```
 
 **Correct Understanding** (✅ Think This Way):
-```
+
+```text
 Permission Level 1 (User)
   - Independent permission set: view cars, edit own cars, etc.
 
@@ -137,6 +146,7 @@ Permission Level 3 (Editor)
 ### Why Non-Hierarchical?
 
 Permission levels are **independent access categories**, not a hierarchy:
+
 - A User might be able to export data but not verify cars
 - An Editor might be able to verify cars but not delete them
 - An Admin might need special permission to access financial reports
@@ -146,7 +156,7 @@ Each page can require different combinations of permissions.
 ### Default Permission Levels
 
 | Level | Name | Purpose |
-|-------|------|---------|
+| ------- | ------ | --------- |
 | 1 | User | Car owners and regular users |
 | 2 | Administrator | Full system access, user management |
 | 3 | Editor | Verify and edit cars, manage transfers |
@@ -158,15 +168,18 @@ Custom permission levels can be created in UserSpice Admin.
 **Purpose**: Check if current user has specific permissions
 
 **Signature**:
+
 ```php
 hasPerm(array $permissions, ?int $userId = null): bool
 ```
 
 **Parameters**:
+
 - `$permissions` - Array of permission level IDs to check (e.g., `[2, 3]`)
 - `$userId` - Optional: check specific user (defaults to current user)
 
 **Returns**:
+
 - `true` - User has at least one of the specified permissions
 - `false` - User has none of the specified permissions
 
@@ -206,7 +219,7 @@ if (hasPerm([2])) {
 ### hasPerm() vs securePage()
 
 | Check | Purpose | When Used |
-|-------|---------|-----------|
+| ------- | --------- | ----------- |
 | `securePage()` | Page-level access | After template prep, once per page |
 | `hasPerm()` | Feature-level access | Within page logic, multiple times |
 
@@ -448,6 +461,7 @@ require_once $abs_us_root . $us_url_root . 'users/includes/template/page_footer.
 **Purpose**: Prevent Cross-Site Request Forgery attacks
 
 **How It Works**:
+
 1. Server generates unique token for form/session
 2. Token embedded in form as hidden field
 3. User submits form with token
@@ -457,11 +471,13 @@ require_once $abs_us_root . $us_url_root . 'users/includes/template/page_footer.
 ### Using CSRF Tokens in Forms
 
 **Generate Token**:
+
 ```php
 <?=Token::generate('form_name')?>
 ```
 
 **Example Form**:
+
 ```html
 <form method="POST">
     <?=Token::generate('edit_car')?>
@@ -471,6 +487,7 @@ require_once $abs_us_root . $us_url_root . 'users/includes/template/page_footer.
 ```
 
 **Validate Token**:
+
 ```php
 <?php
 if ($method === 'POST') {
@@ -484,9 +501,10 @@ if ($method === 'POST') {
 ```
 
 **AJAX Requests**:
+
 ```javascript
 // ElanRegistryAPI handles CSRF automatically
-ElanRegistryAPI.post('/app/cars/actions/edit.php', {
+ElanRegistryAPI.post('/app/api/cars/save.php', {
     id: carId,
     body_color: 'Blue'
 }, {
@@ -530,6 +548,7 @@ if ($method === 'POST') {
 ### UserSpice Input Helpers
 
 **Safe Input Retrieval**:
+
 ```php
 // Get and sanitize in one step (RECOMMENDED)
 $color = Input::sanitize('body_color');
@@ -542,6 +561,7 @@ $status = Input::get('status') ?? 'active';
 ```
 
 **Input Validation**:
+
 ```php
 // Check if value is valid integer
 $carId = (int) Input::get('id');
@@ -558,6 +578,7 @@ if (empty(Input::get('chassis'))) {
 ### Prepared Statements (Preventing SQL Injection)
 
 **WRONG ❌ - Never build SQL with string concatenation**:
+
 ```php
 $carId = Input::get('id');
 // SQL INJECTION RISK!
@@ -565,6 +586,7 @@ $result = $db->query("SELECT * FROM cars WHERE id = $carId");
 ```
 
 **CORRECT ✅ - Always use prepared statements**:
+
 ```php
 $carId = (int) Input::get('id');
 
@@ -581,17 +603,20 @@ $result = $db->query(
 ### XSS Prevention (Cross-Site Scripting)
 
 **WRONG ❌ - Never output raw user input**:
+
 ```php
 <h1><?=$car->notes?></h1>  <!-- Could contain <script> tags! -->
 ```
 
 **CORRECT ✅ - Always escape output**:
+
 ```php
 <h1><?=htmlspecialchars($car->notes)?></h1>  <!-- Safe -->
 <?=htmlspecialchars($car->notes, ENT_QUOTES, 'UTF-8')?>  <!-- Extra safe -->
 ```
 
 **In Attributes**:
+
 ```html
 <!-- WRONG -->
 <a href="<?=$url?>">Link</a>
@@ -607,6 +632,7 @@ Elan Registry includes security headers to prevent XSS:
 **Configured in**: `/usersc/includes/security_headers.php`
 
 Example:
+
 ```php
 header("Content-Security-Policy: default-src 'self'");
 header("X-Content-Type-Options: nosniff");
@@ -619,6 +645,7 @@ header("X-XSS-Protection: 1; mode=block");
 ### Log User Actions
 
 **Using logger()** function:
+
 ```php
 logger(
     (int)$user->data()->id,
@@ -628,6 +655,7 @@ logger(
 ```
 
 **Available Log Categories**:
+
 - `LogCategories::LOG_CATEGORY_LOGIN` - User login
 - `LogCategories::LOG_CATEGORY_LOGOUT` - User logout
 - `LogCategories::LOG_CATEGORY_CAR_CREATE` - Car created
@@ -641,11 +669,13 @@ See [LOG_CATEGORIES.md](https://github.com/unibrain1/elanregistry/blob/master/do
 ### Denied Access Logs
 
 When access is denied:
+
 - Logged to `audit` table automatically
 - Includes user ID, timestamp, page, IP address
 - Can be reviewed in UserSpice Admin panel
 
 **Query denied accesses**:
+
 ```php
 $deniedAttempts = $db->query(
     "SELECT * FROM audit WHERE action = 'DENIED' ORDER BY timestamp DESC LIMIT 100"
@@ -655,6 +685,7 @@ $deniedAttempts = $db->query(
 ### IP Tracking
 
 Logged with every action:
+
 ```php
 logger(
     (int)$user->data()->id,
@@ -666,6 +697,7 @@ logger(
 ## Master Account Override
 
 **User ID = 1** has special privileges:
+
 - Can access ANY page regardless of permissions
 - Can perform ANY action
 - Can bypass permission checks
@@ -673,6 +705,7 @@ logger(
 This is the "master account" used for emergency access.
 
 ### Finding Master Account
+
 ```php
 // Check if current user is master
 if ((int)$user->data()->id === 1) {

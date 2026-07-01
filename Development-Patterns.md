@@ -1,5 +1,7 @@
 # Development Workflow
 
+> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+
 This document provides detailed development processes, patterns, and workflows for the Lotus Elan Registry application.
 
 ## 🔄 Data Flow: User Registration to Car Management
@@ -12,7 +14,7 @@ The system maintains location synchronization between user profiles and car reco
 - Coordinates come from the frontend widget via OpenStreetMap Nominatim search
 - Coordinates are stored in the `profiles` table linked to the user account
 
-### 2. Car Creation (`app/cars/actions/edit.php`)
+### 2. Car Creation (`app/api/cars/save.php`)
 
 - When a user creates a new car record, owner profile data is copied to the car
 - Location fields copied: `city`, `state`, `country`, `lat`, `lon` (lines 167-171)
@@ -24,7 +26,7 @@ The system maintains location synchronization between user profiles and car reco
 - Changes are recorded in the `cars_hist` table with timestamps and operation types
 - History preserves audit trail of all car modifications
 
-### 4. Owner Location Updates (`usersc/user_settings.php`) 
+### 4. Owner Location Updates (`usersc/user_settings.php`)
 
 - When an owner changes their location in user settings:
   - Profile location is updated with new coordinates from the LocationPicker widget (lines 235-245)
@@ -32,6 +34,45 @@ The system maintains location synchronization between user profiles and car reco
   - Car records are updated with new location coordinates  
   - History entries are created with `LOCATION_SYNC` operation type
   - Users receive confirmation of how many cars were synchronized
+
+## 🔌 Pattern A JSON API Endpoint Flow (v2.25.3)
+
+Every AJAX endpoint under `app/api/` follows the same request/response shape.
+The client uses `ElanRegistryAPI` (a jQuery-free wrapper); the server always
+responds with `{success, message, ...}` via `ApiResponse`.
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant API as ElanRegistryAPI (JS)
+    participant Endpoint as app/api/&lt;resource&gt;/&lt;action&gt;.php
+    participant Auth as securePage / inline auth
+    participant Service as Domain Service (Car / Owner / etc.)
+    participant DB
+    participant Response as ApiResponse
+
+    Browser->>API: api.post(url, payload)
+    API->>API: attach CSRF token
+    API->>Endpoint: POST JSON + X-CSRF header
+    Endpoint->>Auth: verify session + CSRF
+    Auth-->>Endpoint: authenticated / 403
+    Endpoint->>Endpoint: validate + sanitize input
+    Endpoint->>Service: dispatch to service method
+    Service->>DB: prepared statement
+    DB-->>Service: rows / affected count
+    Service-->>Endpoint: domain result
+    Endpoint->>Response: ApiResponse::success(data) or ::error(msg)
+    Response-->>API: {success, message, ...}
+    API-->>Browser: promise resolves / rejects
+```
+
+**Ownership rules:**
+
+- Endpoints in `app/api/contact/` **must** call `securePage()` (they submit
+  user content and need session context).
+- Endpoints in `app/api/cars/`, `app/api/shared/`, and `app/api/admin/`
+  **must NOT** call `securePage()`; each enforces auth inline (session check,
+  ownership check, or admin-only guard).
 
 ## 🏗️ File Organization Standards
 
@@ -47,9 +88,10 @@ The system maintains location synchronization between user profiles and car reco
 
 ### Templates & Styling
 
-- Uses Bootstrap 4/5 for responsive layout
-- Custom CSS in `usersc/templates/ElanRegistry/assets/css/`
-- Custom branding assets in `usersc/templates/ElanRegistry/assets/images/` (v2.12.0+):
+- Uses Bootstrap 5.3.3 (self-hosted via Customizer `header.php`; jQuery loaded via `users/js/jquery.php` from CDN)
+- Active template: `usersc/templates/customizer/` with `elanregistry` child theme
+- Custom CSS in `usersc/templates/customizer/assets/css/`
+- Custom branding assets in `usersc/templates/customizer/assets/images/` (v2.12.0+):
   - **Logo assets** (load image in the size needed, never scale):
     - `Lotus-logo-40x40.png` (3.5 KB) - Used in navigation/header
     - `Lotus-logo-3000x3000.png` (673 KB) - Source file for generating other sizes
@@ -89,7 +131,7 @@ $email_sent = email($recipient, $subject, $body, $options);
 - **Responsive Design**: Mobile-friendly with `@media` queries
 - **Professional Styling**: Clean CSS with registry branding colors
   - Primary Blue: `#029acf` (headers, accents)
-  - Lotus Green: `#469408` (highlights, CTAs) 
+  - Lotus Green: `#469408` (highlights, CTAs)
   - Background: `#f4f4f4` with white content container
 - **Registry Branding**: Official logo and consistent footer
 - **Accessibility**: Semantic HTML structure with proper contrast
@@ -100,8 +142,8 @@ $email_sent = email($recipient, $subject, $body, $options);
 
 ### Template File Location
 
-- All email templates stored in `usersc/views/_email_*.php`
-- Use descriptive naming: `_email_feedback.php`, `_email_contact_owner.php`
+- All app-domain email templates stored in `app/views/email/*.php` (v2.25.3 — moved from `usersc/views/_email_*.php`)
+- Use descriptive naming: `_feedback.php`, `_member_to_owner.php`, `_transfer_request.php`
 - Include proper variable escaping: `<?= htmlspecialchars($variable) ?>`
 
 ### Benefits
@@ -125,27 +167,34 @@ $email_sent = email($recipient, $subject, $body, $options);
 - **Email Integration**: Grace period notifications via UserSpice email system (supports Mailtrap.io for dev testing)
 - **Comprehensive Logging**: All actions tracked via UserSpice logging system with searchable categories
 
-### FIX Directory Scripts
+### Admin Scripts — Fix and Maintenance
 
-The `/FIX/` directory contains administrative cleanup scripts with the following features:
+Admin scripts live under `app/admin/scripts/` in two subdirectories:
 
-- **Run Status Tracking**: Scripts automatically record completion in the `fix_script_runs` table
-- **Status Indicators**: Index page shows ✅ for completed scripts, ➖ for unrun scripts
-- **Last Run Times**: Displays when each script was last executed
-- **Outline Buttons**: Red outline buttons for safe script execution access
-- **Progress Reporting**: All scripts use consistent progress messaging with timestamps
+- **`app/admin/scripts/fix/`** — one-time migration scripts. Run once,
+  then archive to `_ARCHIVE/` at the next milestone start.
+- **`app/admin/scripts/maintenance/`** — repeatable maintenance scripts
+  (safe to re-run against future data changes).
 
-#### Creating New FIX Scripts
+Both directories share the same features:
 
-**IMPORTANT**: Always use the template when creating new FIX scripts:
+- **Run status tracking**: scripts record completion in the `fix_script_runs` table
+- **Status indicators**: menu page shows ✅ for completed, ➖ for unrun
+- **Last-run times**: displays when each script was last executed
+- **Outline buttons**: red outline buttons for cautious execution
+- **Progress reporting**: consistent progress messaging with timestamps
+- **Admin-only access**: enforced by `PagePermissionClassifier` (Administrator role only, no Editor)
 
-1. **Copy Template**: Start with `/FIX/_TEMPLATE_Fix-Script.php`
-2. **Replace Placeholders**: Update all bracketed placeholders with appropriate values
-3. **Use Sequential Numbering**: Name scripts as `##-Descriptive-Name.php` (e.g., `06-New-Feature-Cleanup.php`)
-4. **Standard Features Included**: Two-column layout, progress tracking, error handling, authentication
-5. **Access Control**: Root and FIX `.htaccess` files allow all operational scripts to run directly
-6. **Script Access**: Scripts can be accessed via `/FIX/index.php` menu interface or direct URLs
-7. **Template Protection**: Only `_TEMPLATE*` files are blocked from direct access
+#### Creating a new script
+
+1. Copy `app/admin/scripts/fix/_TEMPLATE_Fix-Script.php` as your starting point
+2. Choose the right directory:
+   - Migration to run once → `app/admin/scripts/fix/`
+   - Repeatable maintenance → `app/admin/scripts/maintenance/`
+3. Sequential numbering: `NN-Descriptive-Name.php` (e.g. `09-Cleanup-Orphan-Photos.php`)
+4. Standard features included: layout, progress tracking, error handling,
+   authentication, `LogCategories` logging
+5. Access via the maintenance portal menu at `app/admin/maintenance.php` (renamed from `manage-maintenance.php` in v2.25.3)
 
 ## 🎨 UI/UX Standards
 
@@ -194,7 +243,7 @@ $errors[] = "Error message"; // Must call usError() and sessionValMessages()
 - Messages appear as dismissible Bootstrap alerts with auto-timeout
 - Consistent styling and accessibility across entire application
 
-#### Benefits
+#### Message Handling Benefits
 
 - ✅ **Consistent UX** - All messages follow same pattern
 - ✅ **Framework Compliance** - Uses UserSpice intended approach  
@@ -224,7 +273,7 @@ For Playwright browser tests that require authentication:
 
 ### Test Environment Setup
 
-**Test Requirements**
+### Test Requirements
 
 - **PHP 8.1+** with PHPUnit framework (8.2+ recommended for PHPUnit 12 compatibility)
 - **No Database Required** - All tests use mock database system
@@ -270,6 +319,7 @@ Content Security Policy is configured in `usersc/includes/security_headers.php`.
 ---
 
 **Related Documentation:**
+
 - [CLAUDE.md](../../CLAUDE.md) - Essential development guidance
 - [DEPLOYMENT.md](DEPLOYMENT.md) - Production deployment procedures
 - [CODING_STANDARDS.md](CODING_STANDARDS.md) - Comprehensive coding standards

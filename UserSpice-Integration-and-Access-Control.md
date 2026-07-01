@@ -1,6 +1,6 @@
 # UserSpice Integration and Access Control
 
-> **Last Updated**: 2026-03-20 | **Applies to**: v2.16.3+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
@@ -108,8 +108,8 @@ Login, Register, Forgot Password.
 | Custom functions | `/usersc/includes/custom_functions.php` | `getUserWithProfile()`, `isRegistryAdmin()`, `getBaseUrl()`, etc. |
 | Server globals | `/usersc/includes/server_globals.php` | Validated `$_SERVER` replacements (v2.13.0+) |
 | Security headers | `/usersc/includes/security_headers.php` | CSP, HSTS, X-Frame-Options |
-| Email templates | `/usersc/views/` | 8 email template partials for transfers, contacts, feedback, registration |
-| Template override | `/usersc/templates/ElanRegistry/` | Complete site template (Bootstrap 4.5.3, migrating to BS5) |
+| Email templates | `/app/views/email/` | 7 app-domain email template partials for transfers, contacts, feedback (moved from `/usersc/views/` in v2.25.3 to complete the `usersc/` = framework-only boundary) |
+| Template override | `/usersc/templates/customizer/` with `elanregistry` child theme | Complete site template (Bootstrap 5.3.3, self-hosted via Customizer `header.php`) |
 | init.php modification | `/users/init.php` | Added phpdotenv loading (only core modification) |
 
 ---

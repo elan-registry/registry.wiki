@@ -5,6 +5,7 @@ Page Manager is the system that registers application pages and controls their a
 ## What Is Page Registration?
 
 Page registration is the process of telling UserSpice about your pages so it can enforce access control on them. When you register a page, you tell the system:
+
 - Where the page's file is located
 - What name to display for it
 - Whether it should be public or private
@@ -32,7 +33,7 @@ UserSpice doesn't automatically know about every PHP file on your server. Regist
 When you register a page, you define:
 
 | Field | Purpose | Example |
-|-------|---------|---------|
+| ------- | --------- | --------- |
 | **ID** | System identifier | 1, 2, 3, etc. |
 | **Filesystem Path** | Where the file is located | `pages/admin/users.php` |
 | **Display Name** | Human-readable page name | "Manage Users" |
@@ -43,28 +44,33 @@ When you register a page, you define:
 ### Understanding Each Field
 
 **Filesystem Path**: The relative path from your application root. For example:
+
 - `app/cars/list.php` - Public catalog page
 - `app/admin/manage.php` - Admin management page
 - `account/profile.php` - User profile page
 
 **Display Name**: What administrators see in the Page Manager interface. Keep it clear and descriptive:
+
 - ✅ "Car Registry Admin Dashboard"
 - ❌ "dashboard"
 - ✅ "Manage Owners"
 - ❌ "mgmt"
 
 **Language Key**: Optional identifier used for internationalization (i18n). If you implement multi-language support, this key connects to translation strings:
-```
+
+```text
 Language Key: page_cars_list
 Translation (English): "Car Listing"
 Translation (Spanish): "Listado de Autos"
 ```
 
 **Access Level (Public or Private)**:
+
 - **Public**: Anyone can access, no permission check
 - **Private**: Only users with required permission level can access
 
 **Permission Level** (for private pages):
+
 - Numeric value (0, 1, 2, etc.)
 - User's permission must be >= this level to access
 - Common scheme: 0=user, 1=moderator, 2=admin
@@ -74,12 +80,14 @@ Translation (Spanish): "Listado de Autos"
 ### Registering Pages
 
 **In the Dashboard**:
+
 1. Access UserSpice Admin > Page Manager
 2. Click "Add Page" or similar action
 3. Fill in the metadata fields
 4. Save
 
 **Via Code** (if your custom setup supports it):
+
 ```php
 // Pseudo-code example
 $pageManager->register([
@@ -94,11 +102,13 @@ $pageManager->register([
 ### Monitoring Folders
 
 Page Manager can monitor specific folders to automatically detect pages. When a folder is monitored:
+
 - UserSpice scans the folder for PHP files
 - New files can be automatically detected
 - The page must be added to the root configuration's "path array" to be monitored
 
 **The Path Array**: In `/z_us_root.php`, certain folder paths are registered for monitoring:
+
 ```php
 // Example from z_us_root.php (conceptual)
 $pages_to_monitor = [
@@ -114,7 +124,7 @@ Any page in these folders can be registered through Page Manager's folder monito
 
 When a user accesses a registered page:
 
-```
+```text
 Page request arrives
          ↓
 Is page registered?
@@ -149,7 +159,6 @@ Individual page permissions are configured through the Page Permissions dialog:
 
 <img width="1641" height="629" alt="Screenshot 2026-02-03 at 8 28 55 AM" src="https://github.com/user-attachments/assets/77655572-cebf-4fb5-9e98-a37f9e80b826" />
 
-
 ## Public vs. Private Pages: Patterns in Elan Registry
 
 ### Public Pages (Accessible to Everyone)
@@ -157,7 +166,7 @@ Individual page permissions are configured through the Page Permissions dialog:
 These pages don't require login:
 
 | Page | Example Path | Access | Purpose |
-|------|--------------|--------|---------|
+| ------ | -------------- | -------- | --------- |
 | Home | `index.php` | Public | Landing page |
 | Car Catalog | `app/cars/catalog.php` | Public | Browse all cars |
 | Car Details | `app/cars/details.php?id=123` | Public | View car information |
@@ -172,7 +181,7 @@ Users can browse these without logging in.
 These pages enforce access control:
 
 | Page | Min. Permission | Purpose |
-|------|-----------------|---------|
+| ------ | ----------------- | --------- |
 | My Cars (owner view) | 0 (any user) | Owner's car list |
 | Edit Car | 0 (any user) | Owner edits their car |
 | My Account | 0 (any user) | User settings |
@@ -186,7 +195,7 @@ These pages enforce access control:
 
 When developers create a new car management page, an administrator might register it like this:
 
-```
+```text
 Filesystem Path:    app/cars/manage.php
 Display Name:       Manage Cars
 Language Key:       page_manage_cars
@@ -200,7 +209,7 @@ Result: Only administrators (permission level 2) can access this page. Anonymous
 
 For the public catalog:
 
-```
+```text
 Filesystem Path:    app/cars/list.php
 Display Name:       Car Listing
 Language Key:       page_cars_list
@@ -214,7 +223,7 @@ Result: Anyone can view this page, no permission check enforced.
 
 For a page accessible to owners but with some admin features:
 
-```
+```text
 Filesystem Path:    app/owners/dashboard.php
 Display Name:       Owner Dashboard
 Language Key:       page_owner_dashboard
@@ -223,6 +232,7 @@ Permission Level:   0 (any authenticated user)
 ```
 
 The page code itself checks permissions for specific features:
+
 ```php
 <?php
 if (!securePage($php_self)) {
@@ -249,11 +259,13 @@ Language keys connect pages to translation strings. If you implement multi-langu
 ### Naming Convention
 
 Language keys use a consistent format:
-```
+
+```text
 page_<section>_<action>
 ```
 
 Examples:
+
 - `page_cars_list` - Car listing page
 - `page_cars_details` - Car details page
 - `page_owners_profile` - Owner profile page
@@ -324,6 +336,7 @@ $allUsers = $db->query("SELECT * FROM users")->results();
 ```
 
 **Dashboard registration**:
+
 - Access Level: Private
 - Permission Level: 2
 
@@ -344,6 +357,7 @@ $cars = $db->query("SELECT * FROM cars")->results();
 ```
 
 **Dashboard registration**:
+
 - Access Level: Public
 - Permission Level: (not applicable)
 
@@ -376,6 +390,7 @@ $cars = $db->query(
 ```
 
 **Dashboard registration**:
+
 - Access Level: Private
 - Permission Level: 0
 
@@ -426,6 +441,7 @@ If you need to change who can access a feature:
 ### "Access Denied" Message
 
 If users see access denied:
+
 1. Check the page's registration in Page Manager
 2. Verify user's permission level is >= page's required level
 3. Confirm the page has `securePage()` check in code
@@ -434,6 +450,7 @@ If users see access denied:
 ### Page Not Appearing in Monitoring
 
 If a new page doesn't appear in folder monitoring:
+
 1. Verify folder path is in Page Manager's path array
 2. Check that `/z_us_root.php` includes the folder in `$pages_to_monitor`
 3. Ensure file is a valid PHP file (`.php` extension)
@@ -442,6 +459,7 @@ If a new page doesn't appear in folder monitoring:
 ### Permission Level Confusion
 
 If unsure what permission level to use:
+
 - **0** = Any authenticated user (owners, members)
 - **1** = Moderators or special roles
 - **2** = Administrators only

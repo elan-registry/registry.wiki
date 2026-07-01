@@ -1,5 +1,7 @@
 # Architecture Decision Records
 
+> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+
 This directory contains Architecture Decision Records (ADRs) for the Lotus Elan
 Registry. ADRs document significant architectural decisions, their context, and
 consequences.
@@ -26,6 +28,8 @@ ADR files live in the main repository under [`docs/development/adr/`](https://gi
 | **[ADR-012](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-012-adopt-brevo-for-transactional-email-delivery.md)** | Adopt Brevo (Sendinblue) for Transactional Email Delivery | In Review |
 | **[ADR-013](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-013-pdf-reference-library-storage.md)** | Store PDF Reference Library on A2 Hosting with Database-Driven Metadata | In Review |
 | **[ADR-014](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-014-replace-secure-env-php-with-phpdotenv.md)** | Replace johnathanmiller/secure-env-php with vlucas/phpdotenv | Accepted |
+| **[ADR-015](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-015-self-host-frontend-libraries.md)** | Self-Host Frontend Libraries via Source-Controlled Assets | In Review |
+| **[ADR-016](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-016-file-based-navigation-customizer-template.md)** | File-Based Navigation for Customizer Template | In Review |
 
 ## Statuses
 

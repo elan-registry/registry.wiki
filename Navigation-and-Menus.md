@@ -13,6 +13,7 @@ This page explains how UserSpice's database-driven menu system works and how Ela
 **Disadvantages**: Requires code changes to update menu
 
 **Example**:
+
 ```php
 <nav>
     <a href="/app/cars/">Cars</a>
@@ -26,6 +27,7 @@ This page explains how UserSpice's database-driven menu system works and how Ela
 **When**: Navigation is managed through database tables
 
 **Advantages**:
+
 - Change menus without code changes
 - Permission filtering per item
 - Hierarchical menu structure
@@ -42,13 +44,15 @@ This page explains how UserSpice's database-driven menu system works and how Ela
 **Purpose**: Define menu collections
 
 **Example**:
+
 | id | name | description |
-|----|------|-------------|
+| ---- | ------ | ------------- |
 | 1 | Main Navigation | Site header menu |
 | 2 | Footer Links | Footer menu |
 | 3 | User Menu | Logged-in user dropdown |
 
 **Query Example**:
+
 ```php
 $menus = $db->query("SELECT * FROM us_menus")->results();
 foreach ($menus as $menu) {
@@ -61,6 +65,7 @@ foreach ($menus as $menu) {
 **Purpose**: Individual items within menus
 
 **Structure**:
+
 ```sql
 id              INT
 menu_id         INT FK → us_menus.id
@@ -75,15 +80,17 @@ created_at      DATETIME
 ```
 
 **Example Data**:
+
 | id | menu_id | name | link | permissions | parent_id |
-|----|---------|------|------|-------------|-----------|
+| ---- | --------- | ------ | ------ | ------------- | ----------- |
 | 1 | 1 | Cars | /app/cars/ | 1,2,3 | NULL |
 | 2 | 1 | My Profile | /app/profile.php | 1,2,3 | NULL |
 | 3 | 1 | Admin | # | 2 | NULL |
 | 4 | 1 | Users | /app/admin/users.php | 2 | 3 |
 
 **Hierarchical Structure**:
-```
+
+```text
 Admin (parent_id = NULL)
   ├─ Users (parent_id = 3)
   ├─ Settings (parent_id = 3)
@@ -108,14 +115,17 @@ permissions = ""         -- (empty) = public/all
 **Location**: `users/classes/Menu.php`
 
 **Signature**:
+
 ```php
 $menu = new Menu($id_or_name);
 ```
 
 **Parameters**:
+
 - `$id_or_name` - Menu ID (int) or name (string)
 
 **Examples**:
+
 ```php
 // By ID
 $menu = new Menu(1);
@@ -127,6 +137,7 @@ $menu = new Menu('Main Navigation');
 ### Displaying a Menu
 
 **Basic Usage**:
+
 ```php
 <?php
 $menu = new Menu('Main Navigation');
@@ -137,6 +148,7 @@ $menu->display();
 **Output**: HTML menu list with permission-filtered items
 
 **With Options**:
+
 ```php
 $menu = new Menu('Main Navigation');
 $menu->display([
@@ -179,6 +191,7 @@ if (in_array(3, [2, 3])) {  // TRUE - user sees it
 ### Logged-Out User Behavior
 
 Logged-out users see menu items only if:
+
 - Item has no permission restriction (empty permissions field), OR
 - Item is explicitly marked public
 
@@ -219,6 +232,7 @@ $menu->display([
 3. UserSpice will use your version
 
 **Example Custom Navigation**:
+
 ```php
 <?php
 // /usersc/templates/ElanRegistry/navigation.php
@@ -255,16 +269,19 @@ $items = $menu->getItems();  // Get menu items array
 
 ### Step-by-Step: Create a New Menu
 
-**1. Go to Admin Panel**
+### 1. Go to Admin Panel
+
 - UserSpice Admin → Menus
 
-**2. Create Menu**
+### 2. Create Menu
+
 - Click "Create New Menu"
 - Name: "Main Navigation"
 - Description: "Site header menu"
 - Save
 
-**3. Add Menu Items**
+### 3. Add Menu Items
+
 - Click "Add Item" to this menu
 - Name: "Cars"
 - Link: "/app/cars/"
@@ -272,10 +289,12 @@ $items = $menu->getItems();  // Get menu items array
 - Position: 1
 - Save
 
-**4. Add More Items**
+### 4. Add More Items
+
 - Repeat for each menu item
 
-**5. Test in Code**
+### 5. Test in Code
+
 ```php
 $menu = new Menu('Main Navigation');
 $menu->display();
@@ -285,35 +304,42 @@ $menu->display();
 
 **Example**: Show "Admin Panel" only to admins
 
-**1. Open Menu Item**
+### 1. Open Menu Item
+
 - Edit the "Admin Panel" item
 
-**2. Set Permissions**
+### 2. Set Permissions
+
 - Permissions field: "2" (admin only)
 - Or "2,3" for admin and editor
 
-**3. Save**
+### 3. Save
+
 - Item now only shows to users with that permission level
 
-**4. Test**
+### 4. Test
+
 - As regular user: item hidden
 - As admin: item visible
 
 ### Step-by-Step: Create Submenu
 
-**1. Create Parent Item**
+### 1. Create Parent Item
+
 - Name: "Admin"
 - Link: "#" (no direct link)
 - Permissions: "2"
 
-**2. Create Child Items**
+### 2. Create Child Items
+
 - Name: "Users"
 - Link: "/app/admin/users.php"
 - Parent: "Admin"
 - Permissions: "2"
 
 **3. Result**:
-```
+
+```text
 Admin
   ├─ Users
   ├─ Settings
@@ -440,6 +466,7 @@ $item->active          // Is current page (auto-set)
 ### Menu Items Not Showing
 
 **Check 1**: Is menu registered?
+
 ```php
 // Verify menu exists
 $menu = new Menu('Main Navigation');
@@ -450,6 +477,7 @@ if (empty($items)) {
 ```
 
 **Check 2**: Do items have correct permissions?
+
 ```php
 // Check item permissions
 foreach ($items as $item) {
@@ -458,6 +486,7 @@ foreach ($items as $item) {
 ```
 
 **Check 3**: Is user logged in?
+
 ```php
 if (!$user->isLoggedIn()) {
     // Logged-out users see limited menus
@@ -467,6 +496,7 @@ if (!$user->isLoggedIn()) {
 ### Permission Filtering Not Working
 
 **Solution 1**: Check permissions CSV format
+
 ```php
 // CORRECT: "1,2,3" (no spaces)
 $item->permissions = "1,2,3";
@@ -476,6 +506,7 @@ $item->permissions = "1, 2, 3";  // This won't match!
 ```
 
 **Solution 2**: Verify user's permission level
+
 ```php
 $userPerms = $user->data()->permissions;
 echo "User permission: " . $userPerms;  // Should be 1, 2, or 3
@@ -484,6 +515,7 @@ echo "User permission: " . $userPerms;  // Should be 1, 2, or 3
 ### Menu Not Displaying HTML
 
 **Solution 1**: Check if menu items exist
+
 ```php
 $menu = new Menu('Main Navigation');
 if (!$menu->display()) {
@@ -492,6 +524,7 @@ if (!$menu->display()) {
 ```
 
 **Solution 2**: Verify menu rendering options
+
 ```php
 // Add debug output
 $menu->display([
@@ -504,6 +537,7 @@ $menu->display([
 ## Best Practices
 
 ✅ **DO**:
+
 - Use database menus for user-configurable navigation
 - Set permissions on sensitive menu items
 - Test menus with different user roles
@@ -511,6 +545,7 @@ $menu->display([
 - Organize menus hierarchically (parent/child)
 
 ❌ **DON'T**:
+
 - Hard-code menu items (use database-driven instead)
 - Forget to set permissions on admin menu items
 - Assume logged-out users see all menus

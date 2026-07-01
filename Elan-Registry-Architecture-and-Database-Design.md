@@ -276,6 +276,48 @@ Contains all custom classes, helpers, plugins, and template overrides:
 > moved to `app/views/cars/`. `usersc/views/` and `usersc/includes/partials/` now
 > contain only UserSpice framework files.
 
+### app/api/ — AJAX JSON Endpoints (v2.25.3)
+
+All AJAX endpoints live under `app/api/`, organised by resource. Every endpoint
+returns Pattern A JSON via `ApiResponse` (see [ADR-004](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-004-standardize-api-architecture-pattern-a-responses.md)).
+
+```mermaid
+graph TD
+    api["app/api/"]
+    api --> cars["cars/<br>car CRUD & lookup"]
+    api --> contact["contact/<br>contact forms (auth-required)"]
+    api --> shared["shared/<br>public endpoints"]
+    api --> admin["admin/<br>admin-only"]
+
+    cars --> cars_list["list.php<br>DataTables"]
+    cars --> cars_save["save.php<br>create/update"]
+    cars --> cars_history["history.php"]
+    cars --> cars_models["models.php"]
+    cars --> cars_factory["factory-list.php"]
+    cars --> cars_chassisA["chassis-lookup.php"]
+    cars --> cars_chassisB["chassis-validate.php"]
+    cars --> cars_chassisC["chassis-availability.php"]
+    cars --> cars_transfer["transfer-request.php"]
+
+    contact --> contact_fb["send-feedback.php<br>(calls securePage)"]
+    contact --> contact_owner["send-owner-email.php<br>(calls securePage)"]
+
+    shared --> shared_stats["statistics.php"]
+    shared --> shared_locR["location-reverse.php"]
+    shared --> shared_locS["location-search.php"]
+
+    admin --> admin_settings["process-settings.php<br>(admin-only, level 2)"]
+
+    style contact_fb fill:#e8f4f8
+    style contact_owner fill:#e8f4f8
+    style admin_settings fill:#fce8e8
+```
+
+Only `app/api/contact/` is registered in `z_us_root.php`'s `$path` array —
+both contact endpoints call `securePage()`. All other `app/api/*` endpoints
+authenticate inline (or are public in the case of `shared/`) and must NOT
+call `securePage()`.
+
 ### /users/ — UserSpice Framework (Read-Only)
 
 The UserSpice 6 framework directory. **Never edit files in `/users/`** — modifications

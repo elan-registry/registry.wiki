@@ -25,6 +25,7 @@ The Elan Registry wiki uses a dual-branch strategy to support both local develop
 ### Purpose
 
 This guide enables developers to:
+
 - Edit wiki content locally using their preferred tools
 - Make quick corrections directly on GitHub when needed
 - Keep changes synchronized between local and GitHub versions
@@ -34,6 +35,7 @@ This guide enables developers to:
 ### When to Use Each Method
 
 **Use Local Editing (master-upload branch) when:**
+
 - Making substantial additions or refactoring entire pages
 - Coordinating changes across multiple pages
 - Testing changes before publishing
@@ -41,6 +43,7 @@ This guide enables developers to:
 - Planning to review and approve before merging to master
 
 **Use GitHub Web Editing (master branch) when:**
+
 - Fixing typos or minor spelling errors
 - Adding quick clarifications or notes
 - Making single-line fixes that don't need review
@@ -52,7 +55,7 @@ This guide enables developers to:
 The wiki uses two main branches:
 
 | Branch | Purpose | Audience | Displayed |
-|--------|---------|----------|-----------|
+| -------- | --------- | ---------- | ----------- |
 | `master` | Published wiki (live, read-only edits) | End users viewing the wiki | Yes |
 | `master-upload` | Development/staging branch | Developers working on content | No |
 
@@ -64,7 +67,7 @@ The wiki uses two main branches:
 
 ### Understanding the Branches
 
-```
+```text
 Remote Repository (GitHub)
 ├── origin/master          [Published - what users see]
 ├── origin/master-upload   [Development - where work happens]
@@ -79,7 +82,7 @@ Local Repository
 ### Branch Rules
 
 | Rule | Details |
-|------|---------|
+| ------ | --------- |
 | **Only edit master-upload locally** | Never commit direct edits to master locally. Master receives changes only through reviewed merges. |
 | **Only merge master-upload → master after review** | Ensure changes are appropriate before publishing. |
 | **GitHub web edits go directly to master** | Expect these when using the GitHub UI. Pull them back to master-upload to avoid divergence. |
@@ -112,6 +115,7 @@ git branch
 ```
 
 **If you're on master, switch immediately:**
+
 ```bash
 git checkout master-upload
 ```
@@ -135,10 +139,11 @@ This prevents conflicts when you push later.
 Edit markdown files in your preferred editor (VS Code, Sublime Text, etc.).
 
 **Files to edit:**
+
 - Documentation pages (e.g., `Registry-Installation.md`, `Architecture.md`)
 - Navigation files: `_Sidebar.md`, `_Footer.md`, `Home.md`
 
-**Example: Adding a new section to Registry-Installation.md**
+### Example: Adding a new section to Registry-Installation.md
 
 ```bash
 # Open in VS Code
@@ -149,6 +154,7 @@ nano Registry-Installation.md
 ```
 
 **When editing, remember:**
+
 - Keep markdown formatting consistent with existing files
 - Update table of contents if adding major sections
 - Cross-reference related pages
@@ -171,7 +177,8 @@ git diff
 ```
 
 **Expected output format:**
-```
+
+```text
 Modified: Registry-Installation.md
 Modified: _Sidebar.md
 Untracked: new-page.md
@@ -200,7 +207,7 @@ git status
 
 Write clear, descriptive commit messages following this format:
 
-```
+```text
 [Type] Brief description
 
 Longer explanation if needed (optional)
@@ -211,6 +218,7 @@ Type can be: Add, Update, Fix, Refactor, Clarify
 **Examples:**
 
 ✅ **Good commit messages:**
+
 ```bash
 git commit -m "Add UserSpice integration troubleshooting section to Registry-Installation"
 
@@ -220,6 +228,7 @@ git commit -m "Fix typo in Customization-and-Integration-Patterns"
 ```
 
 ❌ **Poor commit messages:**
+
 ```bash
 git commit -m "updates"          # Too vague
 git commit -m "stuff"             # No detail
@@ -238,6 +247,7 @@ git push origin master-upload
 ```
 
 **What this does:**
+
 - Uploads your changes to GitHub's `master-upload` branch
 - Makes changes visible to other team members
 - Does NOT publish changes to the wiki (master branch only)
@@ -245,6 +255,7 @@ git push origin master-upload
 #### Step 8: Request Review (If Team Process)
 
 If your team uses pull request reviews:
+
 1. Go to the repository on GitHub
 2. Create a pull request from `master-upload` to `master`
 3. Add description of changes
@@ -270,6 +281,7 @@ git push origin master
 ```
 
 **Verify the merge:**
+
 - Go to GitHub wiki and refresh - your changes should appear
 - Check the commit history shows your changes on master
 
@@ -282,6 +294,7 @@ Use this workflow for quick fixes directly on GitHub.
 ### When to Use Web Editing
 
 ✅ **Good use cases:**
+
 - Single typo fixes ("occured" → "occurred")
 - Minor clarification additions
 - Quick note updates
@@ -289,6 +302,7 @@ Use this workflow for quick fixes directly on GitHub.
 - One-liner improvements
 
 ❌ **Avoid for:**
+
 - Multi-file refactoring
 - Adding large new sections
 - Structural changes
@@ -311,12 +325,14 @@ Use this workflow for quick fixes directly on GitHub.
 #### Step 3: Write a Commit Message
 
 At the bottom of the page:
+
 1. Add a commit message describing the change
 2. Leave "Commit directly to the master branch" selected
 3. Click **Commit changes**
 
 **Commit message examples:**
-```
+
+```text
 Fix typo in Registry-Installation.md: "occured" → "occurred"
 
 Clarify UserSpice integration step in Architecture page
@@ -406,6 +422,7 @@ The conflicting version
 ```
 
 **What this means:**
+
 - `<<<<<<< HEAD` - Your current version (master-upload)
 - `=======` - The divider
 - `>>>>>>> branch-name` - The incoming version (from master)
@@ -424,15 +441,16 @@ git merge master
 # ...
 ```
 
-**Step 1: Open the conflicting file**
+### Step 1: Open the conflicting file
 
 ```bash
 code Home.md
 ```
 
-**Step 2: Find the conflict markers**
+### Step 2: Find the conflict markers
 
 Example conflicting section:
+
 ```markdown
 ## Welcome Section
 
@@ -444,17 +462,17 @@ This is the published version from master.
 >>>>>>> master
 ```
 
-**Step 3: Decide how to resolve**
+### Step 3: Decide how to resolve
 
 You have three choices:
 
 | Choice | Action | When to Use |
-|--------|--------|-----------|
+| -------- | -------- | ----------- |
 | **Keep your version** | Delete the master version and markers | Your edits are correct |
 | **Keep their version** | Delete your version and markers | Master's changes are better |
 | **Combine both** | Keep both, remove markers, reorganize | Both changes are valuable |
 
-**Example: Combining both versions**
+### Example: Combining both versions
 
 ```markdown
 ## Welcome Section
@@ -466,11 +484,12 @@ This is the published version from master.
 ```
 
 Then remove the conflict markers:
+
 - Delete `<<<<<<< HEAD`
 - Delete `=======`
 - Delete `>>>>>>> master`
 
-**Step 4: Stage the resolved file**
+### Step 4: Stage the resolved file
 
 ```bash
 # After editing, stage the file
@@ -485,7 +504,7 @@ git status
 # (use "git add/rm <file>..." as appropriate to mark resolution)
 ```
 
-**Step 5: Complete the merge**
+### Step 5: Complete the merge
 
 ```bash
 # Finish the merge
@@ -498,16 +517,19 @@ git push origin master-upload
 #### Conflict Resolution Decision Framework
 
 **Choose "Keep master" (incoming) when:**
+
 - Master has bug fixes you don't have
 - Master has published content corrections
 - Master is more recent and canonical
 
 **Choose "Keep master-upload" (yours) when:**
+
 - You have new documented features
 - Master-upload is more current and tested
 - Your version is correct and complete
 
 **Choose "Combine" when:**
+
 - Both branches add non-overlapping content
 - One adds new sections, the other fixes existing ones
 - The changes are complementary
@@ -540,6 +562,7 @@ git merge --strategy-option=ours master
 ```
 
 **When to use:**
+
 - You've accidentally committed to the wrong branch
 - The other version is completely invalid
 - You have explicit team approval to force a resolution
@@ -554,7 +577,7 @@ Use this decision tree to choose the right workflow for your situation.
 
 ### "Should I use local editing or web editing?"
 
-```
+```text
 START: Do you need to edit the wiki?
 │
 ├─ Is it a QUICK FIX (typo, single line)?
@@ -574,7 +597,7 @@ START: Do you need to edit the wiki?
 
 ### "What branch should I be on?"
 
-```
+```text
 START: Which task are you doing?
 │
 ├─ Editing wiki content locally?
@@ -593,7 +616,7 @@ START: Which task are you doing?
 
 ### "How do I handle a merge conflict?"
 
-```
+```text
 START: You got a merge conflict error
 │
 ├─ Step 1: Understand what happened
@@ -629,23 +652,27 @@ These scenarios show real-world situations and how to handle them.
 **Situation**: You've been working on `Registry-Installation.md` locally for 30 minutes. Your colleague makes a quick fix to the same file on GitHub web and commits directly to master.
 
 **What happens:**
+
 - Your local `master-upload` branch is now out of sync with `master`
 - When you try to merge to master later, there will be a conflict
 
 **Resolution Steps:**
 
 1. **First, commit your local work:**
+
    ```bash
    git add Registry-Installation.md
    git commit -m "Add UserSpice troubleshooting section to Registry-Installation"
    ```
 
 2. **Pull the changes your colleague made:**
+
    ```bash
    git pull origin master
    ```
 
 3. **Merge master into master-upload:**
+
    ```bash
    git merge master
 
@@ -661,12 +688,14 @@ These scenarios show real-world situations and how to handle them.
    - Save the file
 
 5. **Complete the merge:**
+
    ```bash
    git add Registry-Installation.md
    git commit -m "Merge master changes into master-upload (resolve conflict in Registry-Installation.md)"
    ```
 
 6. **Continue working or merge to master:**
+
    ```bash
    # Option A: Continue working locally
    git pull origin master-upload
@@ -687,6 +716,7 @@ These scenarios show real-world situations and how to handle them.
 **Steps:**
 
 1. **Verify your work is on master-upload:**
+
    ```bash
    git checkout master-upload
    git log --oneline -3
@@ -694,12 +724,14 @@ These scenarios show real-world situations and how to handle them.
    ```
 
 2. **Switch to master and pull:**
+
    ```bash
    git checkout master
    git pull origin master
    ```
 
 3. **Merge your changes:**
+
    ```bash
    git merge master-upload
 
@@ -708,17 +740,20 @@ These scenarios show real-world situations and how to handle them.
    ```
 
 4. **Push to publish:**
+
    ```bash
    git push origin master
    ```
 
 5. **Update master-upload to match master:**
+
    ```bash
    git checkout master-upload
    git merge master
    ```
 
 **Verify publication:**
+
 - Go to GitHub wiki
 - Refresh the page
 - Your changes should appear
@@ -730,6 +765,7 @@ These scenarios show real-world situations and how to handle them.
 **Steps:**
 
 1. **First attempt to push:**
+
    ```bash
    git push origin master-upload
    # Error: failed to push some refs to 'origin'
@@ -737,6 +773,7 @@ These scenarios show real-world situations and how to handle them.
    ```
 
 2. **Pull the latest:**
+
    ```bash
    git pull origin master-upload
    # Fetches your branch
@@ -746,6 +783,7 @@ These scenarios show real-world situations and how to handle them.
    ```
 
 3. **Merge master into master-upload:**
+
    ```bash
    git merge master
 
@@ -760,6 +798,7 @@ These scenarios show real-world situations and how to handle them.
    - Save
 
 5. **Complete and push:**
+
    ```bash
    git add <resolved-files>
    git commit -m "Merge master into master-upload, resolve conflicts"
@@ -767,6 +806,7 @@ These scenarios show real-world situations and how to handle them.
    ```
 
 **Recovery tip**: If the merge gets messy, you can abort and restart:
+
 ```bash
 git merge --abort
 # Then start over from step 3
@@ -779,6 +819,7 @@ git merge --abort
 **Why this is risky**: Large structural changes + web edits = potential conflict disaster.
 
 **Prevention (before you start):**
+
 ```bash
 # 1. Announce you're doing major refactoring
 # 2. Ask team to avoid web edits for a few hours
@@ -790,6 +831,7 @@ git pull origin master
 ```
 
 **During your refactoring:**
+
 ```bash
 # Work on your 5 pages
 # Commit frequently (not one giant commit)
@@ -804,6 +846,7 @@ git commit -m "Update navigation to reflect new structure"
 ```
 
 **After refactoring, before merging:**
+
 ```bash
 # 1. Pull master to see what web edits happened
 git pull origin master
@@ -826,7 +869,7 @@ Follow these practices to minimize conflicts and keep the wiki healthy.
 
 ### Commit Frequency and Quality
 
-**✅ DO: Commit frequently with clear messages**
+### ✅ DO: Commit frequently with clear messages
 
 ```bash
 # Instead of one giant commit:
@@ -844,6 +887,7 @@ git commit -m "Update sidebar navigation to include new sections"
 ```
 
 **Benefits:**
+
 - Easy to revert specific changes if needed
 - Clear history of what changed when
 - Easier to find bugs using `git bisect`
@@ -851,7 +895,7 @@ git commit -m "Update sidebar navigation to include new sections"
 
 **Commit message standards:**
 
-```
+```text
 [Type] Brief description (under 50 characters)
 
 Optional longer explanation if context is helpful.
@@ -864,6 +908,7 @@ Type: Add, Update, Fix, Clarify, Refactor, Revert
 ### When to Merge master-upload to master
 
 **Merge to master when:**
+
 - ✅ Your changes are complete and tested
 - ✅ You've reviewed the diffs one final time
 - ✅ Navigation and cross-references are correct
@@ -871,12 +916,14 @@ Type: Add, Update, Fix, Clarify, Refactor, Revert
 - ✅ Someone else has reviewed (if team policy requires)
 
 **Hold off merging when:**
+
 - ❌ You're still actively editing the page
 - ❌ You're waiting for feedback
 - ❌ The page isn't fully tested
 - ❌ You're not sure about the content yet
 
 **Merge command:**
+
 ```bash
 git checkout master
 git pull origin master
@@ -900,6 +947,7 @@ git log master..master-upload --oneline
 ```
 
 **Review checklist:**
+
 - [ ] All content is technically accurate
 - [ ] Grammar and spelling are correct
 - [ ] Markdown formatting is consistent
@@ -912,7 +960,7 @@ git log master..master-upload --oneline
 
 **Coordinate before major work:**
 
-```
+```text
 Team channel/email:
 "I'm starting a major refactor of Architecture.md
 to clarify the data flow section.
@@ -921,6 +969,7 @@ I'll ping when I'm ready for review."
 ```
 
 **Avoid competing edits:**
+
 - Assign specific pages to specific people when possible
 - Quick fixes okay (typos, formatting)
 - Large rewrites need coordination
@@ -980,6 +1029,7 @@ git push origin master-upload
 **Solution**: Follow the "Handling Merge Conflicts" section (step-by-step guide provided there).
 
 **Quick version:**
+
 ```bash
 # 1. Open the conflicting file
 code <filename>
@@ -1004,18 +1054,21 @@ git push origin master-upload
 **Solution:**
 
 1. **Verify you're on master-upload:**
+
    ```bash
    git branch
    # Should show * master-upload
    ```
 
 2. **Verify your commits are there:**
+
    ```bash
    git log --oneline -5
    # Should show your recent commits
    ```
 
 3. **Switch to master and merge:**
+
    ```bash
    git checkout master
    git pull origin master
@@ -1032,7 +1085,7 @@ git push origin master-upload
 
 **Problem**: You made commits directly to the master branch locally.
 
-**Situation 1: Not pushed yet**
+### Situation 1: Not pushed yet
 
 ```bash
 # 1. Check what you committed
@@ -1049,7 +1102,7 @@ git reset --hard origin/master
 # 4. Now master-upload has your changes, master is clean
 ```
 
-**Situation 2: Already pushed to origin/master**
+### Situation 2: Already pushed to origin/master
 
 This is more serious because you've published to the wiki. Contact your team and:
 
@@ -1108,7 +1161,7 @@ git push origin master-upload
 
 ### "I want to undo my last commit"
 
-**Situation 1: Not pushed yet (safest)**
+### Situation 1: Not pushed yet (safest)
 
 ```bash
 # See your recent commits
@@ -1125,7 +1178,7 @@ git reset --hard HEAD~1
 # WARNING: This deletes the changes permanently
 ```
 
-**Situation 2: Already pushed**
+### Situation 2: Already pushed
 
 ```bash
 # Don't use reset on pushed commits
@@ -1306,7 +1359,7 @@ git log -p -- filename
 
 ### Branch Relationship Diagram
 
-```
+```text
 GitHub Remote Repository (origin)
 │
 ├─ origin/master          ← Published (GitHub wiki displays this)
@@ -1330,7 +1383,7 @@ Local Repository
 
 ### Workflow Flow Diagram
 
-```
+```text
 START: Want to edit the wiki?
 │
 ├─ QUICK FIX (typo, one line)?
@@ -1378,7 +1431,7 @@ RESOLUTION: If merge conflict during any merge:
 
 ### Conflict Resolution Flowchart
 
-```
+```text
 START: Got a merge conflict?
 │
 ├─ UNDERSTAND THE CONFLICT
@@ -1420,7 +1473,7 @@ START: Got a merge conflict?
 
 ### Sync Timing Diagram
 
-```
+```text
 Timeline of events (not to scale)
 
 10:00 AM
@@ -1498,15 +1551,15 @@ git push origin master-upload        # Continue
 ## Document History
 
 | Date | Author | Change |
-|------|--------|--------|
+| ------ | -------- | -------- |
 | 2026-02-02 | Documentation Team | Initial creation of comprehensive workflow guide |
 
 ## Related Documentation
 
 - [Home.md](Home) - Wiki overview
 - [_Sidebar.md](_Sidebar) - Navigation structure
-- GitHub Repository: https://github.com/unibrain1/elanregistry
-- GitHub Wiki: https://github.com/unibrain1/elanregistry/wiki
+- GitHub Repository: <https://github.com/unibrain1/elanregistry>
+- GitHub Wiki: <https://github.com/unibrain1/elanregistry/wiki>
 
 ## Need Help?
 

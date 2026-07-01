@@ -7,12 +7,14 @@ The UserSpice Admin Dashboard is the control center for system administration. I
 ## What Is the Admin Dashboard?
 
 The Admin Dashboard is a set of interconnected administration tools that let you:
+
 - Register and monitor application pages
 - Define what users can access (permissions and access levels)
 - Configure navigation menus that show to different audiences
 - Audit system activity through comprehensive logging
 
 Think of the dashboard as having four main workbenches:
+
 1. **Page Manager** - Where pages get registered and monitored
 2. **Permissions** - Where you define what each user group can access
 3. **Menus (Classic Navigation)** - Where you build navigation for different user audiences
@@ -25,6 +27,7 @@ Think of the dashboard as having four main workbenches:
 **Purpose**: Register pages in the system and control their access levels.
 
 **What it does**:
+
 - Maintains a registry of all application pages and their metadata
 - Links physical files (like `cars/list.php`) to system identifiers
 - Assigns public or private access levels to pages
@@ -40,6 +43,7 @@ Think of the dashboard as having four main workbenches:
 **Purpose**: Define what users can do based on their role or permission level.
 
 **What it does**:
+
 - Creates permission categories that group related capabilities
 - Assigns permission levels to user accounts (e.g., "Admin", "Editor", "Viewer")
 - Controls access to pages and features
@@ -54,6 +58,7 @@ Think of the dashboard as having four main workbenches:
 **Purpose**: Build database-driven navigation menus shown to different audiences.
 
 **What it does**:
+
 - Creates hierarchical menu structures (parent and child menu items)
 - Displays different menus to logged-in vs. anonymous users
 - Controls menu visibility based on user permissions
@@ -69,6 +74,7 @@ Think of the dashboard as having four main workbenches:
 **Purpose**: Record and review all significant system activity.
 
 **What it does**:
+
 - Logs user actions (login, changes to data, errors)
 - Records admin actions (changes to permissions, page settings, menu changes)
 - Provides searchable records by user, date, action type, or category
@@ -81,7 +87,7 @@ Think of the dashboard as having four main workbenches:
 
 ## How the Sections Work Together
 
-```
+```text
 User accesses a page
          ↓
 [Page Manager] checks: Is this page registered?
@@ -109,10 +115,12 @@ Action logged by [System Logs]
 ## Navigation Structure
 
 The Admin Dashboard is typically accessed through:
+
 - **UserSpice Control Panel** > Admin section (for administrators)
 - URL pattern: `yourdomain.com/users/admin/`
 
 Within the dashboard, you'll find each major section as a separate page or tab:
+
 - Page Manager configuration tool
 - Permission level management
 - Menu builder or menu list
@@ -123,11 +131,13 @@ Within the dashboard, you'll find each major section as a separate page or tab:
 ### Public vs. Private Pages
 
 **Public pages** (registration, login, catalog):
+
 - Accessible to anyone, logged in or not
 - No permission check enforced by the system
 - Examples: Homepage, car catalog view, contact form
 
 **Private pages** (admin, owner profiles, settings):
+
 - Require a minimum permission level to access
 - System blocks unauthorized access
 - Examples: Admin management pages, owner account settings
@@ -137,6 +147,7 @@ In code, you enforce this using `securePage()` function. The dashboard configura
 ### Access Levels
 
 UserSpice uses numeric permission levels:
+
 - **0** = Regular users (default for new accounts)
 - **1** = Moderators or elevated users
 - **2** = Administrators (full system access)
@@ -156,6 +167,7 @@ Page Manager can monitor folders (paths like `/app/cars/`) and automatically det
 ### As an Administrator
 
 You'll use the dashboard to:
+
 - Add new pages to the system when developers create them
 - Change access levels (promoting users, changing what pages are public/private)
 - Build or modify navigation menus for different user types
@@ -165,6 +177,7 @@ You'll use the dashboard to:
 ### As a Developer
 
 You'll reference the dashboard to:
+
 - Understand what pages are registered and their access requirements
 - Know what permission levels correspond to user types
 - See how the permission system enforces access control (so you can use it correctly in code)
@@ -174,6 +187,7 @@ You'll reference the dashboard to:
 ## Security Considerations
 
 The dashboard itself is typically restricted to administrators only. The pages and permissions you configure here directly affect security, so:
+
 - Double-check permission levels when marking pages as private
 - Understand that unregistered pages are not protected by the permission system
 - Review logs regularly to detect unauthorized access attempts
@@ -191,6 +205,7 @@ The dashboard itself is typically restricted to administrators only. The pages a
 ## Next Steps
 
 To understand the dashboard sections in detail:
+
 - [Page Manager](Page-Manager) - Deep dive on page registration and routing
 - [Database-Driven Menus](Database-Driven-Menus) - How navigation is configured
 - [Page Security and Access Control](Page-Security-and-Access-Control) - How the permission system works in code
