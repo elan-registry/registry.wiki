@@ -35,7 +35,7 @@ The system maintains location synchronization between user profiles and car reco
   - History entries are created with `LOCATION_SYNC` operation type
   - Users receive confirmation of how many cars were synchronized
 
-## 🔌 Pattern A JSON API Endpoint Flow (v2.25.3)
+## 🔌 JSON API Endpoint Flow (v2.25.3)
 
 Every AJAX endpoint under `app/api/` follows the same request/response shape.
 The client uses `ElanRegistryAPI` (a jQuery-free wrapper); the server always
@@ -45,9 +45,9 @@ responds with `{success, message, ...}` via `ApiResponse`.
 sequenceDiagram
     participant Browser
     participant API as ElanRegistryAPI (JS)
-    participant Endpoint as app/api/&lt;resource&gt;/&lt;action&gt;.php
-    participant Auth as securePage / inline auth
-    participant Service as Domain Service (Car / Owner / etc.)
+    participant Endpoint as app/api/resource/action.php
+    participant Auth as securePage or inline auth
+    participant Service as Domain Service (Car, Owner, etc.)
     participant DB
     participant Response as ApiResponse
 
@@ -66,7 +66,7 @@ sequenceDiagram
     API-->>Browser: promise resolves / rejects
 ```
 
-**Ownership rules:**
+**`securePage()` rules:**
 
 - Endpoints in `app/api/contact/` **must** call `securePage()` (they submit
   user content and need session context).
@@ -78,13 +78,16 @@ sequenceDiagram
 
 ### Application Structure
 
-- Car-related logic in `/app/cars/`
-- Contact forms and email handling in `/app/contact/`
+- Car-related pages in `/app/cars/`
+- Contact pages in `/app/contact/`
+- AJAX endpoints in `/app/api/` (organized by resource: `cars/`, `contact/`, `shared/`, `admin/`)
+- Admin pages in `/app/admin/`
+- Reusable view partials in `/app/views/` (`cars/` for car components, `email/` for transactional email templates)
 - Statistics and reporting in `/app/reports/`
 - Authentication handled by UserSpice in `/users/`
 - Custom UserSpice modifications in `/usersc/`
 - User uploads organized by car ID in `/userimages/`
-- **Database fixes**: All database fix scripts must be placed in `/FIX/` directory using the established PHP format with progress reporting and error handling
+- **Admin scripts**: One-time migrations in `app/admin/scripts/fix/`; repeatable maintenance scripts in `app/admin/scripts/maintenance/`
 
 ### Templates & Styling
 
