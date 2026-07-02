@@ -62,7 +62,6 @@ classDiagram
 
     namespace Admin {
         class BackupManager
-        class EnhancedSchemaManager
     }
 
     Car --> CarValidator
@@ -301,7 +300,6 @@ class StatisticsDataService {
 | `TransferEmailService` | `ElanRegistry\Transfer` | Sends transfer request/response/admin/previous-owner notification emails with injectable DB and mailer dependencies (v2.25.3; unit-testable without a live DB or email server) |
 | `LocationGeocoder` | — | Backend geocoding via `ElanRegistryOwner::geocodeAddress()` |
 | `BackupManager` | — (global, in `admin/` directory) | Database backup creation and management |
-| `EnhancedSchemaManager` | — (global, in `admin/` directory) | Database schema inspection and migration |
 
 ### Exception Handling
 
