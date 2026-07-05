@@ -148,8 +148,7 @@ different access levels and serving mechanisms:
 │   ├── CAR_TRANSFER_ADMIN_GUIDE.md
 │   ├── CAR_TRANSFER_ADMIN_QUICK_REFERENCE.md
 │   ├── CAR_TRANSFER_TROUBLESHOOTING.md
-│   ├── EMAIL_STYLING_GUIDELINES.md
-│   └── SPAM_CLEANUP_SYSTEM.md
+│   └── EMAIL_STYLING_GUIDELINES.md
 ├── /stories/               # Car history stories (markdown, no index)
 │   ├── /assets/            # PDF files for stories section
 │   └── *.md files
