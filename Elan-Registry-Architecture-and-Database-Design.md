@@ -1,6 +1,6 @@
 # Elan Registry: Architecture and Database Design
 
-**Last Updated:** 2026-06-25 (v2.25.0)
+**Last Updated:** 2026-07-01 (v2.25.3)
 
 ## Overview
 
@@ -49,20 +49,52 @@ Main application functionality organized by feature:
 
 ```text
 /app/
-├── /cars/               # Car registry management
-│   ├── index.php       # List all cars (public)
-│   ├── detail.php      # Single car detail view (public)
-│   ├── form.php        # Add/edit car form (authenticated)
-│   ├── delete.php      # Delete car action (authenticated)
-│   ├── factory.php     # Production Records reference (public)
-│   └── /ajax/          # AJAX endpoints for car operations
+├── /api/               # All AJAX/JSON endpoints, organized by resource (v2.25.3)
+│   ├── /cars/          # Car CRUD, validation, history, models, transfers
+│   │   ├── chassis-availability.php  # Chassis duplicate check
+│   │   ├── chassis-lookup.php        # Chassis-to-car-ID lookup
+│   │   ├── chassis-validate.php      # Full chassis format validation
+│   │   ├── factory-list.php          # Factory records DataTable
+│   │   ├── history.php               # Car ownership history
+│   │   ├── list.php                  # Car listing DataTable
+│   │   ├── models.php                # Model options by year
+│   │   ├── save.php                  # Car save/update handler
+│   │   └── transfer-request.php      # Ownership transfer request
+│   ├── /contact/       # Contact form endpoints (auth-required; in $path)
+│   │   ├── send-feedback.php         # Feedback form handler
+│   │   └── send-owner-email.php      # Owner-to-owner email handler
+│   ├── /shared/        # Public endpoints (no securePage(); not in $path)
+│   │   ├── location-reverse.php      # Reverse geocoding via Nominatim
+│   │   ├── location-search.php       # Location search via Nominatim/Photon
+│   │   └── statistics.php            # Registry statistics data
+│   └── /admin/         # Admin-only settings endpoint (no securePage(); not in $path)
+│       └── process-settings.php      # Admin settings save (level 2 auth guard)
+├── /views/             # Reusable view partials (v2.25.3)
+│   ├── /cars/          # Car page UI partials
+│   │   ├── _car_hero_actions.php     # Car detail hero action buttons
+│   │   ├── _factory_data_card.php    # Factory data card
+│   │   └── _vehicle_info_card.php    # Vehicle info card
+│   └── /email/         # App-domain transactional email templates
+│       ├── _admin_to_owner.php
+│       ├── _feedback.php
+│       ├── _member_to_owner.php
+│       ├── _transfer_admin.php
+│       ├── _transfer_previous_owner.php
+│       ├── _transfer_request.php
+│       └── _transfer_response.php
+├── /cars/              # Car registry management
+│   ├── index.php       # List all cars (public); emits NEW_CAR_IDS for badge rendering
+│   ├── details.php     # Single car detail view (public)
+│   ├── edit.php        # Add/edit car form (authenticated)
+│   └── factory.php     # Production Records reference (public)
 ├── /reports/           # Analytics and statistics
-│   └── statistics.php  # Registry statistics dashboard (public)
+│   └── statistics.php  # Registry statistics dashboard page (public)
 ├── /admin/             # Admin pages and maintenance interface
-│   ├── manage-consolidated.php  # Main admin dashboard (car/owner mgmt)
-│   ├── manage-maintenance.php    # Maintenance portal (health, backups, etc)
-│   ├── /scripts/        # Administrative scripts (one-time + repeatable)
-│   │   ├── /fix/        # One-time migration and fix scripts
+│   ├── index.php              # Admin Dashboard: car and owner management (v2.25.3)
+│   ├── maintenance.php        # Maintenance portal: health, backups, settings (v2.25.3)
+│   ├── design-system.php      # Design System: CSS token reference (v2.25.3)
+│   ├── /scripts/       # Administrative scripts (one-time + repeatable)
+│   │   ├── /fix/       # One-time migration and fix scripts
 │   │   │   ├── _TEMPLATE_Fix-Script.php
 │   │   │   ├── _ARCHIVE/  # Archived/completed scripts
 │   │   │   └── README.md
@@ -70,22 +102,22 @@ Main application functionality organized by feature:
 │   │       ├── 21-Fix-Page-Permissions.php
 │   │       ├── 24-Regenerate-Optimized-Thumbnails.php
 │   │       └── .htaccess
-│   ├── /includes/       # Admin tab content and modal templates
-│   │   ├── tab-car_mgmt.php        # Car/owner relationships (consolidated)
+│   ├── /includes/      # Admin tab content and modal templates
+│   │   ├── tab-car_mgmt.php        # Car/owner relationships
 │   │   ├── tab-manage_cars.php     # Manage cars interface
 │   │   ├── tab-owner_mgmt.php      # Manage owners interface
-│   │   ├── tab-health.php          # System health monitoring [NEW v2.20]
-│   │   ├── tab-maintenance.php     # Maintenance scripts portal [NEW]
+│   │   ├── tab-health.php          # System health monitoring
+│   │   ├── tab-maintenance.php     # Maintenance scripts portal
 │   │   ├── tab-settings.php        # Configuration settings
-│   │   ├── confirmation-modal.php  # Confirmation dialog [NEW v2.20]
-│   │   ├── input-modal.php         # Input prompt dialog [NEW v2.20]
+│   │   ├── confirmation-modal.php  # Confirmation dialog
+│   │   ├── input-modal.php         # Input prompt dialog
 │   │   └── *.php (other includes)
-│   ├── /assets/         # Admin page assets (CSS, JS, images)
-│   └── /verify/         # Car verification workflow
-├── /contact/           # Feedback and contact forms
-│   └── index.php       # Contact form (authenticated)
-└── /ajax/              # General-purpose AJAX endpoints
-    └── *.php           # Feature-specific endpoints
+│   ├── /assets/        # Admin page assets (CSS, JS, images)
+│   └── /verify/        # Car verification workflow
+├── /contact/           # Feedback and contact form pages
+│   ├── index.php       # Feedback form (authenticated)
+│   └── owner.php       # Owner contact form (authenticated)
+└── /assets/            # First-party JS/CSS source and minified output
 ```
 
 ### /docs/ — Documentation System
@@ -116,7 +148,8 @@ different access levels and serving mechanisms:
 │   ├── CAR_TRANSFER_ADMIN_GUIDE.md
 │   ├── CAR_TRANSFER_ADMIN_QUICK_REFERENCE.md
 │   ├── CAR_TRANSFER_TROUBLESHOOTING.md
-│   └── EMAIL_STYLING_GUIDELINES.md
+│   ├── EMAIL_STYLING_GUIDELINES.md
+│   └── SPAM_CLEANUP_SYSTEM.md
 ├── /stories/               # Car history stories (markdown, no index)
 │   ├── /assets/            # PDF files for stories section
 │   └── *.md files
@@ -159,7 +192,7 @@ different access levels and serving mechanisms:
 - Native PHP pages (not markdown)
 - Public access
 - Includes: identification guides, chassis validation, paint colors, technical articles
-- Related to `/app/owner/cars/factory.php` (Production Records)
+- Related to `/app/cars/factory.php` (Production Records)
 
 **Admin** (`/docs/admin/`)
 
@@ -181,7 +214,6 @@ The documentation system uses two main viewer pages:
 
 1. **`guide-viewer.php`** — Renders markdown documents with authentication checks
    - Serves: `/docs/guides/` and `/docs/admin/`
-   - Uses `DocumentConfig` class for metadata and access control
    - Handles breadcrumbs, titles, and styling
 
 2. **`pdf-viewer.php`** — Embeds PDF documents
@@ -189,18 +221,7 @@ The documentation system uses two main viewer pages:
    - Maps legacy `/docs/assets/` URLs to new locations
    - Provides PDF.js viewer with controls
 
-#### DocumentConfig Class
-
-The `DocumentConfig` class (`/usersc/classes/DocumentConfig.php`) centralizes
-documentation configuration:
-
-```php
-DocumentConfig::getCategories() // Returns 'guides' and 'admin' with paths
-DocumentConfig::getDocumentInfo() // Returns document metadata
-```
-
-Note: The `reference` section uses standalone PHP pages and does not use
-DocumentConfig routing.
+Note: The `reference` section uses standalone PHP pages for native rendering.
 
 #### URL Redirects
 
@@ -212,14 +233,26 @@ Contains all custom classes, helpers, plugins, and template overrides:
 
 ```text
 /usersc/
+├── account.php           # Full-page account/profile override (v2.25.1)
 ├── /classes/              # Custom application classes
 │   ├── Car.php           # Car registry entity
 │   ├── ElanRegistryOwner.php   # Owner profile entity
 │   ├── ApiResponse.php   # Standardized API response format
-│   ├── DocumentConfig.php   # Documentation metadata and routing
 │   ├── LocationService.php   # OpenStreetMap integration
-│   ├── Logger.php        # Application logging
 │   ├── LogCategories.php   # Log category constants
+│   ├── OwnerView.php     # Static owner display utilities (v2.25.1)
+│   ├── CarView.php       # Car photo carousel and display utilities
+│   ├── /Car/                 # Car subsystem classes
+│   │   ├── CarShowcaseService.php   # Homepage showcase pool builder (v2.25.1)
+│   │   ├── CarAdministrationService.php
+│   │   ├── CarDataTablesService.php
+│   │   ├── CarImageProcessor.php
+│   │   ├── CarRepository.php
+│   │   └── FactoryDataFormatter.php
+│   ├── /Transfer/            # Transfer workflow services (v2.25.3)
+│   │   └── TransferEmailService.php  # Transfer email notifications with injectable deps
+│   ├── /Exceptions/          # Typed exception hierarchy (24 classes)
+│   │   └── ...               # CarNotFoundException, ImageProcessingException, etc.
 │   └── ...
 ├── /plugins/             # UserSpice plugins (Brevo email, etc.)
 ├── /templates/           # Template overrides and customizations
@@ -228,11 +261,62 @@ Contains all custom classes, helpers, plugins, and template overrides:
 ├── /js/                  # Self-hosted third-party JS libraries
 ├── /css/                 # Self-hosted third-party CSS libraries
 ├── /includes/            # Include files and helpers
-│   ├── server_globals.php   # Validated $_SERVER globals
-│   ├── init.php           # Core initialization
-│   └── ...
-└── /customization/       # Framework hooks and customizations
+│   ├── server_globals.php    # Validated $_SERVER globals
+│   ├── elanregistry_prep.php # Per-page initialization
+│   ├── footer.php            # Footer includes (JS injection point)
+│   └── rate_limits.php       # Rate limiting helpers
+└── /views/               # UserSpice framework views only (v2.25.3)
+    ├── _email_template_*.php  # Framework account email templates
+    ├── _forgot_password*.php  # Password reset views
+    └── _join.php             # Registration view
 ```
+
+> **v2.25.3:** App-domain email templates moved to `app/views/email/`. Car page
+> partials (`_vehicle_info_card.php`, `_factory_data_card.php`, `_car_hero_actions.php`)
+> moved to `app/views/cars/`. `usersc/views/` and `usersc/includes/partials/` now
+> contain only UserSpice framework files.
+
+### app/api/ — AJAX JSON Endpoints (v2.25.3)
+
+All AJAX endpoints live under `app/api/`, organised by resource. Every endpoint
+returns Pattern A JSON via `ApiResponse` (see [ADR-004](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-004-standardize-api-architecture-pattern-a-responses.md)).
+
+```mermaid
+graph TD
+    api["app/api/"]
+    api --> cars["cars/<br>car CRUD & lookup"]
+    api --> contact["contact/<br>contact forms (auth-required)"]
+    api --> shared["shared/<br>public endpoints"]
+    api --> admin["admin/<br>admin-only"]
+
+    cars --> cars_list["list.php<br>DataTables"]
+    cars --> cars_save["save.php<br>create/update"]
+    cars --> cars_history["history.php"]
+    cars --> cars_models["models.php"]
+    cars --> cars_factory["factory-list.php"]
+    cars --> cars_chassisA["chassis-lookup.php"]
+    cars --> cars_chassisB["chassis-validate.php"]
+    cars --> cars_chassisC["chassis-availability.php"]
+    cars --> cars_transfer["transfer-request.php"]
+
+    contact --> contact_fb["send-feedback.php<br>(calls securePage)"]
+    contact --> contact_owner["send-owner-email.php<br>(calls securePage)"]
+
+    shared --> shared_stats["statistics.php"]
+    shared --> shared_locR["location-reverse.php"]
+    shared --> shared_locS["location-search.php"]
+
+    admin --> admin_settings["process-settings.php<br>(admin-only, level 2)"]
+
+    style contact_fb fill:#e8f4f8
+    style contact_owner fill:#e8f4f8
+    style admin_settings fill:#fce8e8
+```
+
+Only `app/api/contact/` is registered in `z_us_root.php`'s `$path` array —
+both contact endpoints call `securePage()`. All other `app/api/*` endpoints
+authenticate inline (or are public in the case of `shared/`) and must NOT
+call `securePage()`.
 
 ### /users/ — UserSpice Framework (Read-Only)
 
@@ -247,13 +331,13 @@ Key framework locations:
 
 ---
 
-## Admin Panel Architecture (v2.20.0)
+## Admin Panel Architecture (v2.20.0, renamed v2.25.3)
 
-The admin interface has been split into two focused portals:
+The admin interface consists of three pages under `app/admin/`:
 
-### Registry Management (`manage-consolidated.php`)
+### Admin Dashboard (`index.php`) [renamed v2.25.3]
 
-**Purpose:** Day-to-day car and owner administration.
+Previously `manage-consolidated.php`. **Purpose:** Day-to-day car and owner administration.
 
 **Access:** Admin authentication required via UserSpice permission system.
 
@@ -267,26 +351,25 @@ The admin interface has been split into two focused portals:
 **Includes:**
 
 - `tab-car_mgmt.php` — Car/owner relationship interface
-- `tab-manage_cars.php` — Car management interface (86 KB)
-- `tab-owner_mgmt.php` — Owner management interface (57 KB)
+- `tab-manage_cars.php` — Car management interface
+- `tab-owner_mgmt.php` — Owner management interface
 - Plus supporting include files for form processing
 
-### Registry Maintenance (`manage-maintenance.php`) [NEW v2.20.0]
+### Maintenance Portal (`maintenance.php`) [renamed v2.25.3]
 
-**Purpose:** System maintenance, monitoring, backups, and configuration.
+Previously `manage-maintenance.php`. **Purpose:** System maintenance, monitoring, backups, and configuration.
 
 **Access:** Admin authentication required via UserSpice permission system.
 
 **Tabs:**
 
-- **Health** (`tab-health.php`) [NEW] — Read-only system health monitoring
+- **Health** (`tab-health.php`) — Read-only system health monitoring
   - Database status and statistics
   - Backup storage monitoring
   - Pending migration scripts list (from `/app/admin/scripts/fix/`)
   - All data is read-only; no state changes
 
-- **Maintenance** (`tab-maintenance.php`) [NEW] — Maintenance and backup
-  operations
+- **Maintenance** (`tab-maintenance.php`) — Maintenance and backup operations
   - One-time fix scripts (from `/app/admin/scripts/fix/`)
   - Repeatable maintenance tasks (from `/app/admin/scripts/maintenance/`)
   - Database backup/restore operations
@@ -303,8 +386,13 @@ The admin interface has been split into two focused portals:
 - `tab-health.php` — System health monitoring
 - `tab-maintenance.php` — Maintenance scripts portal
 - `tab-settings.php` — Configuration management
-- `confirmation-modal.php` [NEW] — Confirmation dialog for destructive operations
-- `input-modal.php` [NEW] — Input prompt dialog for backup naming
+- `confirmation-modal.php` — Confirmation dialog for destructive operations
+- `input-modal.php` — Input prompt dialog for backup naming
+
+### Design System (`design-system.php`) [renamed v2.25.3]
+
+Previously `color-preview.php`. **Purpose:** Living CSS token reference showing all `--er-*` design tokens.
+Accessible to Editor-level users and above. Linked from admin navigation.
 
 ### Administrative Scripts (v2.20.0)
 
@@ -393,16 +481,16 @@ template. It is the only project-tracked file in the `customizer/` directory.
 ### Top-Level Menu Items (6 items)
 
 1. **List Cars** — Public car listing
-   - `app/owner/cars/index.php`
+   - `app/cars/index.php`
 
 2. **Statistics** — Registry statistics
-   - `app/owner/reports/statistics.php`
+   - `app/reports/statistics.php`
 
 3. **Reference** (dropdown) — Technical reference with 5 sub-items
    - Reference Library (`docs/reference/index.php`)
    - Identification Guide (`docs/reference/identification-guide.php`)
    - Chassis Validation (`docs/reference/chassis-validation.php`)
-   - Production Records (`app/owner/cars/factory.php`)
+   - Production Records (`app/cars/factory.php`)
    - Paint Colors (`docs/reference/paint-colors.php`)
 
 4. **Car Stories** — Car history narratives
@@ -412,8 +500,8 @@ template. It is the only project-tracked file in the `customizer/` directory.
    - `docs/guides/index.php`
 
 6. **Account Dropdown** (when logged in)
-   - Account settings (`users/account.php`)
-   - Feedback (`app/owner/contact/index.php`)
+   - Account page (`usersc/account.php`) [full-page override since v2.25.1]
+   - Feedback (`app/contact/index.php`)
    - Logout (`users/logout.php`)
 
 ### Navigation Changes from Previous Version
@@ -450,6 +538,84 @@ management, transaction tracking, and audit logs.
 **Audit Trail:** Automatic capture via database triggers on cars table. See
 `docs/development/DATABASE.md` for complete schema.
 
+**Entity Relationship Diagram:**
+
+```mermaid
+erDiagram
+    cars {
+        int id PK
+        int user_id FK
+        string chassis
+        int year
+        string series
+        string variant
+        string type
+        string color
+        string image
+        tinyint chassis_override
+        datetime ctime
+        datetime mtime
+    }
+    users {
+        int id PK
+        string username
+        string email
+        string password
+    }
+    profiles {
+        int id PK
+        int user_id FK
+        string fname
+        string lname
+        string city
+        string state
+        string country
+        float lat
+        float lon
+        string website
+    }
+    car_user {
+        int id PK
+        int car_id FK
+        int user_id FK
+        string role
+        date purchasedate
+        date solddate
+    }
+    cars_hist {
+        int id PK
+        int car_id FK
+        string action
+        datetime changed_at
+    }
+    car_user_hist {
+        int id PK
+        int car_id FK
+        int user_id FK
+        string action
+        datetime changed_at
+    }
+    notifications {
+        int id PK
+        int user_id FK
+        string message
+        tinyint is_read
+        datetime created_at
+    }
+    fix_script_runs {
+        int id PK
+        string script_name
+        datetime run_at
+        tinyint success
+    }
+    cars ||--o{ car_user : "owned by"
+    users ||--o{ car_user : "owns"
+    users ||--|| profiles : "has profile"
+    cars ||--o{ cars_hist : "audited by"
+    car_user ||--o{ car_user_hist : "audited by"
+    users ||--o{ notifications : "receives"
+```
+
 ### Performance Optimization
 
 **Data Denormalization:** Owner information (name, email, etc.) is cached in the
@@ -461,66 +627,148 @@ OpenStreetMap API responses.
 
 ---
 
+## Key User Flows
+
+### Car Registration Sequence
+
+```mermaid
+sequenceDiagram
+    actor Owner
+    participant Browser
+    participant edit.php as app/cars/edit.php
+    participant action as app/api/cars/save.php
+    participant DB as MySQL
+
+    Owner->>Browser: Navigate to Add Car
+    Browser->>edit.php: GET (authenticated)
+    edit.php->>DB: Load year/model options
+    DB-->>edit.php: Options data
+    edit.php-->>Browser: Render form
+
+    Owner->>Browser: Fill form, upload photos
+    Browser->>action: POST via ElanRegistryAPI
+    action->>action: Validate CSRF token
+    action->>action: CarValidator::validate()
+    action->>DB: INSERT INTO cars
+    DB-->>action: New car ID
+    action->>DB: INSERT INTO car_user
+    action-->>Browser: ApiResponse {success, car_id}
+    Browser-->>Owner: Redirect to car details
+```
+
+---
+
 ## Security Architecture
 
 The system employs **defense in depth** with multiple overlapping security layers:
 
-1. **Authentication & Sessions**
-   - UserSpice 6 framework handles user authentication
-   - Session-based with secure cookie flags
-   - Password hashing via PHP's `password_*` functions
+### Authentication & Sessions
 
-2. **Authorization**
-   - `securePage($php_self)` check on protected pages
-   - Role-based menu visibility (admin, users, public)
-   - Admin panel requires `checkMenu(2, $userId)` permission
-   - Admin scripts require UserSpice authentication via `.htaccess`
+**User Authentication Flow:**
 
-3. **Input Validation & Encoding** (v2.23.0+)
-   - All user input validated and sanitized
-   - Prepared statements for all SQL queries
-   - White-list input validation where possible
-   - **Encode-at-output pattern**: text fields stored raw via
-     `ElanRegistry\Input::raw()` and escaped with
-     `htmlspecialchars($v, ENT_QUOTES, 'UTF-8')` at the render layer only.
-     Never use UserSpice's `\Input::get()` for values destined for storage —
-     it applies `htmlspecialchars()` before returning, which causes
-     double-encoding on display. See
-     `docs/development/CODING_STANDARDS.md` for field coverage.
+```mermaid
+flowchart TD
+    A[Request arrives] --> B{securePage called?}
+    B -- No --> C[Public page — render directly]
+    B -- Yes --> D{User session valid?}
+    D -- No --> E[Redirect to login]
+    E --> F[UserSpice login.php]
+    F --> G{Credentials valid?}
+    G -- No --> H[Show error, retry]
+    G -- Yes --> I[Create session]
+    I --> J[Redirect back to page]
+    D -- Yes --> K{Admin page?}
+    K -- No --> L[Render page]
+    K -- Yes --> M{checkMenu permission?}
+    M -- No --> N[403 / die]
+    M -- Yes --> L
+```
 
-4. **CSRF Protection**
-   - CSRF tokens on all forms
-   - Token validation via UserSpice framework
-   - Token generation in both main admin pages
-   - Fix scripts require POST + CSRF token to execute (as of v2.25.0)
+**Details:**
 
-5. **Security Headers**
-   - Content Security Policy (CSP) with script/style allowlist
-   - HSTS for HTTPS enforcement
-   - X-Frame-Options to prevent clickjacking
-   - X-Content-Type-Options: nosniff
-   - See `docs/development/adr/ADR-007-Content-Security-Policy.md`
+- **Authentication & Sessions**
+  - UserSpice 6 framework handles user authentication
+  - Session-based with secure cookie flags
+  - Password hashing via PHP's `password_*` functions
 
-6. **HTTPS & CDN**
-   - Cloudflare edge caching with automatic HTTPS
-   - Server certificate management via Let's Encrypt
-   - Global CDN distribution (US, EU, AU)
+- **Authorization**
+  - `securePage($php_self)` check on protected pages
+  - Role-based menu visibility (admin, users, public)
+  - Admin panel requires `checkMenu(2, $userId)` permission
+  - Admin scripts require UserSpice authentication via `.htaccess`
 
-7. **Directory Protection**
-   - `.htaccess` rules prevent direct file browsing
-   - Admin scripts require authentication
-   - `/docs/assets/` protected from directory listing
-   - Environment files protected from access
+- **Input Validation & Encoding** (v2.23.0+)
+  - All user input validated and sanitized
+  - Prepared statements for all SQL queries
+  - White-list input validation where possible
+  - **Encode-at-output pattern**: text fields stored raw via
+    `ElanRegistry\Input::raw()` and escaped with
+    `htmlspecialchars($v, ENT_QUOTES, 'UTF-8')` at the render layer only.
+    Never use UserSpice's `\Input::get()` for values destined for storage —
+    it applies `htmlspecialchars()` before returning, which causes
+    double-encoding on display. See
+    `docs/development/CODING_STANDARDS.md` for field coverage.
 
-8. **Audit Logging**
-   - Application-level logging via Logger class (90+ categories)
-   - Database-level audit via triggers on sensitive tables
-   - Email transmission logged for compliance
-   - Admin script runs logged in `fix_script_runs` table
+- **CSRF Protection**
+  - CSRF tokens on all forms
+  - Token validation via UserSpice framework
+  - Token generation in both main admin pages
+  - Fix scripts require POST + CSRF token to execute (as of v2.25.0)
+
+- **Security Headers**
+  - Content Security Policy (CSP) with script/style allowlist
+  - HSTS for HTTPS enforcement
+  - X-Frame-Options to prevent clickjacking
+  - X-Content-Type-Options: nosniff
+  - See `docs/development/adr/ADR-007-Content-Security-Policy.md`
+
+- **HTTPS & CDN**
+  - Cloudflare edge caching with automatic HTTPS
+  - Server certificate management via Let's Encrypt
+  - Global CDN distribution (US, EU, AU)
+
+- **Directory Protection**
+  - `.htaccess` rules prevent direct file browsing
+  - Admin scripts require authentication
+  - `/docs/assets/` protected from directory listing
+  - Environment files protected from access
+
+- **Audit Logging**
+  - Application-level logging via LogCategories constants (90+ categories)
+  - Database-level audit via triggers on sensitive tables
+  - Email transmission logged for compliance
+  - Admin script runs logged in `fix_script_runs` table
 
 ---
 
 ## Key Integration Points
+
+### Request & Response Data Flow
+
+**Typical PHP Read Path:**
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Browser
+    participant PHP as PHP Page
+    participant US as UserSpice Framework
+    participant DB as MySQL
+    participant CF as Cloudflare CDN
+
+    User->>CF: HTTP GET request
+    CF-->>Browser: Cached response (if hit)
+    CF->>PHP: Forward (if miss)
+    PHP->>US: require init.php
+    US->>DB: Validate session
+    DB-->>US: Session data
+    PHP->>PHP: securePage() check
+    PHP->>DB: Query data
+    DB-->>PHP: Result set
+    PHP->>PHP: Render HTML (htmlspecialchars at output)
+    PHP-->>CF: HTML response
+    CF-->>Browser: HTML response (cache for next request)
+```
 
 ### Page Security
 
@@ -546,20 +794,29 @@ for details.
 
 ### Adding New PHP Directories
 
-When adding a new PHP directory (e.g., `/app/new-feature/`), update the `$path`
-array in `/z_us_root.php` to register it with UserSpice:
+Only add a directory to the `$path` array in `/z_us_root.php` when it contains
+files that call `securePage()`. Pure API endpoints, action handlers, and view
+partials that do **not** call `securePage()` are **not** added.
 
 ```php
+// Current $path after v2.25.3 (abridged):
 $path = [
-    'app',
-    'app/owner',
-    'app/owner/cars',
-    'app/owner/reports',
-    'app/owner/contact',
-    'app/admin',
-    'app/new-feature',  // Add new directory here
+    '',
+    'users/', 'usersc/', 'app/', 'app/cars/',
+    'app/contact/',
+    'app/api/contact/',    // ← in $path because send-*.php call securePage()
+    // app/api/cars/, app/api/shared/, app/api/admin/ are NOT here
+    'app/reports/', 'app/admin/', 'app/admin/includes/',
+    'app/admin/includes/system/', 'app/admin/scripts/fix/',
+    'app/admin/scripts/maintenance/', 'app/admin/verify/',
+    'docs/', 'docs/guides/', 'docs/reference/', 'docs/stories/',
+    // ...story subdirs
 ];
 ```
+
+New pages that call `securePage()` → add their directory to `$path`. New API
+endpoints that only check `isLoggedIn()` or a permission level directly → do
+**not** add to `$path`.
 
 ### Database Operations
 
@@ -621,6 +878,10 @@ upstream. The **only** project-tracked file in this directory is
 `file_nav_custom.php`. To add header/nav content, edit that file. To inject
 footer content, use `usersc/includes/footer.php`.
 
+**Custom CSS Classes:**
+
+- `.er-badge-yellow` — High-contrast badge using `--er-accent` (Lotus Yellow #fff200) with `--er-on-accent` text; used for NEW car badges and other accent CTAs.
+
 ### Self-Hosted Frontend Libraries (v2.19.0+)
 
 All third-party JS/CSS libraries are source-controlled and versioned in:
@@ -654,6 +915,17 @@ Frontend dependency changes and CSP updates require updating ADRs:
 - `docs/development/adr/ADR-016-File-Based-Navigation.md`
 - `docs/development/adr/ADR-007-Content-Security-Policy.md`
 
+### Homepage Showcase (v2.25.1)
+
+The home page "Recent Additions" card cycles through up to 12 cars using `CarShowcaseService::buildShowcasePool($db)`:
+
+- **Pool**: 6 most recently added cars with valid images + 6 random older cars, shuffled
+- **NEW badge**: Cars added within 90 days OR among the 5 most recently registered (`CarShowcaseService::getNewCarIds($db)`)
+- **Rotation**: `car-showcase.js` fades between slides every 5 seconds; respects `prefers-reduced-motion`
+- **Controls**: Prev/Next buttons reset the auto-rotate timer
+
+The car list page (`app/cars/index.php`) emits `NEW_CAR_IDS` as an inline JavaScript constant (populated by `getNewCarIds()`) for DataTables badge rendering.
+
 ---
 
 ## Application Classes
@@ -674,8 +946,25 @@ Key classes are documented in `docs/development/CLASSES.md`:
   field destined for storage.
 - **`CarValidator`** — Validates car form input; includes `chassis_override` field validation (coerces to 0 or 1 integer)
 - **`CarVerificationManager`** — Handles `markVerified()` and `markSold()` with overflow-date rejection
-- **`Logger`** — Application event logging
 - **`LogCategories`** — Logging category constants
+- **`OwnerView`** (v2.25.1, `usersc/classes/OwnerView.php`) — Static utility class
+  consolidating all owner display HTML. Methods: `displayName()`, `qualityBadgeClass()`,
+  `displayQualityBadge()`, `displayQualityProgressBar()`, `displayLocation()`,
+  `displayContactInfo()`, `displayMissingFields()`. Replaces ~200 lines of duplicated inline
+  HTML across 8 templates.
+- **`CarShowcaseService`** (v2.25.1, `usersc/classes/Car/CarShowcaseService.php`) — Builds
+  the cycling homepage showcase pool. `getNewCarIds($db)` returns IDs of cars added within
+  90 days or among the 5 most recently registered. `buildShowcasePool($db)` returns a
+  shuffled array of up to 12 cars (6 recent + 6 random) with valid images, each tagged
+  `is_new`.
+- **`CarView`** (`usersc/classes/CarView.php`) — Car photo carousel and display.
+  `displayCarousel($car, ?int $instanceId)` renders a Bootstrap carousel or single image;
+  `$instanceId` scopes carousel IDs to prevent DOM collisions when multiple cars appear on
+  one page (e.g., the account page).
+- **`TransferEmailService`** (v2.25.3, `usersc/classes/Transfer/TransferEmailService.php`) —
+  Encapsulates all ownership transfer email notifications (request received, approved,
+  rejected, admin copy). Accepts injectable DB and mailer dependencies so the notification
+  logic is unit-testable without a live database or email server.
 
 ---
 
@@ -813,6 +1102,9 @@ See `docs/development/CODING_STANDARDS.md` for complete standards.
 
 | Version | Date | Changes |
 | ------- | ---- | ------- |
+| 2.25.3 | 2026-07-01 | App/ directory reorganization Phase 1: all AJAX/JSON endpoints consolidated into `app/api/` (cars/, contact/, shared/, admin/); car page partials moved to `app/views/cars/`; app-domain email templates moved to `app/views/email/`; legacy `app/action/`, `app/cars/actions/`, `app/reports/api/` directories removed; contact form handlers rewritten as Pattern A JSON endpoints with inline success/error feedback; `TransferEmailService` class extracted with injectable dependencies; admin pages renamed (index.php, maintenance.php, design-system.php); design-system.php added to admin nav; admin settings migrated to `ElanRegistryAPI` + new `app/api/admin/process-settings.php` endpoint; car deletion and merge paths routed through `CarAdministrationService` and `CarRepository` |
+| 2.25.2 | 2026-06-29 | Security & correctness: rate limiting on owner-contact, feedback, and transfer endpoints (5/hr user, 10/hr IP); explicit `isLoggedIn()` guard on car-edit AJAX endpoint; GET fallback removed from schema-operations.php; `updateLocation()` DB WHERE form fixed; website URL validation no longer silently strips characters; quality score calculation centralized in `ElanRegistryOwner`; `load-owner-info.php` and `load-owner-profile.php` return correct HTTP 400/404 status codes |
+| 2.25.1 | 2026-06-28 | UI/UX improvements: cycling "Recent Additions" showcase on home page (fade carousel, NEW badges, prev/next navigation, 5s rotation, respects prefers-reduced-motion); NEW badge on recently added cars in car list (within 90 days or top 5 most recent); `OwnerView` class consolidates owner presentation across 8 templates (~200 lines eliminated); shared car detail partials (`_vehicle_info_card`, `_factory_data_card`, `car_hero_actions`; ~240 lines eliminated); full-page account override (`usersc/account.php` replaces hook pair); consistent Bootstrap inline validation on website URL field; admin chassis override indicator + filter; Playwright test suite restored (118 tests pass) |
 | 2.25.0 | 2026-06-25 | Security & data integrity: IDOR ownership checks on contact and car-edit endpoints; sender impersonation fix; car website server-side scheme validation; fix-script CSRF hardening; `Car::delete()` CSRF token now required; `chassis_override` column on `cars`/`cars_hist`; `car_user` audit triggers and indexes; overflow-date rejection in `markSold()`; duplicate `cars_hist` row on deletion removed |
 | 2.24.1 | 2026-06-23 | Guide rendering hotfix: replaced `league/commonmark` runtime rendering with static PHP pages; `guide-viewer.php` deleted; Transfer FAQ (`docs/guides/car-transfer-faq.php`) is the sole survivor; `MarkdownRenderer`, `DocumentConfig`, `DocumentationException` classes removed; `docs/admin/` section removed; `document-content.css` added for scoped guide typography |
 | 2.24.0 | 2026-06-22 | UX improvements: factory records context paragraph, paint colors page (larger swatches, filter tabs), statistics timeline charts moved above fold, add/edit car form UX fixes (native date pickers, premature validation icons), identification guide two-column card layout |
