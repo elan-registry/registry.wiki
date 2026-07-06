@@ -1,6 +1,6 @@
 # PHP Architecture and Class Design
 
-> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-05 | **Applies to**: v2.25.6+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 
@@ -42,6 +42,11 @@ classDiagram
         class ImageProcessingException
         class OwnerNotFoundException
         class LocationServiceException
+    }
+
+    namespace ElanRegistry_Transfer {
+        class TransferEmailService
+        class CarTransferRepository
     }
 
     namespace ElanRegistry_Reference {
@@ -298,6 +303,7 @@ class StatisticsDataService {
 | `CarModel` | `ElanRegistry\Reference` | Reference queries for `car_models` table |
 | `EmailTemplate` | — | Branded HTML email layout generation |
 | `TransferEmailService` | `ElanRegistry\Transfer` | Sends transfer request/response/admin/previous-owner notification emails with injectable DB and mailer dependencies (v2.25.3; unit-testable without a live DB or email server) |
+| `CarTransferRepository` | `ElanRegistry\Transfer` | Data-access layer for `car_transfer_requests` — consolidates all SQL for the transfer workflow into named methods (`findById`, `findPendingById`, `findPendingWithCarById`, `hasPendingForCar`, `create`, `updateStatus`, `getPendingWithCarAndUsers`, `getTodayStatusCounts`, `countPending`). Throws `\RuntimeException` on DB error; `updateStatus()` returns `false` when no row matched (TOCTOU) vs. throws on infrastructure failure. Injectable DB for unit testing (v2.25.6). |
 | `LocationGeocoder` | — | Backend geocoding via `ElanRegistryOwner::geocodeAddress()` |
 | `BackupManager` | — (global, in `admin/` directory) | Database backup creation and management |
 

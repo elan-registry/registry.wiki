@@ -1,6 +1,6 @@
 # Car Transfer System
 
-> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-05 | **Applies to**: v2.25.6+ | **UserSpice Version**: 6.x.x
 
 This page explains the car ownership transfer workflow in Elan Registry—how vehicles are transferred from one owner to another with built-in approval and audit mechanisms.
 
@@ -22,18 +22,14 @@ All transfer information is stored in the `car_transfer_requests` table:
 | Field | Type | Purpose |
 | ------- | ------ | --------- |
 | `id` | INT | Request unique identifier |
-| `status` | VARCHAR | Current state (pending, completed, denied) |
-| `requesting_user_id` | INT | FK to users.id (who requested the transfer) |
-| `car_id` | INT | FK to cars.id (which car is being transferred) |
-| `security_token` | VARCHAR | Unique validation token for current owner |
-| `token_expires_at` | DATETIME | When token expires (security window) |
-| `submitted_data` | JSON | Snapshot of car data submitted with request |
+| `existing_car_id` | INT | FK to cars.id (which car is being transferred) |
+| `requested_by_user_id` | INT | FK to users.id (who requested the transfer) |
+| `status` | VARCHAR | Current state (`pending`, `completed`, `denied`, `expired`) |
+| `expires_at` | DATETIME | When the pending request expires |
+| `completed_date` | DATETIME | Timestamp set when status moves to a terminal state |
+| `request_date` | DATETIME | When request was submitted |
+| `submitted_comments` | TEXT | Comments submitted with the transfer request |
 | `admin_notes` | TEXT | Optional administrator comments |
-| `denial_reason` | TEXT | Why transfer was denied (if denied) |
-| `created_at` | DATETIME | When request was submitted |
-| `updated_at` | DATETIME | Last modification time |
-| `approved_at` | DATETIME | When approved (null if pending/denied) |
-| `denied_at` | DATETIME | When denied (null if pending/completed) |
 
 ### Submitted Data JSON Structure
 
@@ -60,23 +56,25 @@ The `status` field tracks transfer progression through three states:
 
 | Status | Initial? | Final? | Meaning | Valid Transitions |
 | -------- | ---------- | -------- | --------- | ------------------- |
-| `pending` | Yes | No | Awaiting current owner approval | → completed, → denied |
+| `pending` | Yes | No | Awaiting current owner approval | → completed, → denied, → expired |
 | `completed` | No | Yes | Transfer approved and executed | (none—terminal state) |
 | `denied` | No | Yes | Transfer rejected by owner or admin | (none—terminal state) |
+| `expired` | No | Yes | Pending request passed its `expires_at` without action | (none—terminal state) |
 
 ### State Machine Rules
 
 - **All transfers start as `pending`** when the requesting user submits the form
-- **Only one transition per request**: Once a request reaches `completed` or `denied`, it cannot change
+- **Only one transition per request**: Once a request reaches `completed`, `denied`, or `expired`, it cannot change
 - **Terminal states are immutable**: Historical records must never be modified for audit compliance
 - **No backward transitions**: A completed transfer cannot be returned to pending
+- **Active pending** is `status = 'pending' AND expires_at > NOW()` — expired-but-not-yet-transitioned records are excluded from admin lists and duplicate-request checks
 
 ### Database Constraint
 
 ```sql
 -- Enforce state machine rules
 CONSTRAINT check_transfer_status_valid
-CHECK (status IN ('pending', 'completed', 'denied'))
+CHECK (status IN ('pending', 'completed', 'denied', 'expired'))
 ```
 
 ## Transfer Workflow: Four Steps
@@ -662,6 +660,60 @@ sequenceDiagram
 Tests substitute a DB spy for `DB` and a null callable for `Mailer` — the
 service call still returns success/failure without any live infrastructure.
 
+## Data Access — CarTransferRepository
+
+All SQL for `car_transfer_requests` is consolidated in `ElanRegistry\Transfer\CarTransferRepository` (v2.25.6, issue #1062). Callers no longer write raw `$db->query()` calls against this table — they call named repository methods.
+
+**Location:** `usersc/classes/Transfer/CarTransferRepository.php`
+
+**Constructor — injectable DB:**
+
+```php
+$repo = new CarTransferRepository(DB::getInstance());
+// or, in tests:
+$repo = new CarTransferRepository($mockDb);
+```
+
+**Read methods:**
+
+| Method | Returns | When to use |
+| --- | --- | --- |
+| `findById(int $id)` | `?object` | Load any request by ID (admin detail view) |
+| `findPendingById(int $id)` | `?object` | Fast check before approve/deny: only returns `id` + `requested_by_user_id` |
+| `findPendingWithCarById(int $id)` | `?object` | Full row + car join for approve/deny handlers |
+| `hasPendingForCar(int $carId, int $userId)` | `bool` | Prevent duplicate submission — checks active pending only (`expires_at > NOW()`) |
+| `getPendingWithCarAndUsers()` | `array` | Admin queue: all active pending requests joined to car + owner + requester |
+| `getTodayStatusCounts()` | `array` | Admin dashboard: today's completed/denied counts grouped by status |
+| `countPending()` | `int` | Admin header badge: count of active pending requests |
+
+**Write methods:**
+
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `create(array $fields)` | `int` (new ID > 0) | Throws if insert fails or returns no ID |
+| `updateStatus(int $id, string $status, string $adminNotes)` | `bool` | `true` = row updated; `false` = no row matched (another admin acted first — TOCTOU). Terminal statuses also stamp `completed_date = NOW()`. Throws `\InvalidArgumentException` for invalid status string, `\RuntimeException` on DB error. |
+
+**Error contract:**
+
+Every method throws `\RuntimeException` on a DB error. This is fail-closed: callers cannot silently pass when the database is unavailable. `updateStatus()` distinguishes TOCTOU (returns `false`) from infrastructure failure (throws) — callers can show a specific "already processed" message without catching a generic exception.
+
+**"Active pending" vs. `findPending*`:**
+
+`hasPendingForCar()`, `getPendingWithCarAndUsers()`, and `countPending()` all apply `expires_at > NOW()` to exclude requests that have passed their expiry window. `findPendingById()` and `findPendingWithCarById()` filter only on `status = 'pending'` — they can return stale (past-expiry) rows. Use the appropriate method based on context: active-pending checks vs. direct-ID lookups where the caller controls which ID is submitted.
+
+**Callers (v2.25.6):**
+
+- `app/api/cars/transfer-request.php` — create request
+- `app/api/cars/process-transfer-approve.php` — approve via `updateStatus()`
+- `app/api/cars/process-transfer-deny.php` — deny via `updateStatus()`
+- `usersc/includes/tab-car_mgmt.php` — admin transfer queue
+- `app/admin/index.php` — admin dashboard badge
+- `ElanRegistry\Transfer\TransferEmailService` — reads car/owner rows for email generation
+
+**Tests:** `tests/integration/transfer/CarTransferRepositoryTest.php` (8 integration tests against real DB)
+
+---
+
 ## Security Considerations
 
 ### Token Security
@@ -727,7 +779,7 @@ All transfer events are recorded in the System Logs view for audit compliance:
 
 ---
 
-**Last Updated**: 2026-02-03
+**Last Updated**: 2026-07-05
 **Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.x.x
 
