@@ -148,7 +148,7 @@ class Car {
 | --- | --- |
 | `Car\CarValidator` | Field validation and input sanitization |
 | `Car\CarImageProcessor` | Image encoding, decoding, resizing, and storage |
-| `Car\CarRepository` | Database operations (CRUD, factory info, history) |
+| `Car\CarRepository` | Database operations (CRUD, factory info, history); supports nested transactions via `$transactionOwner` flag (v2.25.7) |
 | `Car\CarVerificationManager` | Email verification and status management |
 | `Car\CarAdministrationService` | Admin operations (delete, transfer, merge) |
 | `Car\CarDataTablesService` | Server-side DataTables processing for cars and factory tables |
@@ -281,15 +281,22 @@ class LocationService {
 - **Caching**: 5-minute server-side cache
 - **Returns**: `{city, state, country, lat, lon}`
 
-### StatisticsDataService.php — Analytics Data
+### StatisticsDataService.php — Analytics Data Aggregation (v2.25.7)
+
+Service class that consolidates all statistics query logic, moved from inline queries in `app/owner/reports/statistics.php`:
 
 ```php
 class StatisticsDataService {
     public function getCountryData(): array;
     public function getCountryDistribution(): array;    // Top 15 countries
     public function getUSStateDistribution(): array;    // Top 10 US states
+    private function executeQuery(string $query): array;  // DB error detection helper
 }
 ```
+
+**Purpose**: Centralizes statistics aggregation, provides database error handling via `executeQuery()` helper which catches and detects UserSpice DB errors.
+
+**Used by**: `app/api/shared/statistics.php` endpoint for registry analytics dashboard.
 
 ### Other Classes
 
@@ -305,6 +312,7 @@ class StatisticsDataService {
 | `TransferEmailService` | `ElanRegistry\Transfer` | Sends transfer request/response/admin/previous-owner notification emails with injectable DB and mailer dependencies (v2.25.3; unit-testable without a live DB or email server) |
 | `CarTransferRepository` | `ElanRegistry\Transfer` | Data-access layer for `car_transfer_requests` — consolidates all SQL for the transfer workflow into named methods (`findById`, `findPendingById`, `findPendingWithCarById`, `hasPendingForCar`, `create`, `updateStatus`, `getPendingWithCarAndUsers`, `getTodayStatusCounts`, `countPending`). Throws `\RuntimeException` on DB error; `updateStatus()` returns `false` when no row matched (TOCTOU) vs. throws on infrastructure failure. Injectable DB for unit testing (v2.25.6). |
 | `LocationGeocoder` | — | Backend geocoding via `ElanRegistryOwner::geocodeAddress()` |
+| `StatisticsDataService` | — | Statistics aggregation service (v2.25.7) — consolidates registry analytics queries (country distribution, US state distribution). Used by statistics endpoint. |
 | `BackupManager` | — (global, in `admin/` directory) | Database backup creation and management |
 
 ### Exception Handling
@@ -376,6 +384,12 @@ $php_self    // Current script path (for securePage)
 $remote_addr // Client IP address
 $referer     // HTTP referer (sanitized, CRLF-safe)
 $user_agent  // User agent (max 512 chars, control chars stripped)
+
+// PHP constants (v2.25.7+)
+ASSET_VERSION  // Cache-busting version string for first-party JS/CSS assets.
+               // Read from VERSION file written by post-receive deploy hook (git describe format).
+               // Allow-list validated: ^[a-zA-Z0-9.\-]+$. Falls back to 'dev' when absent.
+               // Applied as ?v=ASSET_VERSION to all 20 first-party .min.js/.min.css URLs.
 ```
 
 ### Phase 2: Template Initialization

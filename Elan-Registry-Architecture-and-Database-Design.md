@@ -67,8 +67,9 @@ Main application functionality organized by feature:
 │   │   ├── location-reverse.php      # Reverse geocoding via Nominatim
 │   │   ├── location-search.php       # Location search via Nominatim/Photon
 │   │   └── statistics.php            # Registry statistics data
-│   └── /admin/         # Admin-only settings endpoint (no securePage(); not in $path)
-│       └── process-settings.php      # Admin settings save (level 2 auth guard)
+│   └── /admin/         # Admin-only endpoints (no securePage(); not in $path; isAdmin() level-2 guard)
+│       ├── process-settings.php      # Admin settings save (level 2 auth guard)
+│       └── account-cleanup-data.php  # Account cleanup data API — DataTables feed + restore endpoint (v2.25.7)
 ├── /views/             # Reusable view partials (v2.25.3)
 │   ├── /cars/          # Car page UI partials
 │   │   ├── _car_hero_actions.php     # Car detail hero action buttons
@@ -346,12 +347,14 @@ Previously `manage-consolidated.php`. **Purpose:** Day-to-day car and owner admi
   relationships
 - **Manage Cars** — Full car record editing, deletion, status management
 - **Manage Owners** — Owner profile management, contact info, preferences
+- **Account Cleanup** [NEW v2.25.7] — Find unverified/verified ownerless accounts past a configurable inactivity threshold, archive them to `deleted_accounts_archive`, and support restore for GDPR compliance
 
 **Includes:**
 
 - `tab-car_mgmt.php` — Car/owner relationship interface
 - `tab-manage_cars.php` — Car management interface
 - `tab-owner_mgmt.php` — Owner management interface
+- `tab-account_cleanup.php` [NEW v2.25.7] — Account archival and restoration interface
 - Plus supporting include files for form processing
 
 ### Maintenance Portal (`maintenance.php`) [renamed v2.25.3]
@@ -463,6 +466,24 @@ Two reusable modal components for admin operations:
 - Prompts user for input (e.g., backup name, migration parameters)
 - Validates input before submitting
 - Returns input value to calling code
+
+### Account Cleanup and Deletion Archive (v2.25.7)
+
+The Account Cleanup tab manages inactive user account archival and restoration:
+
+**Purpose**: GDPR-compliant user account deletion with restore capability for administrative recovery.
+
+**Features**:
+
+- Identifies unverified and verified ownerless accounts past a configurable inactivity threshold
+- Archives account data to `deleted_accounts_archive` table before deletion
+- Supports selective restore of archived accounts
+- Preserves email, profile, and join date for audit/restore purposes
+- **Intentionally excludes** password hash for security (cannot restore auth capability without user re-verification)
+
+**Database Table**: `deleted_accounts_archive` — stores `original_user_id`, deletion timestamp, admin user, deletion type, archived profile fields, and restoration details
+
+**Created by**: Fix script `25-Create-Deleted-Accounts-Archive.php` (idempotent)
 
 ---
 

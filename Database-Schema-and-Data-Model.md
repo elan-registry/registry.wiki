@@ -22,6 +22,7 @@
 | `car_models` | Lotus Elan model definitions and year ranges (reference data) |
 | `elan_factory_info` | Lotus factory specifications (9,762 production records) |
 | `country` | Country reference data (249 entries) |
+| `deleted_accounts_archive` | GDPR-compliant account deletion archive with restore capability (v2.25.7) |
 | `fix_script_runs` | Migration and maintenance script tracking |
 | `settings` | Application configuration — enhanced with 33 Elan Registry columns |
 | `audit` | Security audit log (UserSpice) |
@@ -84,7 +85,7 @@ Mirrors all `cars` columns plus:
 | --- | --- | --- |
 | `id` | int(10) unsigned, PK | Primary key |
 | `existing_car_id` | int(10) unsigned | Car being claimed |
-| `requested_by_user_id` | int(11), FK | User requesting transfer |
+| `requested_by_user_id` | INT UNSIGNED, FK | User requesting transfer (corrected in v2.25.7) |
 | `request_date` | timestamp | When request was made |
 | `status` | enum | pending, approved, denied, completed, expired |
 | `security_token` | varchar(64), unique | SHA256 security token |
@@ -94,10 +95,12 @@ Mirrors all `cars` columns plus:
 | `completed_date` | timestamp | When transfer completed |
 | `denial_reason` | text | Reason for denial |
 | `submitted_*` (15 columns) | various | Complete data snapshot at time of request |
-| `created_by` | int(11), FK | User who created the request |
+| `created_by` | INT UNSIGNED, FK | User who created the request (corrected in v2.25.7) |
 | `modified_date` | timestamp | Last modification |
 
 **Foreign keys**: `created_by` → `users.id`, `requested_by_user_id` → `users.id` (both CASCADE on DELETE)
+
+**FK Column Type Fix (v2.25.7)**: Migration script `11-Fix-Car-Transfer-Requests-Column-Types.php` corrected `requested_by_user_id` and `created_by` from `int(11)` to `INT UNSIGNED` to match `users.id` type.
 
 **Indexes**: `existing_car_id`, `requested_by_user_id`, `status`, `request_date`, `expires_at`,
 `submitted_chassis`, `submitted_type`, composite indexes for common queries
@@ -147,6 +150,36 @@ Mirrors all `cars` columns plus:
 | `note` | mediumtext | Production notes |
 
 **Records**: 9,762 entries populated from `/database/2-reference-data.sql`
+
+#### `deleted_accounts_archive` — Deleted Account Archive (v2.25.7)
+
+GDPR-compliant archival table for deleted user accounts with restore capability.
+
+| Column | Type | Purpose |
+| --- | --- | --- |
+| `id` | int(10) unsigned, PK | Archive record ID |
+| `original_user_id` | int(10) unsigned | Original user ID (for reference) |
+| `deleted_at` | timestamp | When account was deleted (DEFAULT CURRENT_TIMESTAMP) |
+| `deleted_by` | int(10) unsigned | Admin user who deleted the account |
+| `deletion_type` | varchar(50) | Type of deletion (e.g., 'user_request', 'inactivity') |
+| `email` | varchar(255) | Archived email address |
+| `fname` | varchar(255) | Archived first name |
+| `lname` | varchar(255) | Archived last name |
+| `join_date` | timestamp | Original account creation date |
+| `last_login` | timestamp | Last login before deletion |
+| `city` | varchar(100) | Archived city |
+| `state` | varchar(100) | Archived state |
+| `country` | varchar(100) | Archived country |
+| `bio` | text | Archived biography |
+| `website` | varchar(255) | Archived website URL |
+| `restored_at` | timestamp | When account was restored (NULL if not restored) |
+| `restored_by` | int(10) unsigned | Admin who restored the account (NULL if not restored) |
+
+**Purpose**: Preserves user data for GDPR compliance (right to erasure) while allowing account restoration. Password hash is intentionally **NOT** stored for security.
+
+**Created by**: Fix script `25-Create-Deleted-Accounts-Archive.php` (idempotent)
+
+**Used by**: Account Cleanup admin tab on `app/admin/index.php` — finds unverified/verified ownerless accounts past a configurable inactivity threshold, archives them, and optionally supports restore.
 
 #### `profiles` — Enhanced User Profiles
 
