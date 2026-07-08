@@ -1,6 +1,6 @@
 # PHP Architecture and Class Design
 
-> **Last Updated**: 2026-07-05 | **Applies to**: v2.25.6+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-08 (v2.26.0) | **Applies to**: v2.26.0+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 
@@ -58,7 +58,7 @@ classDiagram
         class LogCategories
         class CarView
         class ChassisValidator
-        class ElanRegistryOwner
+        class Owner
         class LocationService
         class Resize
         class StatisticsDataService
@@ -212,17 +212,21 @@ class ChassisValidator {
 - **Post-1970 Production**: 11 characters (YYMMBBXXXXC format)
 - **Letter Codes**: Elan (A-K excluding I), Plus2 (L, M, N)
 
-### ElanRegistryOwner.php — Owner Management
+### Owner.php — Owner Management
+
+**Namespace**: `ElanRegistry\Owner` | **File**: `usersc/classes/Owner.php`
 
 ```php
-class ElanRegistryOwner {
+// namespace ElanRegistry;
+class Owner {
     public function __construct(?int $id = null, ?object $db = null);
     public function find(int $userId): bool;
     public function data(): ?object;
+    public function exists(): bool;
     public function create(array $fields = []): bool;
     public function update(array $fields = []): bool;
-    public static function getOwnerProfile(int $userId): ?object;
-    public static function geocodeAddress(string $city, string $state, string $country): array;
+    public static function searchOwners(string $searchTerm): array;
+    public function syncLocationToCars(): int;
 }
 ```
 

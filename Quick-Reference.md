@@ -327,12 +327,13 @@ if ($car->exists()) {
 }
 ```
 
-### Using ElanRegistryOwner Class
+### Using the Owner Class
 
 ```php
-$owner = new ElanRegistryOwner($userId);
-$profile = $owner->getProfile();
-echo $profile->city;
+use ElanRegistry\Owner;
+$owner = new Owner($userId);
+$data = $owner->data();
+echo $data->city;
 ```
 
 ### Using DB Singleton
@@ -468,8 +469,8 @@ sessionValMessages($errors, [], null);
 
 ---
 
-**Last Updated**: 2026-02-02
-**Applies to Versions**: v2.15.0+
+**Last Updated**: 2026-07-08 (v2.26.0 — Owner class rename)
+**Applies to Versions**: v2.26.0+
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review
 

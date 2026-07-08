@@ -44,7 +44,8 @@ if ($user->isLoggedIn()) {
 
 ```php
 // Owner object - business logic
-$owner = new ElanRegistryOwner($userId);
+use ElanRegistry\Owner;
+$owner = new Owner($userId);
 $ownerData = $owner->data();
 // Data: id, username, email, fname, lname, city, state, country, website
 ```
@@ -53,11 +54,11 @@ $ownerData = $owner->data();
 
 | Aspect | User | Owner |
 | -------- | ------ | ------- |
-| **Source** | UserSpice framework | Custom class (ElanRegistryOwner) |
+| **Source** | UserSpice framework | Custom class (`ElanRegistry\Owner`) |
 | **Database Table** | `users` | `users` + `profiles` |
 | **Fields** | id, email, username, password, permissions | id, email, username, fname, lname, city, state, country, website, etc |
 | **Used For** | Authentication, sessions, login | Car registry operations, business logic |
-| **Access** | `$user` global | `ElanRegistryOwner` class or `getUserWithProfile()` |
+| **Access** | `$user` global | `Owner` class (`ElanRegistry\Owner`) or `getUserWithProfile()` |
 | **Example** | "User logged in successfully" | "Owner transferred car to another owner" |
 
 ## UserSpice User Class
@@ -266,13 +267,13 @@ $owner = getUserWithProfile($userId);
 // - Easier to refactor later
 ```
 
-## ElanRegistryOwner Class
+## Owner Class
 
 ### Purpose
 
 Wrapper around UserSpice User object that adds **business logic** specific to the car registry.
 
-**Location**: `usersc/classes/ElanRegistryOwner.php`
+**Namespace**: `ElanRegistry\Owner` | **File**: `usersc/classes/Owner.php`
 
 ### What It Provides
 
@@ -288,7 +289,8 @@ Business operations on owner data:
 
 ```php
 // Create owner object
-$owner = new ElanRegistryOwner($userId);
+use ElanRegistry\Owner;
+$owner = new Owner($userId);
 
 // Get owner data
 $ownerData = $owner->data();
@@ -300,8 +302,8 @@ if ($owner->exists()) {
     // Owner found
 }
 
-// Static helper - get profile
-$profile = ElanRegistryOwner::getOwnerProfile($userId);
+// For combined user+profile data, use the helper function
+$profile = getUserWithProfile($userId);
 ```
 
 ### Example in Context
@@ -321,7 +323,7 @@ if ($owner) {
     echo "Location: {$owner->city}, {$owner->country}";
 
     // Or using class
-    $ownerObj = new ElanRegistryOwner($owner->id);
+    $ownerObj = new \ElanRegistry\Owner($owner->id);
     $ownerData = $ownerObj->data();
 }
 ?>
@@ -618,8 +620,8 @@ $car->update([
 
 ---
 
-**Last Updated**: 2026-02-03
-**Applies to Versions**: v2.15.0+
+**Last Updated**: 2026-07-08 (v2.26.0 — Owner class rename from ElanRegistryOwner)
+**Applies to Versions**: v2.26.0+
 **UserSpice Version**: 6.0.3
 **Content-Review-Status**: Reviewed
 

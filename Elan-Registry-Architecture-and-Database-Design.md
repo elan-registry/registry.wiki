@@ -1,6 +1,6 @@
 # Elan Registry: Architecture and Database Design
 
-**Last Updated:** 2026-07-01 (v2.25.3)
+**Last Updated:** 2026-07-08 (v2.26.0 — PSR-4 namespace migration, Owner rename)
 
 ## Overview
 
@@ -235,14 +235,14 @@ Contains all custom classes, helpers, plugins, and template overrides:
 /usersc/
 ├── account.php           # Full-page account/profile override (v2.25.1)
 ├── /classes/              # Custom application classes
-│   ├── Car.php           # Car registry entity
-│   ├── ElanRegistryOwner.php   # Owner profile entity
+│   ├── Owner.php         # Owner profile entity (ElanRegistry\Owner)
 │   ├── ApiResponse.php   # Standardized API response format
 │   ├── LocationService.php   # OpenStreetMap integration
 │   ├── LogCategories.php   # Log category constants
 │   ├── OwnerView.php     # Static owner display utilities (v2.25.1)
 │   ├── CarView.php       # Car photo carousel and display utilities
-│   ├── /Car/                 # Car subsystem classes
+│   ├── /Car/                 # Car subsystem classes (ElanRegistry\Car\)
+│   │   ├── Car.php           # Car registry entity (ElanRegistry\Car\Car)
 │   │   ├── CarShowcaseService.php   # Homepage showcase pool builder (v2.25.1)
 │   │   ├── CarAdministrationService.php
 │   │   ├── CarDataTablesService.php
@@ -954,7 +954,7 @@ Key classes are documented in `docs/development/CLASSES.md`:
 
 - **`Car`** — Car entity with properties and methods. As of v2.25.0, `delete(string $reason, string $token)` requires
   a CSRF token — the parameter is no longer nullable or optional
-- **`ElanRegistryOwner`** — Owner profile with contact/preference data
+- **`Owner`** (`ElanRegistry\Owner`) — Owner profile with contact/preference data
 - **`ApiResponse`** — Standardized response format for AJAX endpoints
 - **`LocationService`** — OpenStreetMap integration with server-side caching and logged I/O error handling
 - **`PagePermissionClassifier`** (`usersc/classes/admin/`) — Classifies pages into permission tiers (admin-only, admin+editor,

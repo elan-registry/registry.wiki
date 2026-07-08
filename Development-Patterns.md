@@ -1,6 +1,6 @@
 # Development Workflow
 
-> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-08 (v2.26.0) | **Applies to**: v2.26.0+ | **UserSpice Version**: 6.x.x
 
 This document provides detailed development processes, patterns, and workflows for the Lotus Elan Registry application.
 
@@ -20,7 +20,7 @@ The system maintains location synchronization between user profiles and car reco
 - Location fields copied: `city`, `state`, `country`, `lat`, `lon` (lines 167-171)
 - This ensures the car initially has the same location as its owner
 
-### 3. Car Record History (`usersc/classes/Car.php`)
+### 3. Car Record History (`usersc/classes/Car/Car.php`)
 
 - Any changes to car records trigger automatic history tracking
 - Changes are recorded in the `cars_hist` table with timestamps and operation types

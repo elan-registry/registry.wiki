@@ -1,6 +1,6 @@
 # Key User Flows
 
-> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-08 (v2.26.0) | **Applies to**: v2.26.0+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
@@ -133,7 +133,7 @@ sequenceDiagram
 Owners manage their profile via the UserSpice account page (`/users/account.php`). Location data is
 captured using a `LocationPicker` frontend component that calls `LocationService` for autocomplete.
 When an owner updates their location, the denormalized location fields in the `cars` table are
-synchronized via `ElanRegistryOwner::syncLocationToCars()`.
+synchronized via `Owner::syncLocationToCars()` (`ElanRegistry\Owner`).
 
 ## Marking a Car as Sold
 

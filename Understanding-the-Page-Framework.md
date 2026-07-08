@@ -158,7 +158,7 @@ require_once $abs_us_root . $us_url_root . 'usersc/classes/class.autoloader.php'
 
 // Now all classes are auto-loaded:
 // - UserSpice classes (User, DB, Token, etc)
-// - Custom classes (Car, ElanRegistryOwner, etc)
+// - Custom classes (Car, Owner, etc)
 // - Exception classes
 ```
 
@@ -623,8 +623,8 @@ require_once $abs_us_root . $us_url_root . 'users/init.php';
 
 ---
 
-**Last Updated**: 2026-04-28
-**Applies to Versions**: v2.19.0+
+**Last Updated**: 2026-07-08 (v2.26.0 — Owner class rename)
+**Applies to Versions**: v2.26.0+
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review
 

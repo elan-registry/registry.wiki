@@ -24,7 +24,7 @@ UserSpice is designed so it knows not to overwrite anything in `/usersc/`, no ma
 **Pattern**:
 
 ```php
-// /usersc/classes/Car.php
+// /usersc/classes/Car/Car.php  (namespace ElanRegistry\Car)
 class Car {
     private $_db;
     private $_data;
@@ -252,23 +252,21 @@ echo $owner->city;       // Profile field
 ### Pattern 2: Full object
 
 ```php
-// Use ElanRegistryOwner class for business logic
-$owner = new ElanRegistryOwner($userId);
+// Use Owner class for business logic
+use ElanRegistry\Owner;
+$owner = new Owner($userId);
 $ownerData = $owner->data();
 
 // Check existence
 if (!$owner->exists()) {
     // User not found
 }
-
-// Get owned cars
-$cars = $owner->getCarsOwned();
 ```
 
 **Why?**
 
 - `getUserWithProfile()` is faster for simple lookups
-- `ElanRegistryOwner` provides more methods and validation
+- `Owner` (`ElanRegistry\Owner`) provides update and business-logic methods
 - Choose based on what you need
 
 ### Updating Owner Data
@@ -851,7 +849,8 @@ $_SESSION['check'] = true;
 
 ```php
 // ✅ Location updates — coordinates supplied by frontend LocationPicker
-$owner = new ElanRegistryOwner($userId);
+use ElanRegistry\Owner;
+$owner = new Owner($userId);
 $owner->update([
     'id'      => $userId,
     'city'    => 'Portland',
@@ -908,28 +907,28 @@ if ($owner) {
     echo "Coordinates: {$owner->lat}, {$owner->lon}";
 }
 
-// ✅ ACCEPTABLE: When you need additional owner context
-class ElanRegistryOwner {
-    public static function getOwnerProfile(int $userId): ?object {
-        return getUserWithProfile($userId);
-    }
-
-    public function getCarsOwned(): array {
-        return $this->_db->query("SELECT * FROM cars WHERE user_id = ?", [$this->_data->id])->results();
-    }
+// ✅ ACCEPTABLE: When you need update or business logic methods
+use ElanRegistry\Owner;
+$owner = new Owner($userId);
+if ($owner->exists()) {
+    $owner->update(['city' => 'Portland', 'state' => 'Oregon', 'country' => 'USA', ...]);
+    $owner->syncLocationToCars();
 }
 ```
 
 ### Location Updates
 
 ```php
-// ✅ CORRECT: Coordinates come from the LocationPicker widget (frontend)
-// lat/lon are submitted in $locationData alongside city/state/country
-public function updateLocation(array $locationData): bool {
-    // Coordinates already present — no server-side geocoding needed
-    return $this->_db->update('profiles', $this->_profileId, $locationData);
-}
-
+// ✅ CORRECT: Use Owner::update() — coordinates come from LocationPicker widget (frontend)
+use ElanRegistry\Owner;
+$owner = new Owner($userId);
+$owner->update([
+    'city'    => $city,
+    'state'   => $state,
+    'country' => $country,
+    'lat'     => $lat,    // from LocationPicker widget
+    'lon'     => $lon,    // from LocationPicker widget
+]);
 ```
 
 ### Owner Search and Management Interface
@@ -1043,8 +1042,8 @@ class CarService {
 
 ---
 
-**Last Updated**: 2026-07-01
-**Applies to Versions**: v2.25.3+
+**Last Updated**: 2026-07-08 (v2.26.0 — Owner class rename, PSR-4 namespace)
+**Applies to Versions**: v2.26.0+
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review
 
