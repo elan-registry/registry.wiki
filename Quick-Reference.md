@@ -105,9 +105,9 @@ if ($_POST) {
 ?>
 ```
 
-### AJAX Request (Pattern A)
+### AJAX Request
 
-All AJAX endpoints use the `ElanRegistryAPI` client and `ApiResponse` (Pattern A):
+All AJAX endpoints use `ElanRegistryAPI` (JS) and `ApiResponse` (PHP):
 
 ```javascript
 const api = new ElanRegistryAPI();
@@ -123,7 +123,7 @@ try {
 }
 ```
 
-See [ERROR_HANDLING.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/ERROR_HANDLING.md) for full Pattern A documentation.
+See [ERROR_HANDLING.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/ERROR_HANDLING.md) for full documentation.
 
 ## Input Handling
 

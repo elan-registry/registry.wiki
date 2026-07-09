@@ -53,7 +53,7 @@ sequenceDiagram
     S->>DB: Prepared statement search across 10 columns
     DB-->>S: Result rows
     S-->>G: Formatted row data
-    G-->>DT: Pattern A JSON response
+    G-->>DT: JSON response
     DT->>U: Render rows with CarView image carousels
 ```
 
@@ -104,7 +104,7 @@ sequenceDiagram
 2. Redirected to `/app/contact/owner.php` with car_id
 3. Sender and recipient info pre-filled from database
 4. User writes message (max 2000 chars), submits with CSRF token
-5. `/app/api/contact/send-owner-email.php` (Pattern A JSON endpoint, v2.25.3) validates, sends email to car owner with sender's contact info; inline success/error feedback via `ElanRegistryAPI`, no full page reload
+5. `/app/api/contact/send-owner-email.php` (v2.25.3) validates, sends email to car owner with sender's contact info; inline success/error feedback via `ElanRegistryAPI`, no full page reload
 6. Logged to audit trail
 
 ```mermaid

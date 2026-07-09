@@ -234,7 +234,7 @@ Uses `getUserWithProfile($userId)` helper for combined user+profile data access.
 
 ### ApiResponse.php — Standardized JSON Responses
 
-Immutable fluent interface for Pattern A response format:
+Immutable fluent interface for standardized JSON responses:
 
 ```php
 // Response format: {success: bool, message: string, ...optional_data}
@@ -453,7 +453,7 @@ if ($method === 'POST') {
 
 ## PHP Architecture & Data Flow
 
-### Frontend API Client (Pattern A — v2.12.0+)
+### Frontend API Client (v2.12.0+)
 
 All new AJAX endpoints use the `ElanRegistryAPI` client, loaded globally via `footer.php`:
 
@@ -466,7 +466,7 @@ All new AJAX endpoints use the `ElanRegistryAPI` client, loaded globally via `fo
 - Automatic CSRF token extraction from DOM and injection into requests
 - Fetch API with AbortController for request cancellation
 - 30-second default timeout
-- Pattern A response validation
+- `{success, message, ...data}` response validation
 - FormData support for file uploads
 - Methods: `get()`, `post()`, `put()`, `delete()`, `cancel()`, `cancelAll()`
 
@@ -486,7 +486,7 @@ flowchart LR
     DB -->|"Prepared Statement"| Result["Query Result"]
     Result -->|"->data()"| Process["PHP Processing"]
     Process -->|"ApiResponse::success()"| JSON["JSON Response"]
-    JSON -->|"Pattern A format"| Browser
+    JSON -->|"{success,message,...}"| Browser
 ```
 
 ### Data Flow: Write Path

@@ -279,7 +279,7 @@ Contains all custom classes, helpers, plugins, and template overrides:
 ### app/api/ — AJAX JSON Endpoints (v2.25.3)
 
 All AJAX endpoints live under `app/api/`, organised by resource. Every endpoint
-returns Pattern A JSON via `ApiResponse` (see [ADR-004](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-004-standardize-api-architecture-pattern-a-responses.md)).
+returns `{success, message, ...data}` JSON via `ApiResponse` (see [ADR-004](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-004-standardize-api-architecture-pattern-a-responses.md)).
 
 ```mermaid
 graph TD
@@ -1016,7 +1016,7 @@ instead. See `docs/development/PAGE_LOADING_FLOW.md` for usage examples.
 
 ## Frontend API Client
 
-**Pattern A (v2.12.0+)** is the standard for all AJAX endpoints.
+The `ElanRegistryAPI` client (v2.12.0+) is the standard for all AJAX endpoints.
 
 **Available Globally:** Via `footer.php` as `ElanRegistryAPI`
 
@@ -1032,7 +1032,7 @@ instead. See `docs/development/PAGE_LOADING_FLOW.md` for usage examples.
 
 See `docs/development/ERROR_HANDLING.md` for:
 
-- Pattern A usage examples
+- ElanRegistryAPI usage examples
 - Migration guide from `jQuery.ajax()`
 - Error handling patterns
 
