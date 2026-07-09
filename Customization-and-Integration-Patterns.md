@@ -151,45 +151,31 @@ $redirect = $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'];
 
 ### 4. Custom Templates
 
-**Location**: `/usersc/templates/ElanRegistry/`
+**Location**: `usersc/templates/customizer/assets/child_themes/elanregistry/`
 
-**Purpose**: Site branding and layout customization
+**Purpose**: Site branding and layout customization via the Customizer child theme (Bootstrap 5.3.3)
 
-**Available Templates**:
+**Key files**:
 
-- `header.php` - Page header with logo and meta tags
-- `navigation.php` - Navigation menu
-- `footer.php` - Page footer
-- `container_open.php` - Container div start
-- `container_close.php` - Container div end
-- `/assets/` - CSS and JavaScript
+- `consolidated.css` — Registry-specific styles (edit this, not `.min.css`)
+- `customizer.css` — Additional Customizer styles (project-owned, tracked by git)
+- `file_nav_custom.php` — Add nav items here (do not edit `navigation.php` directly)
 
-**Pattern**:
+**What NOT to modify**:
 
-```php
-// /usersc/templates/ElanRegistry/header.php
-// Override UserSpice default header
-?>
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <title><?=$pageTitle ?? 'Lotus Elan Registry'?></title>
-    <link rel="stylesheet" href="<?=$current_origin?>/usersc/templates/ElanRegistry/assets/style.css">
-</head>
-<body>
-    <header>
-        <img src="<?=$current_origin?>/logo.png" alt="Logo">
-        <h1>Lotus Elan Registry</h1>
-    </header>
-```
+- Any file in `usersc/templates/customizer/` not listed as project-owned above
+
+**Extending**:
+
+- Add nav content via `usersc/templates/customizer/file_nav_custom.php`
+- Add footer content via `usersc/includes/footer.php` (JS injection)
+- Run `npm run build` after editing CSS to regenerate `consolidated.min.css`
 
 **Key Points**:
 
-- Copy from `/users/templates/` default if needed
-- Use validated globals for URLs
-- Include security headers in header.php
-- Keep templates simple (logic in pages/classes)
+- All custom class extensions go in `usersc/classes/` under `ElanRegistry\` namespace
+- Do not modify files under `users/` — extend via custom classes instead
+- Use validated globals (`$current_origin`, not `$_SERVER`) for URLs in any template work
 
 ### 5. Plugin System
 

@@ -89,18 +89,13 @@ Warnings: 2
   (int/float/bool)
 ```
 
-### 3. PHPStan Static Analysis (Optional)
+### 3. PHPStan Static Analysis
 
-PHPStan is a powerful static analysis tool that can catch type errors,
-undefined methods, and other bugs without running the code.
+PHPStan is a powerful static analysis tool that catches type errors,
+undefined methods, and other bugs without running the code. It runs
+automatically via `composer check:php` and the pre-commit hook.
 
-**Installation:**
-
-```bash
-composer require --dev phpstan/phpstan
-```
-
-**Configuration:** `phpstan.neon` (already set up)
+**Configuration:** `phpstan.neon` (already configured)
 
 **Usage:**
 
@@ -194,18 +189,11 @@ $price = (float)$row->price;
 **Before committing:**
 
 ```bash
-# Pre-commit hook runs automatically
-git add app/admin/includes/system/backup-operations.php
-git commit -m "Fix: Add type cast for user ID"
+# Run full check (phpcs + PHPStan) — same as what pre-commit hook runs
+composer check:php
 
-# Or run manually
+# Or run the custom coding standards checker manually
 php scripts/check-coding-standards.php app/admin/
-```
-
-**Optionally with PHPStan:**
-
-```bash
-vendor/bin/phpstan analyse app/admin/
 ```
 
 ### 2. Continuous Integration
@@ -213,11 +201,8 @@ vendor/bin/phpstan analyse app/admin/
 **GitHub Actions workflow:**
 
 ```yaml
-- name: PHP Coding Standards
-  run: php scripts/check-coding-standards.php app/
-
-- name: PHPStan Analysis
-  run: vendor/bin/phpstan analyse --no-progress
+- name: PHP Coding Standards + PHPStan
+  run: composer check:php
 ```
 
 ### 3. Code Review
@@ -288,17 +273,15 @@ parameters:
 ```bash
 # Setup (one time)
 ./scripts/setup-git-hooks.sh
-composer require --dev phpstan/phpstan  # Optional
 
-# Manual checks
+# Manual checks (phpcs + PHPStan)
+composer check:php
+
+# Or run the custom standards checker only
 php scripts/check-coding-standards.php app/
-vendor/bin/phpstan analyse              # Optional
 
-# Commit (automatic)
+# Commit (pre-commit hook runs automatically)
 git commit -m "Message"
-# → Pre-commit hook runs automatically
-# → Warns about type casting issues
-# → Blocks commits with errors
 
 # Bypass (emergency only)
 git commit --no-verify
@@ -306,8 +289,8 @@ git commit --no-verify
 
 ---
 
-**Last Updated**: 2026-02-02
-**Applies to Versions**: v2.15.0+
+**Last Updated**: 2026-07-09
+**Applies to Versions**: v2.26.0+
 **Content-Review-Status**: Needs Review
 
 **Previous**: [Development-Patterns](Development-Patterns) | **Home**: [Home](Home) | **Next**: [Quick-Reference](Quick-Reference)

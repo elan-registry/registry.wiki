@@ -1,6 +1,6 @@
 # Database Schema and Data Model
 
-> **Last Updated**: 2026-03-20 | **Applies to**: v2.16.3+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-09 | **Applies to**: v2.25.7+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >

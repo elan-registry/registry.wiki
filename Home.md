@@ -109,10 +109,7 @@ signatures and implementation details, see repository documentation:
   [USERSPICE_FUNCTIONS.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
 - **Official UserSpice docs**:
   [UserSpice Knowledge Base](https://userspice.com/kb/)
-- **How to edit this wiki**: See [WIKI-WORKFLOW](WIKI-WORKFLOW) — Local and
-  GitHub editing guide
-
 ---
 
-**Last Updated**: 2026-03-23 | **UserSpice Version**: 6.x.x |
-**Elan Registry**: v2.16.3+ | **Content-Review-Status**: Reviewed
+**Last Updated**: 2026-07-09 | **UserSpice Version**: 6.x.x |
+**Elan Registry**: v2.26.1+ | **Content-Review-Status**: Reviewed

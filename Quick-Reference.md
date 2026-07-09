@@ -18,7 +18,7 @@ if (!$user->isLoggedIn()) {
 ### Get Current User ID
 
 ```php
-$userId = (int) $user->data()->id;
+$userId = currentUserId(); // throws RuntimeException if not logged in
 $userEmail = $user->data()->email;
 ```
 
@@ -99,44 +99,49 @@ if ($_POST) {
         die('CSRF token validation failed');
     }
 
-    // Safe to process form
-    $username = Input::sanitize('username');
+    // Safe to process form — use Input::raw() for DB storage
+    $username = Input::raw('username');
 }
 ?>
 ```
 
-### AJAX Request with CSRF Token
+### AJAX Request (Pattern A)
 
-```php
-// In form/page:
-<input type="hidden" id="csrf_token" value="<?= Token::generate('ajax_action') ?>">
+All AJAX endpoints use the `ElanRegistryAPI` client and `ApiResponse` (Pattern A):
 
-// In JavaScript:
-fetch('/api/endpoint', {
-    method: 'POST',
-    headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-Token': document.getElementById('csrf_token').value
-    },
-    body: JSON.stringify({ data: 'value' })
-});
+```javascript
+const api = new ElanRegistryAPI();
+
+try {
+    const result = await api.post('app/api/cars/save.php', {
+        car_id: 123,
+        year: 1965
+    });
+    NotificationHelper.show(result.message, 'success');
+} catch (error) {
+    NotificationHelper.show(error.message, 'error');
+}
 ```
+
+See [ERROR_HANDLING.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/ERROR_HANDLING.md) for full Pattern A documentation.
 
 ## Input Handling
 
-### Get and Sanitize Input
+### Get Input
 
 ```php
-// Get from GET/POST/PUT (sanitized)
-$name = Input::sanitize('full_name');
-$email = Input::sanitize('email');
+// Always use Input::raw() for database storage
+// Input::get() HTML-encodes values, causing double-encoding when stored then rendered
+$name = Input::raw('full_name');
+$email = Input::raw('email');
 
-// Get without sanitization (use with caution)
-$rawValue = Input::get('field');
+// Integer inputs — cast immediately
+$id = (int) Input::raw('id');
+$count = (int) Input::raw('quantity');
 
-// Cast to integer immediately
-$id = (int) Input::get('id');
-$count = (int) Input::get('quantity');
+// Check if field was submitted
+if (Input::existsPost('submit')) { ... }
+if (Input::existsGet('id')) { ... }
 ```
 
 ### Validate Required Fields
@@ -144,11 +149,11 @@ $count = (int) Input::get('quantity');
 ```php
 $errors = [];
 
-if (empty(Input::get('email'))) {
+if (empty(Input::raw('email'))) {
     $errors[] = 'Email is required';
 }
 
-if ((int) Input::get('id') < 1) {
+if ((int) Input::raw('id') < 1) {
     $errors[] = 'Invalid ID';
 }
 
@@ -162,9 +167,9 @@ if (!empty($errors)) {
 ### Type Casting from Database
 
 ```php
-// Database values may come as strings - cast explicitly
-$userId = (int) $row->user_id;
-$carId = (int) $car->id;
+// PDO returns integers as strings in some configurations — always cast
+$userId = dbInt($row, 'user_id');   // throws if null/zero/invalid
+$carId = dbInt($car, 'id');
 $price = (float) $result->first()->total;
 $isActive = (bool) $row->active;
 ```

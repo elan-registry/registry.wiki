@@ -303,7 +303,7 @@ Response sent to browser
 **Components**:
 
 - `header.php` - Bootstrap 5.3.3 (cdnjs, SRI-hashed), Font Awesome, DataTables CSS, jQuery, Customizer CSS
-- `navigation.php` - File-based or database-driven navigation (see below)
+- `navigation.php` - Navigation (extend via `file_nav_custom.php`, not directly)
 - `footer.php` - Page footer and API client script
 - `container_open.php` - Container div opening
 - `container_close.php` - Container div closing

@@ -26,7 +26,6 @@
 - [Page Security and Access Control](Page-Security-and-Access-Control) - Security model and best practices
 - [Customization and Integration Patterns](Customization-and-Integration-Patterns) - How to extend safely
 - [Page Manager](Page-Manager) - Page registration and access control
-- [Database-Driven Menus](Database-Driven-Menus) - Classic navigation system
 - [Navigation and Menus](Navigation-and-Menus) - Menu class and programmatic navigation
 - [Car Transfer System](Car-Transfer-System) - Ownership transfer workflow and implementation
 
@@ -45,11 +44,6 @@
 - [Quick Reference](Quick-Reference) - Code snippets and common tasks
 - [Troubleshooting Guide](Troubleshooting-Guide) - Solutions to common problems
 - [Architecture Decision Records](Architecture-Decision-Records) - Significant architectural decisions and rationale
-
-## Wiki Maintenance
-
-- [WIKI-WORKFLOW](WIKI-WORKFLOW) - How to edit this wiki (local and web editing)
-- [Content Review Status](_REVIEW-STATUS) - Track which pages have been reviewed
 
 ## External Resources
 
