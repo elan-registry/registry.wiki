@@ -1,6 +1,6 @@
 # Elan Registry: Architecture and Database Design
 
-**Last Updated:** 2026-07-08 (v2.26.0 — PSR-4 namespace migration, Owner rename)
+**Last Updated:** 2026-07-11 (v2.26.2 — car_user/car_user_hist dropped, Phinx migrations, return type updates)
 
 ## Overview
 
@@ -12,7 +12,7 @@ It's hosted at <https://elanregistry.org> with global CDN distribution via Cloud
 **Key Facts:**
 
 - **Language:** PHP 8.2+
-- **Database:** MySQL 8.0+
+- **Database:** MySQL 8.0+ with Phinx migrations (v2.26.2+)
 - **Template Framework:** Bootstrap 5.3.3 (Customizer template with `elanregistry` child
   theme)
 - **Authentication:** UserSpice 6 framework
@@ -544,16 +544,16 @@ management, transaction tracking, and audit logs.
 
 **Core Tables:**
 
-- **`cars`** — Vehicle records with denormalized owner info for performance (includes `chassis_override` flag as of v2.25.0)
-- **`owners`** — Owner profiles with contact and preference data
-- **`cars_hist`** — Audit trail of all car table modifications via trigger (includes `chassis_override` flag as of v2.25.0)
-- **`car_user_hist`** [NEW v2.25.0] — Trigger-written audit trail of all `car_user` relationship changes (INSERT/UPDATE/DELETE)
+- **`cars`** — Vehicle records with denormalized owner info for performance; `cars.user_id` is the single authoritative source for ownership (v2.26.2+)
+- **`cars_hist`** — Audit trail of all car table modifications via trigger
+- **`car_transfer_requests`** — Pending and completed ownership transfers
 - **`users`** — UserSpice authentication (3rd-party framework)
 - **`notifications`** — User notification queue (WebSocket support)
 - **`settings`** — Application configuration (33+ custom columns)
 - **`contact_form_submissions`** — Feedback and contact form data
 - **`email_log`** — Email transmission log for Brevo integration
-- **`fix_script_runs`** [NEW v2.20.0] — Tracks completion of one-time fix scripts
+- **`fix_script_runs`** — Tracks completion of one-time fix scripts
+- **`phinxlog`** [NEW v2.26.2] — Phinx database migration tracking
 
 **Audit Trail:** Automatic capture via database triggers on cars table. See
 `docs/development/DATABASE.md` for complete schema.
@@ -566,13 +566,12 @@ erDiagram
         int id PK
         int user_id FK
         string chassis
-        int year
+        smallint_unsigned year
         string series
         string variant
         string type
         string color
         string image
-        tinyint chassis_override
         datetime ctime
         datetime mtime
     }
@@ -594,26 +593,20 @@ erDiagram
         float lon
         string website
     }
-    car_user {
-        int id PK
-        int car_id FK
-        int user_id FK
-        string role
-        date purchasedate
-        date solddate
-    }
     cars_hist {
         int id PK
         int car_id FK
         string action
         datetime changed_at
     }
-    car_user_hist {
+    car_transfer_requests {
         int id PK
-        int car_id FK
-        int user_id FK
-        string action
-        datetime changed_at
+        int existing_car_id FK
+        int requested_by_user_id FK
+        int created_by FK
+        string status
+        datetime request_date
+        datetime completed_date
     }
     notifications {
         int id PK
@@ -628,11 +621,11 @@ erDiagram
         datetime run_at
         tinyint success
     }
-    cars ||--o{ car_user : "owned by"
-    users ||--o{ car_user : "owns"
-    users ||--|| profiles : "has profile"
+    users ||--o| profiles : "has profile"
+    users ||--o{ cars : "owns"
     cars ||--o{ cars_hist : "audited by"
-    car_user ||--o{ car_user_hist : "audited by"
+    cars ||--o{ car_transfer_requests : "transfer target"
+    users ||--o{ car_transfer_requests : "requested_by or created_by"
     users ||--o{ notifications : "receives"
 ```
 
@@ -1122,6 +1115,7 @@ See `docs/development/CODING_STANDARDS.md` for complete standards.
 
 | Version | Date | Changes |
 | ------- | ---- | ------- |
+| 2.26.2 | 2026-07-11 | Database: `car_user` and `car_user_hist` tables dropped — `cars.user_id` is now the single authoritative source for ownership; `cars.year` type changed from `VARCHAR(4)` to `SMALLINT UNSIGNED NULL`; Phinx migration infrastructure added (`database/migrations/`, `phinxlog` table, `composer migrate` commands); Deployment automation: single `scripts/server-hooks/post-receive` hook auto-runs `composer install` and `phinx migrate`; Class updates: `Car::data()` returns `?object` (was `mixed`), `Car::owner()` returns `?array` (was `array\|object`), `Car::find()` requires `int` (was `?int`), `Car::findAll()` removed, `CarRepository::insertCar()/updateCar()` methods added; `TransferStatus` enum added (`pending`, `approved`, `denied`, `cancelled`); `getUserWithProfile()` removed — use `(new Owner($userId))->data()` instead |
 | 2.25.3 | 2026-07-01 | App/ directory reorganization Phase 1: all AJAX/JSON endpoints consolidated into `app/api/` (cars/, contact/, shared/, admin/); car page partials moved to `app/views/cars/`; app-domain email templates moved to `app/views/email/`; legacy `app/action/`, `app/cars/actions/`, `app/reports/api/` directories removed; contact form handlers rewritten as Pattern A JSON endpoints with inline success/error feedback; `TransferEmailService` class extracted with injectable dependencies; admin pages renamed (index.php, maintenance.php, design-system.php); design-system.php added to admin nav; admin settings migrated to `ElanRegistryAPI` + new `app/api/admin/process-settings.php` endpoint; car deletion and merge paths routed through `CarAdministrationService` and `CarRepository` |
 | 2.25.2 | 2026-06-29 | Security & correctness: rate limiting on owner-contact, feedback, and transfer endpoints (5/hr user, 10/hr IP); explicit `isLoggedIn()` guard on car-edit AJAX endpoint; GET fallback removed from schema-operations.php; `updateLocation()` DB WHERE form fixed; website URL validation no longer silently strips characters; quality score calculation centralized in `ElanRegistryOwner`; `load-owner-info.php` and `load-owner-profile.php` return correct HTTP 400/404 status codes |
 | 2.25.1 | 2026-06-28 | UI/UX improvements: cycling "Recent Additions" showcase on home page (fade carousel, NEW badges, prev/next navigation, 5s rotation, respects prefers-reduced-motion); NEW badge on recently added cars in car list (within 90 days or top 5 most recent); `OwnerView` class consolidates owner presentation across 8 templates (~200 lines eliminated); shared car detail partials (`_vehicle_info_card`, `_factory_data_card`, `car_hero_actions`; ~240 lines eliminated); full-page account override (`usersc/account.php` replaces hook pair); consistent Bootstrap inline validation on website URL field; admin chassis override indicator + filter; Playwright test suite restored (118 tests pass) |

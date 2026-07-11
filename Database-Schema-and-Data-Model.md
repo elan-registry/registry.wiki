@@ -14,16 +14,15 @@
 | --- | --- |
 | `users` | User accounts (from UserSpice) |
 | `profiles` | Extended user data (location, website, bio) — enhanced with 6 geographic fields |
-| `cars` | Vehicle registry records — primary table with denormalized owner data |
+| `cars` | Vehicle registry records — primary table with denormalized owner data; `cars.user_id` is the single authoritative source for car ownership |
 | `cars_hist` | Car audit trail (INSERT/UPDATE/DELETE tracked via triggers) |
-| `car_user` | Car ownership relationships (many-to-many junction table) |
-| `car_user_hist` | Ownership audit trail (application-level logging) |
 | `car_transfer_requests` | Pending ownership transfers with full data snapshot |
 | `car_models` | Lotus Elan model definitions and year ranges (reference data) |
 | `elan_factory_info` | Lotus factory specifications (9,762 production records) |
 | `country` | Country reference data (249 entries) |
 | `deleted_accounts_archive` | GDPR-compliant account deletion archive with restore capability (v2.25.7) |
 | `fix_script_runs` | Migration and maintenance script tracking |
+| `phinxlog` | Phinx migration tracking (v2.26.2+) |
 | `settings` | Application configuration — enhanced with 33 Elan Registry columns |
 | `audit` | Security audit log (UserSpice) |
 | `us_menus` / `menus` | Navigation menus |
@@ -44,7 +43,7 @@
 | `model` | varchar(30) | Model composite key — pipe-separated format: `SERIES\|VARIANT\|TYPE` (e.g., `S1\|Roadster\|26`) |
 | `series` | varchar(12) | Series (S1, S2, S3, S4, +2, Sprint) |
 | `variant` | varchar(15) | Body style (Roadster, FHC, DHC, Federal, Race) |
-| `year` | varchar(4) | Production year |
+| `year` | SMALLINT UNSIGNED NULL | Production year (v2.26.2+) |
 | `type` | char(3) | Type code (26, 36, 45, 50, 26R) |
 | `chassis` | varchar(15) | Chassis number (indexed) |
 | `color` | varchar(25) | Body color |
@@ -121,15 +120,6 @@ Mirrors all `cars` columns plus:
 | `series_normalized` | varchar(15), GENERATED | Normalized series (strips SE/Race suffixes) |
 
 **Constraints**: Year bounds 1963-1974, type_code must be in (26, 36, 45, 50, 26R)
-
-#### `car_user` — Car Sharing Junction Table
-
-| Column | Type | Purpose |
-| --- | --- | --- |
-| `id` | int(11), PK | Primary key |
-| `userid` | int(11) | FK to users.id |
-| `car_id` | int(11) | FK to cars.id |
-| `mtime` | timestamp | Last modified |
 
 #### `elan_factory_info` — Factory Production Data
 
@@ -250,7 +240,7 @@ Three triggers on the `cars` table automatically maintain the audit trail in `ca
 | `cars_update` | AFTER UPDATE | Logs modification with operation='UPDATE', captures OLD values. Skippable via `@disable_triggers` session variable for bulk operations |
 | `cars_delete` | AFTER DELETE | Logs deletion with operation='DELETE', captures OLD values |
 
-**Note**: The `car_user` table does NOT have triggers — its audit trail (`car_user_hist`) is maintained at the application level.
+**Note**: The `car_user` and `car_user_hist` tables were dropped in v2.26.2. Car ownership is now tracked solely via `cars.user_id`.
 
 ```mermaid
 flowchart TD
@@ -287,9 +277,7 @@ erDiagram
     car_transfer_requests ||--|| cars : "existing_car_id"
     car_transfer_requests }o--|| users : "requested_by_user_id"
     car_transfer_requests }o--|| users : "created_by"
-    cars ||--o{ car_user : "car_id"
-    car_user }o--|| users : "userid"
-    car_user ||--o{ car_user_hist : "audit trail"
+    cars }o--|| users : "user_id (ownership)"
 
     car_transfer_requests {
         int_unsigned id PK
@@ -309,11 +297,12 @@ erDiagram
 
     cars {
         int_unsigned id PK
-        int user_id "logical FK to users"
+        int user_id FK "ownership"
         varchar chassis
         varchar model
         varchar series
         varchar variant
+        smallint_unsigned year
         timestamp ctime
         timestamp mtime
     }
@@ -324,21 +313,6 @@ erDiagram
         varchar fname
         varchar lname
     }
-
-    car_user {
-        int id PK
-        int userid FK
-        int car_id FK
-        timestamp mtime
-    }
-
-    car_user_hist {
-        int id PK
-        varchar operation
-        int_unsigned car_id
-        int userid
-        timestamp timestamp
-    }
 ```
 
 ### ER Diagram
@@ -347,13 +321,10 @@ erDiagram
 erDiagram
     users ||--o| profiles : "has"
     users ||--o{ cars : "owns (user_id)"
-    users ||--o{ car_user : "shares"
-    cars ||--o{ car_user : "shared with"
     cars ||--o{ cars_hist : "audit trail"
     cars ||--o{ car_transfer_requests : "transfer target"
     users ||--o{ car_transfer_requests : "requested_by"
     users ||--o{ car_transfer_requests : "created_by"
-    car_user ||--o{ car_user_hist : "audit trail"
     car_models ||--o{ cars : "model reference (logical)"
     elan_factory_info ||--o{ cars : "factory data (chassis lookup, logical)"
     country ||--o{ profiles : "dropdown reference (no FK)"
@@ -394,7 +365,7 @@ erDiagram
         varchar model
         varchar series
         varchar variant
-        varchar year
+        smallint_unsigned year
         char type
         varchar chassis
         varchar color
@@ -420,21 +391,6 @@ erDiagram
         int id PK
         varchar operation
         int car_id FK
-        timestamp timestamp
-    }
-
-    car_user {
-        int id PK
-        int userid FK
-        int car_id FK
-        timestamp mtime
-    }
-
-    car_user_hist {
-        int id PK
-        varchar operation
-        int car_id
-        int userid
         timestamp timestamp
     }
 

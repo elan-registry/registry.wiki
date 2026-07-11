@@ -162,68 +162,62 @@ users table          profiles table
 
 This is intentional—it avoids unnecessary database queries.
 
-## The getUserWithProfile() Function
+## Getting Combined User + Profile Data
 
-**Purpose**: Get combined user + profile data in one efficient operation
+**v2.26.2+**: `getUserWithProfile()` was removed. Use the `Owner` class instead:
 
 **Signature**:
 
 ```php
-getUserWithProfile(int $user_id): ?object
+$owner = new Owner($userId);
+$ownerData = $owner->data();  // Returns ?object with user + profile fields
 ```
 
 **Returns**: Object with both user and profile fields (or null if user not found)
 
-**Location**: `usersc/includes/custom_functions.php`
+**Location**: `ElanRegistry\Owner` class in `usersc/classes/Owner.php`
 
 ### What It Does
 
-**Under the Hood**:
+**Owner class combines user and profile data**:
 
 ```php
-// Performs single SQL query:
-SELECT u.*, p.city, p.state, p.country, p.lat, p.lon, p.website
-FROM users u
-LEFT JOIN profiles p ON u.id = p.user_id
-WHERE u.id = ?
-```
-
-**Returns Combined Object**:
-
-```php
-$owner = getUserWithProfile(5);
+$owner = new Owner(5);
+$ownerData = $owner->data();
 
 // Has all user fields:
-$owner->id
-$owner->username
-$owner->email
-$owner->fname
-$owner->lname
+$ownerData->id
+$ownerData->username
+$ownerData->email
+$ownerData->fname
+$ownerData->lname
 
 // Plus all profile fields:
-$owner->city
-$owner->state
-$owner->country
-$owner->lat
-$owner->lon
-$owner->website
+$ownerData->city
+$ownerData->state
+$ownerData->country
+$ownerData->lat
+$ownerData->lon
+$ownerData->website
 ```
 
 ### Usage Examples
 
 ```php
 // Get current user with profile
-$currentUser = getUserWithProfile((int)$user->data()->id);
-echo $currentUser->city;  // Can access profile fields
+$owner = new Owner((int)$user->data()->id);
+$ownerData = $owner->data();
+echo $ownerData->city;  // Can access profile fields
 
 // Get specific user's profile
-$carOwner = getUserWithProfile($carData->owner_id);
-if ($carOwner) {
-    echo "Car owned by {$carOwner->fname} from {$carOwner->city}";
+$owner = new Owner($carData->user_id);
+if ($owner->exists()) {
+    $ownerData = $owner->data();
+    echo "Car owned by {$ownerData->fname} from {$ownerData->city}";
 }
 
 // Check if user has location data
-if (!empty($carOwner->city)) {
+if (!empty($ownerData->city)) {
     // Show location
 } else {
     // Location not set
@@ -231,23 +225,24 @@ if (!empty($carOwner->city)) {
 
 // In templates
 <?php
-$owner = getUserWithProfile($carData->owner_id);
-if ($owner):
+$owner = new Owner($carData->user_id);
+if ($owner->exists()):
+    $ownerData = $owner->data();
 ?>
     <div class="owner-card">
-        <h3><?=$owner->fname?> <?=$owner->lname?></h3>
-        <p><?=$owner->city?>, <?=$owner->state?>, <?=$owner->country?></p>
-        <?php if ($owner->website): ?>
-            <a href="<?=$owner->website?>">Visit Website</a>
+        <h3><?=$ownerData->fname?> <?=$ownerData->lname?></h3>
+        <p><?=$ownerData->city?>, <?=$ownerData->state?>, <?=$ownerData->country?></p>
+        <?php if ($ownerData->website): ?>
+            <a href="<?=$ownerData->website?>">Visit Website</a>
         <?php endif; ?>
     </div>
 <?php endif; ?>
 ```
 
-### Why Use This Instead of Manual JOIN?
+### Why Use Owner Class?
 
 ```php
-// ❌ WRONG - Don't manually JOIN tables
+// ❌ WRONG - Manual JOIN (outdated)
 $result = $db->query(
     "SELECT u.*, p.* FROM users u
      LEFT JOIN profiles p ON u.id = p.user_id
@@ -256,12 +251,13 @@ $result = $db->query(
 );
 $owner = $result->first();
 
-// ✅ CORRECT - Use helper function
-$owner = getUserWithProfile($userId);
+// ✅ CORRECT - Use Owner class
+$owner = new Owner($userId);
+$ownerData = $owner->data();
 
 // ADVANTAGES:
-// - Single function call
-// - Cached/optimized query
+// - Single method call
+// - Encapsulates business logic
 // - Consistent pattern
 // - Tested and maintained
 // - Easier to refactor later
@@ -315,16 +311,12 @@ require_once '../../users/init.php';
 // Get car
 $car = new Car($carId);
 
-// Get car owner using helper
-$owner = getUserWithProfile($car->data()->owner_id);
-
-if ($owner) {
-    echo "Car owned by: {$owner->fname} {$owner->lname}";
-    echo "Location: {$owner->city}, {$owner->country}";
-
-    // Or using class
-    $ownerObj = new \ElanRegistry\Owner($owner->id);
-    $ownerData = $ownerObj->data();
+// Get car owner using Owner class
+$owner = new Owner($car->data()->user_id);
+if ($owner->exists()) {
+    $ownerData = $owner->data();
+    echo "Car owned by: {$ownerData->fname} {$ownerData->lname}";
+    echo "Location: {$ownerData->city}, {$ownerData->country}";
 }
 ?>
 ```
@@ -518,7 +510,10 @@ if (!$canEdit) {
 $owner = $user;  // These are different concepts!
 $ownerLocation = $user->data()->city;  // Won't work! User doesn't have city
 
-// ❌ WRONG - Don't manually JOIN when helper exists
+// ❌ WRONG - Don't use getUserWithProfile() (removed v2.26.2)
+$owner = getUserWithProfile($userId);  // Function no longer exists
+
+// ❌ WRONG - Don't manually JOIN when Owner class exists
 $result = $db->query(
     "SELECT u.*, p.* FROM users u
      LEFT JOIN profiles p ON u.id = p.user_id
@@ -531,7 +526,8 @@ $db->query("UPDATE cars SET owner_location = ? WHERE id = ?",
     [$city, $carId]);
 
 // ✅ CORRECT
-$owner = getUserWithProfile($userId);  // Use helper
+$owner = new Owner($userId);
+$ownerData = $owner->data();  // Use Owner class
 $db->query("UPDATE profiles SET city = ? WHERE user_id = ?",
     [$city, $userId]);  // Update source
 ```
@@ -552,16 +548,17 @@ $user->verified        // Email verified (0 or 1)
 $user->last_login      // Last login time
 ```
 
-### Profile Fields (from `profiles` table via getUserWithProfile)
+### Profile Fields (from `profiles` table via Owner class)
 
 ```php
-$owner = getUserWithProfile($userId);
-$owner->city           // City
-$owner->state          // State/Province
-$owner->country        // Country
-$owner->lat            // Latitude
-$owner->lon            // Longitude
-$owner->website        // Website URL
+$owner = new Owner($userId);
+$ownerData = $owner->data();
+$ownerData->city           // City
+$ownerData->state          // State/Province
+$ownerData->country        // Country
+$ownerData->lat            // Latitude
+$ownerData->lon            // Longitude
+$ownerData->website        // Website URL
 ```
 
 ### Car Owner Fields (from `cars` table denormalized)
@@ -577,7 +574,7 @@ $car->owner_location   // Cached: profile city
 
 ### "Undefined property: city"
 
-**Cause**: Using `$user` instead of `getUserWithProfile()`
+**Cause**: Using `$user` instead of `Owner` class
 
 **Solution**:
 
@@ -586,8 +583,10 @@ $car->owner_location   // Cached: profile city
 $city = $user->data()->city;  // User doesn't have city!
 
 // Correct
-$owner = getUserWithProfile((int)$user->data()->id);
-$city = $owner->city;
+$owner = new Owner((int)$user->data()->id);
+if ($owner->exists()) {
+    $city = $owner->data()->city;
+}
 ```
 
 ### Car owner fields not updating
@@ -614,14 +613,28 @@ $car->update([
 
 ### "Too many JOINs" in custom queries
 
-**Cause**: Not using getUserWithProfile() helper
+**Cause**: Not using Owner class
 
-**Solution**: Use the helper function instead of custom JOINs
+**Solution**: Use the Owner class instead of custom JOINs
+
+```php
+// Wrong
+$result = $db->query(
+    "SELECT u.*, p.* FROM users u
+     LEFT JOIN profiles p ON u.id = p.user_id
+     WHERE u.id = ?",
+    [$userId]
+);
+
+// Correct
+$owner = new Owner($userId);
+$ownerData = $owner->data();
+```
 
 ---
 
-**Last Updated**: 2026-07-08 (v2.26.0 — Owner class rename from ElanRegistryOwner)
-**Applies to Versions**: v2.26.0+
+**Last Updated**: 2026-07-11 (v2.26.2 — `getUserWithProfile()` removed, use Owner class instead)
+**Applies to Versions**: v2.26.2+
 **UserSpice Version**: 6.0.3
 **Content-Review-Status**: Reviewed
 

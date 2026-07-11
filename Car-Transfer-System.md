@@ -1,6 +1,6 @@
 # Car Transfer System
 
-> **Last Updated**: 2026-07-05 | **Applies to**: v2.25.6+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-11 (v2.26.2) | **Applies to**: v2.25.6+ | **UserSpice Version**: 6.x.x
 
 This page explains the car ownership transfer workflow in Elan Registry—how vehicles are transferred from one owner to another with built-in approval and audit mechanisms.
 
@@ -24,7 +24,7 @@ All transfer information is stored in the `car_transfer_requests` table:
 | `id` | INT | Request unique identifier |
 | `existing_car_id` | INT | FK to cars.id (which car is being transferred) |
 | `requested_by_user_id` | INT | FK to users.id (who requested the transfer) |
-| `status` | VARCHAR | Current state (`pending`, `completed`, `denied`, `expired`) |
+| `status` | VARCHAR / TransferStatus enum | Current state (v2.26.2+: use `TransferStatus` enum — `pending`, `approved`, `denied`, `cancelled`) |
 | `expires_at` | DATETIME | When the pending request expires |
 | `completed_date` | DATETIME | Timestamp set when status moves to a terminal state |
 | `request_date` | DATETIME | When request was submitted |
@@ -691,7 +691,7 @@ $repo = new CarTransferRepository($mockDb);
 | Method | Returns | Notes |
 | --- | --- | --- |
 | `create(array $fields)` | `int` (new ID > 0) | Throws if insert fails or returns no ID |
-| `updateStatus(int $id, string $status, string $adminNotes)` | `bool` | `true` = row updated; `false` = no row matched (another admin acted first — TOCTOU). Terminal statuses also stamp `completed_date = NOW()`. Throws `\InvalidArgumentException` for invalid status string, `\RuntimeException` on DB error. |
+| `updateStatus(int $id, TransferStatus $status, string $adminNotes)` | `bool` | v2.26.2+: `$status` parameter now requires `TransferStatus` enum (not string). `true` = row updated; `false` = no row matched (another admin acted first — TOCTOU). Terminal statuses also stamp `completed_date = NOW()`. Throws `\InvalidArgumentException` for invalid status, `\RuntimeException` on DB error. |
 
 **Error contract:**
 

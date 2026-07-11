@@ -107,10 +107,9 @@ class Car {
     }
 
     // Data access
-    public function find(?int $carID = null): bool;
-    public function findAll(): bool;
+    public function find(int $carID): bool;                          // v2.26.2+: requires int (was ?int)
     public function exists(): bool;
-    public function data();  // Returns object or array
+    public function data(): ?object;                                  // v2.26.2+: returns ?object (was mixed)
 
     // CRUD operations
     public function create(array $fields): bool;
@@ -121,7 +120,7 @@ class Car {
     public function history(): ?array;
     public function factory(): ?object;
     public function images(): array;
-    public function owner();
+    public function owner(): ?array;                                  // v2.26.2+: returns ?array (was array|object)
 
     // Image management
     public function removeImage(string $filename): bool;
@@ -148,7 +147,7 @@ class Car {
 | --- | --- |
 | `Car\CarValidator` | Field validation and input sanitization |
 | `Car\CarImageProcessor` | Image encoding, decoding, resizing, and storage |
-| `Car\CarRepository` | Database operations (CRUD, factory info, history); supports nested transactions via `$transactionOwner` flag (v2.25.7) |
+| `Car\CarRepository` | Database operations via `insertCar()` and `updateCar()` methods (v2.26.2+); supports nested transactions via `$transactionOwner` flag (v2.25.7) |
 | `Car\CarVerificationManager` | Email verification and status management |
 | `Car\CarAdministrationService` | Admin operations (delete, transfer, merge) |
 | `Car\CarDataTablesService` | Server-side DataTables processing for cars and factory tables |
@@ -230,7 +229,7 @@ class Owner {
 }
 ```
 
-Uses `getUserWithProfile($userId)` helper for combined user+profile data access.
+For combined user+profile data access, use: `(new Owner($userId))->data()` (v2.26.2+; `getUserWithProfile()` was removed)
 
 ### ApiResponse.php — Standardized JSON Responses
 
@@ -507,7 +506,6 @@ flowchart TD
 
 | Function | Location | Purpose |
 | --- | --- | --- |
-| `getUserWithProfile($userId)` | `custom_functions.php` | Combined user+profile data access |
 | `isRegistryAdmin($userId)` | `custom_functions.php` | Check for permission 2 or 3 |
 | `getBaseUrl()` | `custom_functions.php` | Application base URL from settings |
 | `getAdminEmails()` | `custom_functions.php` | Comma-separated admin email list |
