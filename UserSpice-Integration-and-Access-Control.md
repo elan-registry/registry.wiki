@@ -105,7 +105,7 @@ Login, Register, Forgot Password.
 | Customization | Location | Purpose |
 | --- | --- | --- |
 | Custom classes | `/usersc/classes/` | 16+ domain classes autoloaded before UserSpice |
-| Custom functions | `/usersc/includes/custom_functions.php` | `getUserWithProfile()`, `isRegistryAdmin()`, `getBaseUrl()`, etc. |
+| Custom functions | `/usersc/includes/custom_functions.php` | `isRegistryAdmin()`, `getBaseUrl()`, etc. |
 | Server globals | `/usersc/includes/server_globals.php` | Validated `$_SERVER` replacements (v2.13.0+) |
 | Security headers | `/usersc/includes/security_headers.php` | CSP, HSTS, X-Frame-Options |
 | Email templates | `/app/views/email/` | 7 app-domain email template partials for transfers, contacts, feedback (moved from `/usersc/views/` in v2.25.3 to complete the `usersc/` = framework-only boundary) |

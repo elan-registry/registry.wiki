@@ -228,6 +228,20 @@ cd usersc && composer install && cd ..
 Test to verify you can log in to UserSpice. There may be errors on the page
 until the database setup (step 5) is complete.
 
+#### 4.2 Database Migrations (Phinx)
+
+The project uses Phinx for schema migrations. After cloning and running the initial SQL seed:
+
+```bash
+# Check migration status
+composer migrate:status
+
+# Apply all pending migrations
+composer migrate
+```
+
+Migration files are in `database/migrations/`. Each file is named with a timestamp prefix (e.g., `20260711000000_drop_car_user_tables.php`). Never edit migration files after they've been applied to any environment.
+
 ### 5. Database Setup
 
 The Elan Registry database setup consists of 4 SQL scripts that must

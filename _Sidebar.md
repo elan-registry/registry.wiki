@@ -38,6 +38,7 @@
 - [Development Workflow](Development-Workflow) - Complete onboarding and workflow guide
 - [Development Patterns](Development-Patterns) - Workflows and standards
 - [Developer Tools](Developer-Tools) - Code quality tools
+- [Database Migrations and Deployment](Database-Migrations-and-Deployment) - Phinx migrations and automated deployment hook
 
 ## Reference
 

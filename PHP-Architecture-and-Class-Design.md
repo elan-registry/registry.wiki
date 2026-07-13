@@ -187,7 +187,7 @@ class CarView {
     private const IMAGE_SIZE_LARGE = 1024;
 
     public static function loadPicture(array $image, ?bool $thumbnail = null, bool $isPrimary = false): string;
-    public static function displayCarousel(Car $car): string;
+    public static function displayCarousel(Car $car, ?int $instanceId = null): string;
 }
 ```
 
@@ -231,6 +231,7 @@ class Owner {
 ```
 
 **Data Access (v2.26.2+):** `getUserWithProfile()` function was removed. For combined user+profile data, use:
+
 ```php
 (new Owner($userId))->data()  // Returns object with user + profile fields
 ```
@@ -256,6 +257,44 @@ ApiResponse::forbidden(string $message): self;      // 403
 ApiResponse::notFound(string $message): self;       // 404
 ApiResponse::serverError(string $message): self;    // 500
 ```
+
+### Input Handling: Storage vs. Display Encoding
+
+**IMPORTANT:** Elan Registry uses the "encode-at-output" pattern (v2.23.0+) to prevent double-encoding and data corruption.
+
+**For database storage:**
+
+- Use `ElanRegistry\Input::raw()` to get the value **without** HTML encoding
+- This ensures text fields reach the database as plain text
+
+**Never use `\Input::get()`** for values destined for database storage:
+
+- UserSpice's `\Input::get()` applies `htmlspecialchars()` before returning
+- This causes **double-encoding** when the value is displayed with `htmlspecialchars()` at the render layer
+
+**At the display/render layer:**
+
+- Apply `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')` when outputting to HTML
+- This safely encodes the stored plain text once (and only once)
+
+**Example:**
+
+```php
+// ✅ CORRECT: Storage-safe input
+$name = ElanRegistry\Input::raw('name');  // "Jim's Car"
+$db->query("UPDATE owners SET name = ?", [$name]);  // Stores: "Jim's Car"
+
+// ❌ WRONG: Double-encoding risk
+$name = \Input::get('name');  // "Jim's Car" → UserSpice returns "Jim&#039;s Car"
+$db->query("UPDATE owners SET name = ?", [$name]);  // Stores: "Jim&#039;s Car" (bad)
+// Later: echo htmlspecialchars($name) renders "Jim&#039;s Car" (mangled)
+
+// ✅ CORRECT: Display with encoding
+$car = new Car($carId);
+echo htmlspecialchars($car->data()->name, ENT_QUOTES, 'UTF-8');  // "Jim's Car" rendered safely
+```
+
+See `docs/development/CODING_STANDARDS.md` for field coverage and encoding requirements.
 
 ### LogCategories.php — Logging Constants
 
@@ -289,6 +328,7 @@ enum TransferStatus: string {
 ```
 
 **Migration:** Replaces:
+
 - Bare string constants (`'pending'`, `'approved'`, etc.)
 - `TERMINAL_STATUSES` array checks
 
@@ -341,6 +381,9 @@ class StatisticsDataService {
 | `CarTransferRepository` | `ElanRegistry\Transfer` | Data-access layer for `car_transfer_requests` — consolidates all SQL for the transfer workflow into named methods (`findById`, `findPendingById`, `findPendingWithCarById`, `hasPendingForCar`, `create`, `updateStatus`, `getPendingWithCarAndUsers`, `getTodayStatusCounts`, `countPending`). Throws `\RuntimeException` on DB error; `updateStatus()` returns `false` when no row matched (TOCTOU) vs. throws on infrastructure failure. Injectable DB for unit testing (v2.25.6). |
 | `LocationGeocoder` | — | Backend geocoding via `ElanRegistryOwner::geocodeAddress()` |
 | `StatisticsDataService` | — | Statistics aggregation service (v2.25.7) — consolidates registry analytics queries (country distribution, US state distribution). Used by statistics endpoint. |
+| `CarShowcaseService` | `ElanRegistry\Car` | Builds the cycling homepage showcase pool. `getNewCarIds($db)` returns IDs of cars added within 90 days or among the 5 most recently registered. `buildShowcasePool($db)` returns a shuffled array of up to 12 cars (6 recent + 6 random) with valid images, each tagged `is_new` (v2.25.1). |
+| `OwnerView` | — | Static utility class consolidating owner display HTML across templates. Methods: `displayName()`, `qualityBadgeClass()`, `displayQualityBadge()`, `displayQualityProgressBar()`, `displayLocation()`, `displayContactInfo()`, `displayMissingFields()`. Eliminates ~200 lines of duplicated inline HTML (v2.25.1). |
+| `InputSanitizer` | — | Provides sanitization utilities for input validation and cleaning. Used alongside `Input::raw()` for comprehensive input handling. |
 | `BackupManager` | — (global, in `admin/` directory) | Database backup creation and management |
 
 ### Exception Handling

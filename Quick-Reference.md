@@ -464,6 +464,18 @@ if (empty($errors)) {
 sessionValMessages($errors, [], null);
 ```
 
+## Database Migrations
+
+```bash
+composer migrate              # Apply all pending migrations
+composer migrate:status       # List pending and applied migrations
+composer migrate:dry-run      # Preview what would be applied
+composer migrate:rollback     # Roll back most recent migration
+vendor/bin/phinx create MyMigrationName  # Create new migration (auto-named with timestamp)
+```
+
+Migration files live in `database/migrations/`. See `Database-Migrations-and-Deployment.md` for full workflow.
+
 ## References
 
 - **Full Documentation**: [Home](Home)

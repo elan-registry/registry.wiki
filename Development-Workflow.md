@@ -226,6 +226,8 @@ structure is: `main` ← `milestone/vX.Y.Z` ← `issue/NNN-slug`
   >
   > If any check fails, the commit is rejected. **You are responsible for
   > fixing the problems** and re-committing.
+  >
+  > **PHPStan Baseline Hygiene (v2.26.2+):** PHPStan runs at level 5. Pre-existing errors are tracked in `phpstan-baseline.neon`. When you modify any PHP file in `app/`, `usersc/`, or other scanned paths, run PHPStan on it and fix all errors it reports (the baseline silently suppresses pre-existing ones — anything reported is new). `reportUnmatchedIgnoredErrors: true` is set, so CI rejects stale baseline entries once they're fixed. See `Developer-Tools.md` for commands.
 
 ### Push and create a PR [claude]
 
@@ -322,6 +324,22 @@ structure is: `main` ← `milestone/vX.Y.Z` ← `issue/NNN-slug`
   git push prod main
   git push prod v2.17.0
   ```
+
+### Automated Deployment (post-receive hook) [production]
+
+- **3.27** A server-side `post-receive` hook at `scripts/server-hooks/post-receive` runs automatically on `git push prod main` or `git push test main`. The hook sequence:
+
+  1. Checkout the pushed commit to the deployment directory
+  2. Run `composer install --no-dev --optimize-autoloader`
+  3. Run `vendor/bin/phinx migrate` (applies pending database migrations)
+  4. Generate the `VERSION` file from the git tag
+  5. Run any cleanup/cache-clear steps
+
+- **3.28** If `phinx migrate` fails, the deployment halts. Fix the migration and push again — do not manually modify the database to work around a failed migration.
+
+- **3.29** `.deployignore` lists files excluded from the production checkout (e.g., dev dependencies, test fixtures).
+
+- **3.30** See `Database-Migrations-and-Deployment.md` for the full migration workflow.
 
 ---
 

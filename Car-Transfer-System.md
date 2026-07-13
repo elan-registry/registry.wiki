@@ -24,7 +24,7 @@ All transfer information is stored in the `car_transfer_requests` table:
 | `id` | INT | Request unique identifier |
 | `existing_car_id` | INT | FK to cars.id (which car is being transferred) |
 | `requested_by_user_id` | INT | FK to users.id (who requested the transfer) |
-| `status` | VARCHAR / TransferStatus enum | Current state (v2.26.2+: use `TransferStatus` enum — `pending`, `approved`, `denied`, `cancelled`) |
+| `status` | VARCHAR / TransferStatus enum | Current state (v2.26.2+: use `TransferStatus` enum — `pending`, `approved`, `completed`, `denied`, `expired`) |
 | `expires_at` | DATETIME | When the pending request expires |
 | `completed_date` | DATETIME | Timestamp set when status moves to a terminal state |
 | `request_date` | DATETIME | When request was submitted |
@@ -52,14 +52,15 @@ This snapshot is preserved for audit purposes and prevents silent data changes d
 
 ## Transfer Status Values and State Machine
 
-The `status` field tracks transfer progression through three states:
+The `status` field tracks transfer progression through five states:
 
 | Status | Initial? | Final? | Meaning | Valid Transitions |
 | -------- | ---------- | -------- | --------- | ------------------- |
-| `pending` | Yes | No | Awaiting current owner approval | → completed, → denied, → expired |
+| `pending` | Yes | No | Awaiting current owner approval | → approved, → denied, → expired |
+| `approved` | No | No | Owner approved; awaiting completion by requester or admin | → completed, → expired |
 | `completed` | No | Yes | Transfer approved and executed | (none—terminal state) |
 | `denied` | No | Yes | Transfer rejected by owner or admin | (none—terminal state) |
-| `expired` | No | Yes | Pending request passed its `expires_at` without action | (none—terminal state) |
+| `expired` | No | Yes | Pending or approved request passed its `expires_at` without action | (none—terminal state) |
 
 ### State Machine Rules
 
@@ -69,12 +70,27 @@ The `status` field tracks transfer progression through three states:
 - **No backward transitions**: A completed transfer cannot be returned to pending
 - **Active pending** is `status = 'pending' AND expires_at > NOW()` — expired-but-not-yet-transitioned records are excluded from admin lists and duplicate-request checks
 
+### State Machine Diagram
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending : Request submitted
+    pending --> approved : Current owner approves
+    pending --> denied : Current owner denies
+    pending --> expired : Token expires / user deleted
+    approved --> completed : Transfer finalized
+    approved --> expired : User deleted
+    completed --> [*]
+    denied --> [*]
+    expired --> [*]
+```
+
 ### Database Constraint
 
 ```sql
 -- Enforce state machine rules
 CONSTRAINT check_transfer_status_valid
-CHECK (status IN ('pending', 'completed', 'denied', 'expired'))
+CHECK (status IN ('pending', 'approved', 'completed', 'denied', 'expired'))
 ```
 
 ## Transfer Workflow: Four Steps
@@ -704,8 +720,8 @@ Every method throws `\RuntimeException` on a DB error. This is fail-closed: call
 **Callers (v2.25.6):**
 
 - `app/api/cars/transfer-request.php` — create request
-- `app/api/cars/process-transfer-approve.php` — approve via `updateStatus()`
-- `app/api/cars/process-transfer-deny.php` — deny via `updateStatus()`
+- `app/admin/includes/process-transfer-approve.php` — approve via `updateStatus()`
+- `app/admin/includes/process-transfer-deny.php` — deny via `updateStatus()`
 - `usersc/includes/tab-car_mgmt.php` — admin transfer queue
 - `app/admin/index.php` — admin dashboard badge
 - `ElanRegistry\Transfer\TransferEmailService` — reads car/owner rows for email generation
@@ -768,6 +784,10 @@ logger((int)$user->data()->id,
 ### System Logs
 
 All transfer events are recorded in the System Logs view for audit compliance:
+
+### User Deletion Impact
+
+**User Deletion Impact**: When a user account is deleted, `usersc/scripts/after_user_deletion.php` automatically expires **both `pending` and `approved`** transfer requests where the deleted user was the requester. This ensures no orphaned transfer requests remain after account deletion. The status is set to `expired` using direct SQL (not the `TransferStatus` enum) for compatibility with the deletion cleanup script.
 <img width="1614" height="622" alt="Screenshot 2026-02-03 at 8 32 39 AM" src="https://github.com/user-attachments/assets/284220d7-7b81-4a10-b37f-a6ee14a8b976" />
 
 ## Related Pages

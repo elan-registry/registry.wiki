@@ -23,7 +23,6 @@
 | `deleted_accounts_archive` | GDPR-compliant account deletion archive with restore capability (v2.25.7) |
 | `fix_script_runs` | Migration and maintenance script tracking; charset migrated to utf8mb4 (v2.26.2+) |
 | `logs` | Application event log; engine changed from MyISAM to InnoDB (v2.26.2+) |
-| `phinxlog` | Phinx database migration tracking (v2.26.2+) |
 | `settings` | Application configuration — enhanced with 33 Elan Registry columns |
 | `audit` | Security audit log (UserSpice) |
 | `us_menus` / `menus` | Navigation menus |
@@ -86,7 +85,7 @@ Mirrors all `cars` columns plus:
 | `existing_car_id` | int(10) unsigned | Car being claimed |
 | `requested_by_user_id` | INT UNSIGNED, FK | User requesting transfer (corrected in v2.25.7) |
 | `request_date` | timestamp | When request was made |
-| `status` | enum | pending, approved, denied, completed, expired |
+| `status` | enum | `pending`, `approved`, `completed`, `denied`, `expired` |
 | `security_token` | varchar(64), unique | SHA256 security token |
 | `expires_at` | timestamp | 30-day expiration |
 | `admin_notes` | text | Administrator notes |
@@ -182,6 +181,18 @@ UserSpice core fields plus Elan Registry additions:
 | `lon` | float | Longitude coordinate |
 | `website` | varchar(100) | Owner website URL |
 
+#### `phinxlog` — Phinx Migration Tracking
+
+Phinx's own tracking table. Stores one row per applied migration. Created and maintained automatically by Phinx — do not modify manually.
+
+| Column | Type | Description |
+| --- | --- | --- |
+| `version` | `bigint` | Migration version (the `YYYYMMDDHHMMSS` timestamp prefix) |
+| `migration_name` | `varchar(100)` | Migration class name |
+| `start_time` | `timestamp` | When the migration started |
+| `end_time` | `timestamp` | When the migration completed |
+| `breakpoint` | `tinyint(1)` | Rollback breakpoint flag |
+
 #### `settings` — Application Configuration
 
 33 custom columns added to UserSpice settings table:
@@ -265,12 +276,22 @@ Formal migration infrastructure manages schema changes with full version control
 **Tracking**: `phinxlog` table records which migrations have been applied
 
 **CLI Commands**:
+
 - `composer migrate` — Apply pending migrations
 - `composer migrate:status` — Show pending and applied migrations
 - `composer migrate:dry-run` — Preview pending migrations without applying
 - `composer migrate:rollback` — Roll back the most recent migration
 
 **Deployment**: Post-receive hook (`scripts/server-hooks/post-receive`) automatically runs `phinx migrate` on every push to keep database in sync with code.
+
+### Version History — Recent Schema Changes
+
+**v2.26.2 Schema Changes (2026-07-11):**
+
+- `cars.ModifiedBy` column dropped (was a varchar tracking modified-by username; replaced by trigger-based `cars_hist` audit trail)
+- `car_user` and `car_user_hist` junction tables dropped (car ownership now authoritative via `cars.user_id`)
+- `logs` table engine migrated from MyISAM to InnoDB for transaction consistency
+- `fix_script_runs` table charset updated to `utf8mb4`
 
 ### Foreign Key Constraints
 

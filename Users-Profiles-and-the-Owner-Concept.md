@@ -58,7 +58,7 @@ $ownerData = $owner->data();
 | **Database Table** | `users` | `users` + `profiles` |
 | **Fields** | id, email, username, password, permissions | id, email, username, fname, lname, city, state, country, website, etc |
 | **Used For** | Authentication, sessions, login | Car registry operations, business logic |
-| **Access** | `$user` global | `Owner` class (`ElanRegistry\Owner`) or `getUserWithProfile()` |
+| **Access** | `$user` global | `Owner` class (`ElanRegistry\Owner`) |
 | **Example** | "User logged in successfully" | "Owner transferred car to another owner" |
 
 ## UserSpice User Class
@@ -298,8 +298,9 @@ if ($owner->exists()) {
     // Owner found
 }
 
-// For combined user+profile data, use the helper function
-$profile = getUserWithProfile($userId);
+// For combined user+profile data, use the Owner class
+$owner = new Owner($userId);
+$ownerData = $owner->data();
 ```
 
 ### Example in Context
@@ -420,7 +421,8 @@ $car = new Car($carId);
 $carData = $car->data();
 
 // Get owner with profile
-$owner = getUserWithProfile($carData->owner_id);
+$owner = new Owner((int)$carData->user_id);
+$ownerData = $owner->data();
 ?>
 
 <div class="car-card">
@@ -428,8 +430,8 @@ $owner = getUserWithProfile($carData->owner_id);
 
     <div class="owner-info">
         <h3>Owned by</h3>
-        <p><?=$owner->fname?> <?=$owner->lname?></p>
-        <p><?=$owner->city?>, <?=$owner->state?>, <?=$owner->country?></p>
+        <p><?=$ownerData->fname?> <?=$ownerData->lname?></p>
+        <p><?=$ownerData->city?>, <?=$ownerData->state?>, <?=$ownerData->country?></p>
     </div>
 </div>
 ```
@@ -511,7 +513,9 @@ $owner = $user;  // These are different concepts!
 $ownerLocation = $user->data()->city;  // Won't work! User doesn't have city
 
 // ❌ WRONG - Don't use getUserWithProfile() (removed v2.26.2)
-$owner = getUserWithProfile($userId);  // Function no longer exists
+// $owner = getUserWithProfile($userId);  // Function removed — use Owner class instead
+$owner = new Owner($userId);
+$ownerData = $owner->data();  // Correct approach
 
 // ❌ WRONG - Don't manually JOIN when Owner class exists
 $result = $db->query(

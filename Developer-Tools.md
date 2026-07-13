@@ -106,12 +106,17 @@ vendor/bin/phpstan analyse
 # Analyze specific directory
 vendor/bin/phpstan analyse app/admin/
 
+# Analyze specific file
+vendor/bin/phpstan analyse app/admin/includes/classes/BackupManager.php
+
 # Higher strictness level (0-9)
 vendor/bin/phpstan analyse --level=6 app/classes/
 
 # Generate baseline (ignore existing errors)
 vendor/bin/phpstan analyse --generate-baseline
 ```
+
+**PHPStan Baseline (`phpstan-baseline.neon`):** Tracks pre-existing PHPStan errors as accepted technical debt. The `reportUnmatchedIgnoredErrors: true` setting in `phpstan.neon` ensures stale baseline entries fail CI once the underlying errors are fixed. When you fix all PHPStan errors in a file you've touched, regenerate the baseline with `composer phpstan:baseline` to remove the now-fixed suppressions.
 
 **Example output:**
 
@@ -268,6 +273,68 @@ parameters:
 - **PHP Type System:**
   <https://www.php.net/manual/en/language.types.declarations.php>
 
+## All Available Development Commands
+
+### PHP Quality & Testing
+
+```bash
+# Check entire PHP codebase
+composer check:php              # PHP coding standards (phpcs) + PHPStan analysis
+composer check                  # Full check: PHP standards + PHPStan + ESLint
+
+# Run tests
+composer test:quick             # Unit tests only (<30s)
+composer test:medium            # Unit + Integration (<2min)
+composer test:full              # All PHP tests
+composer test:coverage          # Coverage report
+
+# Database migrations
+composer migrate                # Apply all pending migrations
+composer migrate:status         # Show pending and applied migrations
+composer migrate:dry-run        # Preview what would be applied
+composer migrate:rollback       # Roll back most recent migration
+vendor/bin/phinx create MyMigrationName  # Create new migration (auto-named with timestamp)
+
+# PHPStan analysis
+vendor/bin/phpstan analyse      # Analyze all configured paths
+vendor/bin/phpstan analyse <file>  # Check specific file
+composer phpstan:baseline       # Regenerate baseline after fixing errors
+```
+
+### JavaScript & CSS
+
+```bash
+# Build (minify first-party assets)
+npm run build                   # Minify app/assets/js/, app/assets/css/, app/admin/assets/
+
+# Linting
+npm run lint                    # ESLint for JavaScript
+npm run lint:fix                # ESLint with auto-fix
+```
+
+### Playwright Browser Tests (requires MAMP at localhost:9999)
+
+```bash
+# Setup (one time)
+npm run playwright:install      # Install browsers
+
+# Run tests
+npm run playwright:test         # All local Playwright tests
+npm run playwright:security     # Security tests
+npm run playwright:maps         # Maps & charts tests
+npm run playwright:csp          # CSP validation tests
+
+# E2E tests (against deployed environments)
+npm run test:e2e                # All E2E tests against elanregistry.org
+npm run test:e2e:test           # All E2E tests against test.elanregistry.org
+```
+
+### Git Hooks
+
+```bash
+./scripts/setup-git-hooks.sh    # Install pre-commit quality checks (run once per developer)
+```
+
 ## Quick Reference Card
 
 ```bash
@@ -289,8 +356,8 @@ git commit --no-verify
 
 ---
 
-**Last Updated**: 2026-07-09
-**Applies to Versions**: v2.26.0+
+**Last Updated**: 2026-07-13
+**Applies to Versions**: v2.26.2+
 **Content-Review-Status**: Needs Review
 
 **Previous**: [Development-Patterns](Development-Patterns) | **Home**: [Home](Home) | **Next**: [Quick-Reference](Quick-Reference)

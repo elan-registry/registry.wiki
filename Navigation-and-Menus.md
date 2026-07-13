@@ -552,6 +552,50 @@ $menu->display([
 - Store menu HTML in database
 - Cache menus without considering permission changes
 
+## Elan Registry Navigation Customization
+
+### Project-Owned Navigation Files
+
+**`usersc/templates/customizer/file_nav_custom.php`** — The correct file for adding custom navigation items to the primary navigation bar.
+
+- **Status**: Project-owned (tracked in git)
+- **Purpose**: Extend the site-wide navigation with new links and menu structure
+- **Notes**: Do NOT modify `usersc/templates/customizer/navigation.php` — it is an upstream UserSpice file managed by the template loader and should never be edited directly.
+
+### Footer Injection via JavaScript
+
+Custom footer links can be added via JavaScript without modifying upstream template files.
+
+**Location**: `usersc/includes/footer.php`
+
+**Pattern**: Inline JavaScript using DOM manipulation to inject footer links after UserSpice renders the footer. This approach:
+
+- Avoids touching upstream template files
+- Keeps custom content localized in a single location
+- Works with the UserSpice template loader
+
+### Navigation Customization Hierarchy
+
+```mermaid
+flowchart TD
+    A["navigation.php<br/>Upstream UserSpice<br/>Do not edit"]
+    B["file_nav_custom.php<br/>Project-owned<br/>Add custom nav items here"]
+    C["UserSpice Admin DB<br/>Database-managed menus"]
+    D["footer.php<br/>JS injection for footer links"]
+    
+    A -->|"Template loader includes"| B
+    A -->|"Renders items from"| C
+    D -->|"Injects custom links into"| Footer["Footer<br/>After rendering"]
+    
+    style A fill:#f9f9f9,stroke:#999
+    style B fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style C fill:#f9f9f9,stroke:#999
+    style D fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    style Footer fill:#f0f0f0,stroke:#666
+```
+
+---
+
 ## Links to Official Documentation
 
 - [UserSpice Menu System](https://userspice.com/kb/menus/)
@@ -559,7 +603,7 @@ $menu->display([
 
 ---
 
-**Last Updated**: 2026-02-02
+**Last Updated**: 2026-07-13
 **Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.0.3
 

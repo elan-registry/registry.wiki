@@ -871,6 +871,7 @@ A single unified hook script at `scripts/server-hooks/post-receive` automaticall
 3. Self-configures for both test and production environments
 
 **Benefits:**
+
 - No manual deployment steps required on the server
 - Database migrations run automatically on every push
 - Consistent behavior across all deployments

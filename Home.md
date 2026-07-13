@@ -105,11 +105,13 @@ signatures and implementation details, see repository documentation:
   [Understanding the Page Framework](Understanding-the-Page-Framework)
 - **How to write code**: See [Development-Patterns](Development-Patterns)
 - **Development workflow**: See [Development Workflow](Development-Workflow)
+- **Database migrations**: See [Database Migrations and Deployment](Database-Migrations-and-Deployment)
 - **Function reference**: See
   [USERSPICE_FUNCTIONS.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
 - **Official UserSpice docs**:
   [UserSpice Knowledge Base](https://userspice.com/kb/)
+
 ---
 
-**Last Updated**: 2026-07-09 | **UserSpice Version**: 6.x.x |
-**Elan Registry**: v2.26.1+ | **Content-Review-Status**: Reviewed
+**Last Updated**: 2026-07-13 | **UserSpice Version**: 6.x.x |
+**Elan Registry**: v2.26.2+ | **Content-Review-Status**: Reviewed
