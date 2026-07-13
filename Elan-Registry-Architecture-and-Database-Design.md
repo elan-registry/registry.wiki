@@ -1,6 +1,6 @@
 # Elan Registry: Architecture and Database Design
 
-**Last Updated:** 2026-07-11 (v2.26.2 — car_user/car_user_hist dropped, Phinx migrations, return type updates)
+**Last Updated:** 2026-07-13 (v2.26.2 — car_user/car_user_hist dropped, Phinx migrations, return type updates, deployment automation)
 
 ## Overview
 
@@ -544,16 +544,17 @@ management, transaction tracking, and audit logs.
 
 **Core Tables:**
 
-- **`cars`** — Vehicle records with denormalized owner info for performance; `cars.user_id` is the single authoritative source for ownership (v2.26.2+)
+- **`cars`** — Vehicle records with denormalized owner info for performance; `cars.user_id` is the single authoritative source for ownership (v2.26.2+); `year` column is `SMALLINT UNSIGNED NULL` (v2.26.2+)
 - **`cars_hist`** — Audit trail of all car table modifications via trigger
 - **`car_transfer_requests`** — Pending and completed ownership transfers
 - **`users`** — UserSpice authentication (3rd-party framework)
 - **`notifications`** — User notification queue (WebSocket support)
-- **`settings`** — Application configuration (33+ custom columns)
+- **`settings`** — Application configuration (33+ custom columns); charset migrated to utf8mb4 (v2.26.2+)
 - **`contact_form_submissions`** — Feedback and contact form data
 - **`email_log`** — Email transmission log for Brevo integration
-- **`fix_script_runs`** — Tracks completion of one-time fix scripts
-- **`phinxlog`** [NEW v2.26.2] — Phinx database migration tracking
+- **`fix_script_runs`** — Tracks completion of one-time fix scripts; charset migrated to utf8mb4 (v2.26.2+)
+- **`logs`** — Application event log; engine changed from MyISAM to InnoDB (v2.26.2+)
+- **`phinxlog`** [NEW v2.26.2] — Phinx database migration tracking (formal migration runner)
 
 **Audit Trail:** Automatic capture via database triggers on cars table. See
 `docs/development/DATABASE.md` for complete schema.
@@ -621,6 +622,11 @@ erDiagram
         datetime run_at
         tinyint success
     }
+    phinxlog {
+        int id PK
+        string version
+        datetime execution_time
+    }
     users ||--o| profiles : "has profile"
     users ||--o{ cars : "owns"
     cars ||--o{ cars_hist : "audited by"
@@ -628,6 +634,16 @@ erDiagram
     users ||--o{ car_transfer_requests : "requested_by or created_by"
     users ||--o{ notifications : "receives"
 ```
+
+### Database Migrations
+
+**Phinx Integration (v2.26.2+):** Formal migration runner with:
+
+- Migrations stored in `database/migrations/`
+- Migration status tracked in `phinxlog` table
+- CLI commands: `composer migrate`, `composer migrate:status`, `composer migrate:dry-run`, `composer migrate:rollback`
+- Post-receive deployment hook auto-runs `phinx migrate` on each push
+- See `docs/development/DATABASE.md` for migration procedures
 
 ### Performance Optimization
 
@@ -844,6 +860,24 @@ $stmt->execute([$carId]);
 $car = $stmt->fetch();
 ```
 
+### Deployment and Automation
+
+**Post-Receive Deployment Hook (v2.26.2+):**
+
+A single unified hook script at `scripts/server-hooks/post-receive` automatically:
+
+1. Runs `composer install` to install/update PHP dependencies
+2. Runs `phinx migrate` to apply pending database migrations
+3. Self-configures for both test and production environments
+
+**Benefits:**
+- No manual deployment steps required on the server
+- Database migrations run automatically on every push
+- Consistent behavior across all deployments
+- Reduced risk of out-of-sync database and code
+
+See `docs/development/DEPLOYMENT.md` for complete deployment procedures.
+
 ### Email Integration
 
 Email is handled by Brevo plugin with UserSpice `sendMail()` function. See
@@ -945,8 +979,12 @@ The car list page (`app/cars/index.php`) emits `NEW_CAR_IDS` as an inline JavaSc
 
 Key classes are documented in `docs/development/CLASSES.md`:
 
-- **`Car`** — Car entity with properties and methods. As of v2.25.0, `delete(string $reason, string $token)` requires
-  a CSRF token — the parameter is no longer nullable or optional
+- **`Car`** — Car entity with properties and methods. As of v2.26.2:
+  - `data()` returns `?object` (was `mixed`) for stricter typing
+  - `owner()` returns `?array` (was `array|object`)
+  - `find(int $carID)` now requires `int` parameter (was `?int`)
+  - `findAll()` removed — use `CarRepository::findAll()` directly
+  - `delete(string $reason, string $token)` requires CSRF token (v2.25.0+)
 - **`Owner`** (`ElanRegistry\Owner`) — Owner profile with contact/preference data
 - **`ApiResponse`** — Standardized response format for AJAX endpoints
 - **`LocationService`** — OpenStreetMap integration with server-side caching and logged I/O error handling
@@ -957,6 +995,7 @@ Key classes are documented in `docs/development/CLASSES.md`:
   bypassing UserSpice's `htmlspecialchars()` pre-encoding so text fields
   reach the database raw and can be escaped at output. Mandatory for any
   field destined for storage.
+- **Class Autoloading** (v2.26.2+) — `class.autoloader.php` removed. All autoloading now handled by Composer PSR-4 via `vendor/autoload.php`. Custom classes under `ElanRegistry\` namespace auto-load from `usersc/classes/`.
 - **`CarValidator`** — Validates car form input; includes `chassis_override` field validation (coerces to 0 or 1 integer)
 - **`CarVerificationManager`** — Handles `markVerified()` and `markSold()` with overflow-date rejection
 - **`LogCategories`** — Logging category constants
@@ -970,6 +1009,15 @@ Key classes are documented in `docs/development/CLASSES.md`:
   90 days or among the 5 most recently registered. `buildShowcasePool($db)` returns a
   shuffled array of up to 12 cars (6 recent + 6 random) with valid images, each tagged
   `is_new`.
+- **`CarRepository`** (v2.26.2+) — Data access layer with refined methods:
+  - `insertCar(array $fields): bool` replaces generic `insert(string $table, ...)`
+  - `updateCar(int $carId, array $fields): bool` replaces generic `update(string $table, ...)`
+  - All car-specific database operations centralized in this class
+  - Supports nested transactions via `$transactionOwner` flag (v2.25.7+)
+- **`TransferStatus`** (v2.26.2+) — PHP 8.1 backed enum for ownership transfer status:
+  - Cases: `pending`, `approved`, `denied`, `cancelled`
+  - Replaces bare string constants and `TERMINAL_STATUSES` array
+  - `isTerminal(): bool` method replaces array checks
 - **`CarView`** (`usersc/classes/CarView.php`) — Car photo carousel and display.
   `displayCarousel($car, ?int $instanceId)` renders a Bootstrap carousel or single image;
   `$instanceId` scopes carousel IDs to prevent DOM collisions when multiple cars appear on

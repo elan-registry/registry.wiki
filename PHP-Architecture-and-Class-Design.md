@@ -1,6 +1,6 @@
 # PHP Architecture and Class Design
 
-> **Last Updated**: 2026-07-08 (v2.26.0) | **Applies to**: v2.26.0+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-13 (v2.26.2) | **Applies to**: v2.26.2+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 
@@ -107,14 +107,14 @@ class Car {
     }
 
     // Data access
-    public function find(int $carID): bool;                          // v2.26.2+: requires int (was ?int)
+    public function find(int $carID): bool;                          // v2.26.2+: requires int (was ?int); null branch removed
     public function exists(): bool;
     public function data(): ?object;                                  // v2.26.2+: returns ?object (was mixed)
 
     // CRUD operations
     public function create(array $fields): bool;
     public function update(array $fields): bool;
-    public function delete(string $reason, ?string $token): bool;
+    public function delete(string $reason, string $token): bool;    // v2.26.2+: $token no longer nullable
 
     // Related data
     public function history(): ?array;
@@ -135,6 +135,7 @@ class Car {
     public function markSold(?string $soldDate): bool;
     public static function findByVerificationCode(string $verificationCode): ?Car;
     public static function findByOwner(int $ownerID): array;
+    // v2.26.2+: findAll() removed — use CarRepository::findAll() directly
 
     // DataTables
     public function getDataTablesData(array $request, string $table): array;
@@ -147,7 +148,7 @@ class Car {
 | --- | --- |
 | `Car\CarValidator` | Field validation and input sanitization |
 | `Car\CarImageProcessor` | Image encoding, decoding, resizing, and storage |
-| `Car\CarRepository` | Database operations via `insertCar()` and `updateCar()` methods (v2.26.2+); supports nested transactions via `$transactionOwner` flag (v2.25.7) |
+| `Car\CarRepository` | Database operations via `insertCar()` and `updateCar()` methods (v2.26.2+; replaces generic `insert(string $table, ...)` and `update(string $table, ...)`); supports nested transactions via `$transactionOwner` flag (v2.25.7) |
 | `Car\CarVerificationManager` | Email verification and status management |
 | `Car\CarAdministrationService` | Admin operations (delete, transfer, merge) |
 | `Car\CarDataTablesService` | Server-side DataTables processing for cars and factory tables |
@@ -229,7 +230,10 @@ class Owner {
 }
 ```
 
-For combined user+profile data access, use: `(new Owner($userId))->data()` (v2.26.2+; `getUserWithProfile()` was removed)
+**Data Access (v2.26.2+):** `getUserWithProfile()` function was removed. For combined user+profile data, use:
+```php
+(new Owner($userId))->data()  // Returns object with user + profile fields
+```
 
 ### ApiResponse.php — Standardized JSON Responses
 
@@ -268,6 +272,27 @@ ApiResponse::serverError(string $message): self;    // 500
 - **Location**: Geocode, LocationService, LocationReverse
 - **Security**: Security, AccessDenied, CheckAccess, SecurePage, IPLogging
 - **Backups**: BackupManager, BackupError, BackupDebug, BackupOperation
+
+### TransferStatus.php — Transfer Status Enum (v2.26.2+)
+
+PHP 8.1 backed enum for `car_transfer_requests.status` values:
+
+```php
+enum TransferStatus: string {
+    case PENDING = 'pending';
+    case APPROVED = 'approved';
+    case DENIED = 'denied';
+    case CANCELLED = 'cancelled';
+
+    public function isTerminal(): bool;
+}
+```
+
+**Migration:** Replaces:
+- Bare string constants (`'pending'`, `'approved'`, etc.)
+- `TERMINAL_STATUSES` array checks
+
+Use `TransferStatus::PENDING->isTerminal()` instead of `in_array($status, TERMINAL_STATUSES)`.
 
 ### LocationService.php — Location Autocomplete & Geocoding
 
@@ -355,7 +380,7 @@ What the initialization chain does (`init.php` → `users/includes/loader.php` �
 1. Configures secure session cookies
 2. Starts PHP session
 3. Finds application root (z_us_root.php)
-4. Loads class autoloaders (including custom autoloader in `/usersc/classes/class.autoloader.php`)
+4. Loads Composer PSR-4 autoloader (`vendor/autoload.php`; v2.26.2+ replaced custom autoloader)
 5. Loads environment variables from `.env` (via `vlucas/phpdotenv`)
 6. Connects to database
 7. Initializes `$user` object

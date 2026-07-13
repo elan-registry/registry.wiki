@@ -1,6 +1,6 @@
 # Database Schema and Data Model
 
-> **Last Updated**: 2026-07-09 | **Applies to**: v2.25.7+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-13 | **Applies to**: v2.26.2+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
@@ -14,15 +14,16 @@
 | --- | --- |
 | `users` | User accounts (from UserSpice) |
 | `profiles` | Extended user data (location, website, bio) — enhanced with 6 geographic fields |
-| `cars` | Vehicle registry records — primary table with denormalized owner data; `cars.user_id` is the single authoritative source for car ownership |
+| `cars` | Vehicle registry records — primary table with denormalized owner data; `cars.user_id` is the single authoritative source for car ownership (v2.26.2+) |
 | `cars_hist` | Car audit trail (INSERT/UPDATE/DELETE tracked via triggers) |
 | `car_transfer_requests` | Pending ownership transfers with full data snapshot |
 | `car_models` | Lotus Elan model definitions and year ranges (reference data) |
 | `elan_factory_info` | Lotus factory specifications (9,762 production records) |
 | `country` | Country reference data (249 entries) |
 | `deleted_accounts_archive` | GDPR-compliant account deletion archive with restore capability (v2.25.7) |
-| `fix_script_runs` | Migration and maintenance script tracking |
-| `phinxlog` | Phinx migration tracking (v2.26.2+) |
+| `fix_script_runs` | Migration and maintenance script tracking; charset migrated to utf8mb4 (v2.26.2+) |
+| `logs` | Application event log; engine changed from MyISAM to InnoDB (v2.26.2+) |
+| `phinxlog` | Phinx database migration tracking (v2.26.2+) |
 | `settings` | Application configuration — enhanced with 33 Elan Registry columns |
 | `audit` | Security audit log (UserSpice) |
 | `us_menus` / `menus` | Navigation menus |
@@ -43,7 +44,7 @@
 | `model` | varchar(30) | Model composite key — pipe-separated format: `SERIES\|VARIANT\|TYPE` (e.g., `S1\|Roadster\|26`) |
 | `series` | varchar(12) | Series (S1, S2, S3, S4, +2, Sprint) |
 | `variant` | varchar(15) | Body style (Roadster, FHC, DHC, Federal, Race) |
-| `year` | SMALLINT UNSIGNED NULL | Production year (v2.26.2+) |
+| `year` | SMALLINT UNSIGNED NULL | Production year; changed from VARCHAR(4) in v2.26.2 |
 | `type` | char(3) | Type code (26, 36, 45, 50, 26R) |
 | `chassis` | varchar(15) | Chassis number (indexed) |
 | `color` | varchar(25) | Body color |
@@ -256,21 +257,36 @@ flowchart TD
         cars_update --> hist2["cars_hist<br>operation = UPDATE"]
         cars_delete --> hist3["cars_hist<br>operation = DELETE"]
     end
-
-    subgraph "car_user table audit — application code"
-        CU_CHANGE["car_user INSERT or DELETE"] --> APP["PHP application logic"]
-        APP --> CU_HIST["car_user_hist<br>operation = GRANT or REVOKE"]
-    end
 ```
 
-### Foreign Key Constraints
+### Database Migrations (Phinx) (v2.26.2+)
+
+Formal migration infrastructure manages schema changes with full version control:
+
+**Location**: `database/migrations/` — numbered migration files in Phinx format
+
+**Tracking**: `phinxlog` table records which migrations have been applied
+
+**CLI Commands**:
+- `composer migrate` — Apply pending migrations
+- `composer migrate:status` — Show pending and applied migrations
+- `composer migrate:dry-run` — Preview pending migrations without applying
+- `composer migrate:rollback` — Roll back the most recent migration
+
+**Deployment**: Post-receive hook (`scripts/server-hooks/post-receive`) automatically runs `phinx migrate` on every push to keep database in sync with code.
+
+### Foreign Key Constraints (v2.26.2+)
+
+Formal foreign key constraints added to the `car_transfer_requests` table:
 
 | Table | Column | References | On Delete |
 | --- | --- | --- | --- |
 | `car_transfer_requests` | `created_by` | `users.id` | CASCADE |
 | `car_transfer_requests` | `requested_by_user_id` | `users.id` | CASCADE |
 
-**Note**: `cars.user_id` → `users.id` is a logical relationship but not enforced with a foreign key constraint at the database level.
+**Note**: `cars.user_id` → `users.id` is a logical relationship but not enforced with a formal foreign key constraint at the database level (no CASCADE delete by design — car records are archived, not auto-deleted when users are deleted).
+
+**v2.26.2 Change**: Introduced Phinx migration system to manage constraint enforcement consistently across environments. All future schema changes will be tracked as versioned migrations.
 
 ```mermaid
 erDiagram
