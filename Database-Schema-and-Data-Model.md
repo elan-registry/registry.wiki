@@ -40,7 +40,6 @@
 | `mtime` | timestamp | Last modified (auto-updated) |
 | `vericode` | varchar(32) | Verification code |
 | `last_verified` | timestamp | Last verification date |
-| `ModifiedBy` | varchar(30) | User who last modified |
 | `model` | varchar(30) | Model composite key — pipe-separated format: `SERIES\|VARIANT\|TYPE` (e.g., `S1\|Roadster\|26`) |
 | `series` | varchar(12) | Series (S1, S2, S3, S4, +2, Sprint) |
 | `variant` | varchar(15) | Body style (Roadster, FHC, DHC, Federal, Race) |
@@ -97,8 +96,6 @@ Mirrors all `cars` columns plus:
 | `submitted_*` (15 columns) | various | Complete data snapshot at time of request |
 | `created_by` | INT UNSIGNED, FK | User who created the request (corrected in v2.25.7) |
 | `modified_date` | timestamp | Last modification |
-
-**Foreign keys**: `created_by` → `users.id`, `requested_by_user_id` → `users.id` (both CASCADE on DELETE)
 
 **FK Column Type Fix (v2.25.7)**: Migration script `11-Fix-Car-Transfer-Requests-Column-Types.php` corrected `requested_by_user_id` and `created_by` from `int(11)` to `INT UNSIGNED` to match `users.id` type.
 
@@ -275,18 +272,15 @@ Formal migration infrastructure manages schema changes with full version control
 
 **Deployment**: Post-receive hook (`scripts/server-hooks/post-receive`) automatically runs `phinx migrate` on every push to keep database in sync with code.
 
-### Foreign Key Constraints (v2.26.2+)
+### Foreign Key Constraints
 
-Formal foreign key constraints added to the `car_transfer_requests` table:
+No formal foreign key constraints are enforced at the database level. All cross-table relationships are logical — enforced at the application layer:
 
-| Table | Column | References | On Delete |
-| --- | --- | --- | --- |
-| `car_transfer_requests` | `created_by` | `users.id` | CASCADE |
-| `car_transfer_requests` | `requested_by_user_id` | `users.id` | CASCADE |
+- `cars.user_id` → `users.id` — logical ownership link; car records are preserved (reassigned to `noowner`) when a user is deleted
+- `car_transfer_requests.existing_car_id` → `cars.id` — logical; cascading cleanup is handled by application code
+- `car_transfer_requests.requested_by_user_id`, `created_by` → `users.id` — logical; deletion cleanup is handled by `after_user_deletion.php`
 
-**Note**: `cars.user_id` → `users.id` is a logical relationship but not enforced with a formal foreign key constraint at the database level (no CASCADE delete by design — car records are archived, not auto-deleted when users are deleted).
-
-**v2.26.2 Change**: Introduced Phinx migration system to manage constraint enforcement consistently across environments. All future schema changes will be tracked as versioned migrations.
+**Why no FK constraints?** The user deletion flow (`after_user_deletion.php`) performs ordered cleanup within a transaction — archiving data before removing relationships. Database-level CASCADE deletes would race with that application-level logic and risk partial deletes before archiving completes.
 
 ```mermaid
 erDiagram
@@ -377,7 +371,6 @@ erDiagram
         timestamp mtime
         varchar vericode
         timestamp last_verified
-        varchar ModifiedBy
         varchar model
         varchar series
         varchar variant
