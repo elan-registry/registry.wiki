@@ -1,6 +1,6 @@
 # File Storage and Image Handling
 
-> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-19 (v2.27.0) | **Applies to**: v2.27.0+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
@@ -78,6 +78,12 @@ flowchart TD
 - Metadata stripping for privacy
 - PNG alpha channel preservation
 - JPEG quality handling
+
+**Filename validation** (`CarImageProcessor` class, v2.27.0+):
+
+- `generateSecureFilename(string $ext): string` — generates cryptographically secure filenames in format `img_[32 hex chars].[ext]`
+- `isValidFilename(string $filename): bool` — validates strict format: `img_[32hex].(jpg|png|gif|webp)`; path traversal rejected via pattern anchoring
+- `isSafeFilename(string $filename): bool` — legacy support; allows historical filenames while rejecting path traversal and unsafe characters via allowlist: `[\w\-.]+`
 
 **Maintenance scripts**:
 

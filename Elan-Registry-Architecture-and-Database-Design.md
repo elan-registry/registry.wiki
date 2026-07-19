@@ -1,6 +1,6 @@
 # Elan Registry: Architecture and Database Design
 
-**Last Updated:** 2026-07-13 (v2.26.2 — car_user/car_user_hist dropped, Phinx migrations, return type updates, deployment automation)
+**Last Updated:** 2026-07-19 (v2.27.0 — CarConcurrentModificationException, CSP per-request nonce, ChassisValidator character-set guard, CarImageProcessor validation methods)
 
 ## Overview
 
@@ -745,7 +745,9 @@ flowchart TD
   - Fix scripts require POST + CSRF token to execute (as of v2.25.0)
 
 - **Security Headers**
-  - Content Security Policy (CSP) with script/style allowlist
+  - Content Security Policy (CSP) with per-request nonce for scripts (v2.27.0+)
+    - `script-src 'self' 'nonce-{random}'` instead of `unsafe-inline` to prevent inline script injection
+    - Nonce generated via `$userspice_nonce = base64_encode(random_bytes(16))` on every request
   - HSTS for HTTPS enforcement
   - X-Frame-Options to prevent clickjacking
   - X-Content-Type-Options: nosniff

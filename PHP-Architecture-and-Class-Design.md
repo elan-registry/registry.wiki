@@ -1,6 +1,6 @@
 # PHP Architecture and Class Design
 
-> **Last Updated**: 2026-07-13 (v2.26.2) | **Applies to**: v2.26.2+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-07-19 (v2.27.0) | **Applies to**: v2.27.0+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 
@@ -36,6 +36,7 @@ classDiagram
         class CarException
         class CarCreationException
         class CarDatabaseException
+        class CarConcurrentModificationException
         class CarNotFoundException
         class CarValidationException
         class CarPermissionException
@@ -80,6 +81,7 @@ classDiagram
     ElanRegistryException <|-- CarException
     CarException <|-- CarCreationException
     CarException <|-- CarDatabaseException
+    CarDatabaseException <|-- CarConcurrentModificationException
     CarException <|-- CarNotFoundException
     CarException <|-- CarValidationException
     CarException <|-- CarPermissionException
@@ -203,6 +205,12 @@ class ChassisValidator {
     public static function getValidationRules(): array;
 }
 ```
+
+**Validation process** (v2.27.0+):
+
+1. **Character-set guard** (runs before override): Only digits, letters, `/`, and `-` allowed. Invalid characters rejected immediately.
+2. **Format validation**: Year and model-specific rules applied
+3. **Override handling**: If validation fails and override is allowed, record as `override_used: true`
 
 **Validation rules by era**:
 
@@ -391,6 +399,7 @@ class StatisticsDataService {
 Custom exceptions in namespace `ElanRegistry\Exceptions`, stored in `/usersc/classes/Exceptions/`:
 
 - `CarNotFoundException`, `CarTransferException`, `CarPermissionException`, `CarValidationException`
+- `CarConcurrentModificationException` (v2.27.0+) — thrown when compare-and-swap image updates detect concurrent modification; retriable rather than a server error
 - `OwnerUpdateException`, `LocationServiceException`, `ImageProcessingException`
 - And 10+ more typed exception classes
 
