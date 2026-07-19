@@ -49,4 +49,4 @@
 ## External Resources
 
 - [Official UserSpice KB](https://userspice.com/kb/)
-- [Repository Documentation](https://github.com/unibrain1/elanregistry/tree/main/docs/development)
+- [Repository Documentation](https://github.com/elan-registry/registry/tree/main/docs/development)

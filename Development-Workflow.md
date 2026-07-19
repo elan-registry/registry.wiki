@@ -45,7 +45,7 @@ If you're already familiar with git and GitHub, see
 - **1.6** Clone the repository:
 
   ```bash
-  git clone https://github.com/unibrain1/elanregistry.git
+  git clone https://github.com/elan-registry/registry.git
   cd elanregistry
   ```
 
@@ -71,7 +71,7 @@ If you're already familiar with git and GitHub, see
 ### Configuration and Testing
 
 - **1.10** Configure your local environment. See the
-  [environment configuration](https://github.com/unibrain1/elanregistry/blob/main/docs/development/ENVIRONMENT.md)
+  [environment configuration](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md)
   guide for database credentials and API keys. Never commit sensitive data —
   use `.env` (in `.gitignore`).
 
@@ -82,7 +82,7 @@ If you're already familiar with git and GitHub, see
   ```
 
 - **1.12** Read the
-  [coding standards](https://github.com/unibrain1/elanregistry/blob/main/docs/development/CODING_STANDARDS.md)
+  [coding standards](https://github.com/elan-registry/registry/blob/main/docs/development/CODING_STANDARDS.md)
   and [Quick Reference](Quick-Reference) before coding.
 
 ---
@@ -466,7 +466,7 @@ function getUserName($id) {
 ## 7. Getting Help
 
 - Read the
-  [coding standards](https://github.com/unibrain1/elanregistry/blob/main/docs/development/CODING_STANDARDS.md)
+  [coding standards](https://github.com/elan-registry/registry/blob/main/docs/development/CODING_STANDARDS.md)
   for code quality requirements
 - See [Quick Reference](Quick-Reference) for common tasks
 - Check GitHub Issues for "good first issue" labels

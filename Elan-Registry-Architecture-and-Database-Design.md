@@ -279,7 +279,7 @@ Contains all custom classes, helpers, plugins, and template overrides:
 ### app/api/ — AJAX JSON Endpoints (v2.25.3)
 
 All AJAX endpoints live under `app/api/`, organised by resource. Every endpoint
-returns `{success, message, ...data}` JSON via `ApiResponse` (see [ADR-004](https://github.com/unibrain1/elanregistry/blob/main/docs/development/adr/ADR-004-standardize-api-architecture-pattern-a-responses.md)).
+returns `{success, message, ...data}` JSON via `ApiResponse` (see [ADR-004](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-004-standardize-api-architecture-pattern-a-responses.md)).
 
 ```mermaid
 graph TD
@@ -818,7 +818,7 @@ if (!checkMenu(2, $user->data()->id)) {
 ```
 
 See [UserSpice Integration
-Guide](https://github.com/unibrain1/elanregistry/wiki/Customization-and-Integration-Patterns)
+Guide](https://github.com/elan-registry/registry/wiki/Customization-and-Integration-Patterns)
 for details.
 
 ### Adding New PHP Directories
@@ -1153,10 +1153,10 @@ See `docs/development/CODING_STANDARDS.md` for complete standards.
 
 **GitHub Resources:**
 
-- [Architecture Guide](https://github.com/unibrain1/elanregistry/wiki)
+- [Architecture Guide](https://github.com/elan-registry/registry/wiki)
 - [UserSpice Integration
-  Guide](https://github.com/unibrain1/elanregistry/wiki/Customization-and-Integration-Patterns)
-- [Development Workflow](https://github.com/unibrain1/elanregistry/wiki/Development-Workflow)
+  Guide](https://github.com/elan-registry/registry/wiki/Customization-and-Integration-Patterns)
+- [Development Workflow](https://github.com/elan-registry/registry/wiki/Development-Workflow)
 
 ---
 

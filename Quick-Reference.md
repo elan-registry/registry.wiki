@@ -123,7 +123,7 @@ try {
 }
 ```
 
-See [ERROR_HANDLING.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/ERROR_HANDLING.md) for full documentation.
+See [ERROR_HANDLING.md](https://github.com/elan-registry/registry/blob/master/docs/development/ERROR_HANDLING.md) for full documentation.
 
 ## Input Handling
 
@@ -479,10 +479,10 @@ Migration files live in `database/migrations/`. See `Database-Migrations-and-Dep
 ## References
 
 - **Full Documentation**: [Home](Home)
-- **Database Operations**: [Database Documentation](https://github.com/unibrain1/elanregistry/blob/master/docs/development/DATABASE.md)
-- **Function Reference**: [USERSPICE_FUNCTIONS.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
+- **Database Operations**: [Database Documentation](https://github.com/elan-registry/registry/blob/master/docs/development/DATABASE.md)
+- **Function Reference**: [USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
 - **Security**: [Page Security and Access Control](Page-Security-and-Access-Control)
-- **Classes**: [CLASSES.md](https://github.com/unibrain1/elanregistry/blob/master/docs/development/CLASSES.md)
+- **Classes**: [CLASSES.md](https://github.com/elan-registry/registry/blob/master/docs/development/CLASSES.md)
 
 ---
 

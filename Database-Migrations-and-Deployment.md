@@ -511,6 +511,6 @@ One migration per logical change. Easier to debug and easier to roll back if nee
 ## Related Documentation
 
 - **Phinx Official Docs**: <https://phinx.org>
-- **Project Database Schema**: See [GitHub Wiki: Architecture and Database Design](https://github.com/unibrain1/elanregistry/wiki/Elan-Registry-Architecture-and-Database-Design)
+- **Project Database Schema**: See [GitHub Wiki: Architecture and Database Design](https://github.com/elan-registry/registry/wiki/Elan-Registry-Architecture-and-Database-Design)
 - **Deployment Procedures**: See [DEPLOYMENT.md](../development/DEPLOYMENT.md) in the main repo
 - **FIX Scripts**: See `app/admin/scripts/fix/` for data repair examples

@@ -129,7 +129,7 @@ login until step 3, Configure Environment Variables, is complete.
 cd /path/to/your/webserver
 
 # Since directory contains UserSpice, clone to temporary directory and merge
-git clone https://github.com/unibrain1/elanregistry.git temp_registry
+git clone https://github.com/elan-registry/registry.git temp_registry
 cp -r temp_registry/* .
 rm -rf temp_registry
 ```

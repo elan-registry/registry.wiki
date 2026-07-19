@@ -409,7 +409,7 @@ try {
 
 ## Initialization Sequence
 
-Every page goes through this sequence. See [PAGE_LOADING_FLOW](https://github.com/unibrain1/elanregistry/blob/main/docs/development/PAGE_LOADING_FLOW.md) for details.
+Every page goes through this sequence. See [PAGE_LOADING_FLOW](https://github.com/elan-registry/registry/blob/main/docs/development/PAGE_LOADING_FLOW.md) for details.
 
 ### Phase 1: UserSpice Initialization
 
@@ -599,5 +599,5 @@ flowchart TD
 [Quick Ref](Quick-Reference) |
 [Help](Troubleshooting-Guide)
 
-**Repository**: [Elan Registry on GitHub](https://github.com/unibrain1/elanregistry)
-**Issue**: [#566 - UserSpice Framework Documentation](https://github.com/unibrain1/elanregistry/issues/566)
+**Repository**: [Elan Registry on GitHub](https://github.com/elan-registry/registry)
+**Issue**: [#566 - UserSpice Framework Documentation](https://github.com/elan-registry/registry/issues/566)

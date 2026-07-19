@@ -505,5 +505,5 @@ erDiagram
 [Quick Ref](Quick-Reference) |
 [Help](Troubleshooting-Guide)
 
-**Repository**: [Elan Registry on GitHub](https://github.com/unibrain1/elanregistry)
-**Issue**: [#566 - UserSpice Framework Documentation](https://github.com/unibrain1/elanregistry/issues/566)
+**Repository**: [Elan Registry on GitHub](https://github.com/elan-registry/registry)
+**Issue**: [#566 - UserSpice Framework Documentation](https://github.com/elan-registry/registry/issues/566)
