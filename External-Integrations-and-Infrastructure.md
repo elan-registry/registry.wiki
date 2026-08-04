@@ -161,6 +161,18 @@ image-resize, image-transform. Removed: Dropzone 5.7.6, jQuery UI Sortable.
 - **MySQL**: 8.0+
 - **Environment**: `vlucas/phpdotenv` for plaintext `.env` files (chmod 600)
 
+### SEO & Crawler Guidance Files (v2.29.0)
+
+Three files at the project root (`robots.txt`, `llms.txt`, `sitemap.xml`) control search engine and AI crawler access:
+
+**`robots.txt`** — Search engine and AI crawler policy. Seventeen named AI crawlers (GPTBot, ClaudeBot, PerplexityBot, anthropic-ai, ChatGPT-User, etc.) share one `User-agent` group that allows `/app/owner/cars/` and `/docs/` (per RFC 9309 longest-prefix-match), explicitly re-blocks login-gated `/app/owner/cars/edit.php` and `/app/owner/contact/`, and falls through to blocked for everything else. Standard search engines (`Googlebot`, `Bingbot`, and any other crawler not named in the AI-bot group) fall under the generic default `User-agent: *` group instead, which is broadly permissive apart from the same handful of sensitive paths (`/users/`, `/app/admin/`, etc.). This matching order (AI crawlers first, specific blocks, fallthrough) is the first order/precedence-dependent policy `robots.txt` has had — regression-tested via `RobotsTxtPolicyTest` PHPUnit test (`tests/unit/system/RobotsTxtPolicyTest.php`) which reimplements the longest-prefix-match algorithm.
+
+**`llms.txt`** — Emerging AI-crawler convention (https://llmstxt.org) that tells LLM tools what public content they may index and cite. Mirrors the `robots.txt` AI crawler allowlist: permits `/app/owner/cars/` and `/docs/`, blocks personal contact and edit forms, falls through to blocked for everything else. Provides a human-readable alternative to RFC 9309 parsing.
+
+**`sitemap.xml`** — Dynamically generated via `app/api/shared/sitemap.php`, rewritten from the public `/sitemap.xml` URL (`.htaccess` RewriteRule). Combines static pages (registry index, statistics, guides, reference) with every car detail URL from `CarRepository::getAllForSitemap()`, each tagged with `changefreq` and `priority` hints. Consumed by search engines for crawl optimization. Built by `SitemapService` (see PHP-Architecture-and-Class-Design.md).
+
+**Test-environment lockdown**: `test.elanregistry.org` has no basic auth and relies on `scripts/server-hooks/post-receive` to swap maximally-restrictive versions on every deploy: `robots-test.txt` → `robots.txt` and `llms-test.txt` → `llms.txt` (both disallow everything). This swap fails loudly (halts deployment) if `llms-test.txt` is missing, since Cloudflare fetches `robots.txt` directly from origin (bypassing Apache rewrites), and a silent failure would leave the test host serving permissive production content to crawlers.
+
 ---
 
 **See also**:

@@ -374,6 +374,33 @@ class StatisticsDataService {
 
 **Used by**: `app/api/shared/statistics.php` endpoint for registry analytics dashboard.
 
+### SitemapService.php — XML Sitemap Generation (v2.29.0)
+
+```php
+class SitemapService {
+    public function __construct(private CarRepository $carRepository) {}
+    public function buildXml(string $baseUrl): string;
+    private function writeUrl(\XMLWriter $xml, string $loc, string $changefreq, string $priority, ?string $lastmod = null): void;
+}
+```
+
+**Purpose**: Builds the public `sitemap.xml` body for elanregistry.org (#1373). Combines a static page list (registry index, statistics, guides, reference) with dynamically-generated car detail URLs retrieved via `CarRepository::getAllForSitemap()`. Each URL includes `<changefreq>` and `<priority>` hints; car entries are tagged with their `lastmod` timestamp.
+
+**Implementation**: Uses PHP's built-in `\XMLWriter` for stream-safe generation. Rewritten to via `.htaccess` from the public `/sitemap.xml` URL to `app/api/shared/sitemap.php` (`RewriteRule ^sitemap\.xml$ /app/api/shared/sitemap.php [L]`). No external XML library dependency.
+
+**Used by**: `app/api/shared/sitemap.php` endpoint (consumed by search engines and crawlers).
+
+### RegistrationRecoveryNotifier.php — Account Enumeration Mitigation (v2.29.0)
+
+Injected into the registration flow (`usersc/join.php`) to send a recovery notification if an account already exists for a registration attempt email (issue #1406, closed in v2.29.0). Constructor accepts `\DB` for dependency injection.
+
+**Key behavior**:
+- **No-op on missing account**: Returns `false`, logs nothing, sends no email if the email is not registered
+- **On existing account**: Generates a fresh `vericode` (mirroring `users/forgot_password.php`'s mechanism exactly for reuse of the same verification endpoint), hashes and persists it via `DB::update()`, sends a recovery notification email via the `_email_template_registration_attempt.php` template, logs success/failure via `LogCategories`
+- **Failure resilience**: All failure paths (DB write, email send) are caught, logged, and swallowed — the method never throws and must never alter the observable behavior of the registration flow
+
+**Token collision trade-off**: Reuses `users.vericode` and `vericode_expiry` columns (shared with pending email verification and `forgot_password.php` reset tokens). A registration attempt targeting an existing email (rate-limited 3/hour in `usersc/join.php`) will silently invalidate whichever link is currently outstanding for that account — deemed acceptable (self-healing, mirrors an existing risk in `forgot_password.php`) rather than adding a separate token column.
+
 ### Other Classes
 
 | Class | Namespace | Purpose |
