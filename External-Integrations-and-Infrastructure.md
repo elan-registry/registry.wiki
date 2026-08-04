@@ -143,7 +143,7 @@ directories; no runtime CDN settings are required. Dependabot tracks version upd
 | Library | Location | Purpose |
 | --- | --- | --- |
 | jQuery | `users/js/jquery.php` (UserSpice-managed CDN) | UserSpice 6 dependency (cannot remove) |
-| Bootstrap 5.3.3 | `usersc/js/`, `usersc/css/` | UI framework |
+| Bootstrap 5.3.8 | `users/js/`, `users/css/` (UserSpice-managed; the separate `usersc/` copy was retired in v2.29.0 — see ADR-015 and `scripts/vendor-bootstrap-maps.php`) | UI framework |
 | DataTables | `usersc/js/`, `usersc/css/` | Server-side data tables |
 | Chart.js | `usersc/js/` | Statistics dashboard charts |
 | Font Awesome | `usersc/css/` | UI icons |
