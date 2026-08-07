@@ -3,6 +3,8 @@
 This document provides step-by-step instructions for setting up the
 Lotus Elan Registry application on your server.
 
+WARNING:  This is out of date and is being rewritten for UserSpice 6.1.4 and Elan Registry > v2.29.x
+
 ## Prerequisites
 
 - **PHP 8.2.29+** required (tested with PHP 8.2.29 CLI built Jul 11 2025)
