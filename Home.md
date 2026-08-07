@@ -73,6 +73,7 @@ signatures and implementation details, see repository documentation:
 | Code patterns | [INTEGRATION.md](https://github.com/elan-registry/registry/blob/master/docs/development/INTEGRATION.md) | Implementing features |
 | Database schema | [DATABASE.md](https://github.com/elan-registry/registry/blob/master/docs/development/DATABASE.md) | Understanding data structure |
 | Debugging issues | [PAGE_LOADING_FLOW.md](https://github.com/elan-registry/registry/blob/master/docs/development/PAGE_LOADING_FLOW.md) | Troubleshooting initialization |
+| Testing conventions | [TESTING_STRATEGY.md](https://github.com/elan-registry/registry/blob/master/docs/development/TESTING_STRATEGY.md) | Understanding test tiers and UserSpice DB quirks |
 
 ## Quick Navigation
 
