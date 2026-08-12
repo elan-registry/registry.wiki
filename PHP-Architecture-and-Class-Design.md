@@ -419,6 +419,9 @@ Injected into the registration flow (`usersc/join.php`) to send a recovery notif
 | `CarShowcaseService` | `ElanRegistry\Car` | Builds the cycling homepage showcase pool. `getNewCarIds($db)` returns IDs of cars added within 90 days or among the 5 most recently registered. `buildShowcasePool($db)` returns a shuffled array of up to 12 cars (6 recent + 6 random) with valid images, each tagged `is_new` (v2.25.1). |
 | `OwnerView` | — | Static utility class consolidating owner display HTML across templates. Methods: `displayName()`, `qualityBadgeClass()`, `displayQualityBadge()`, `displayQualityProgressBar()`, `displayLocation()`, `displayContactInfo()`, `displayMissingFields()`. Eliminates ~200 lines of duplicated inline HTML (v2.25.1). |
 | `InputSanitizer` | — | Provides sanitization utilities for input validation and cleaning. Used alongside `Input::raw()` for comprehensive input handling. |
+| `AssetVersionResolver` | `ElanRegistry` | Resolves the ASSET_VERSION cache-busting token from the VERSION file written by the post-receive deploy hook; extracted from usersc/includes/config.php (#1598). |
+| `TypeHelpers` | `ElanRegistry` | Static `toInt()` helper converting database result values (PDO's inconsistent int/string returns) to a definite int; extracted from the global `dbInt()` in custom_functions.php (#1599). |
+| `UploadPathGuard` | `ElanRegistry` | Static `isWithinTarget()` guard confirming a resolved car-image upload path stays within the configured upload directory (directory-traversal protection); extracted from app/api/cars/save.php (#1601). |
 | `BackupManager` | — (global, in `admin/` directory) | Database backup creation and management |
 
 ### Exception Handling

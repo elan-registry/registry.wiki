@@ -136,7 +136,10 @@ Mirrors all `cars` columns plus:
 | `builddate` | date | Build/Invoice/Registration date |
 | `note` | mediumtext | Production notes |
 
-**Records**: 9,762 entries populated from `/database/2-reference-data.sql`
+**Records**: 9,762 entries, populated via `ElanFactoryInfoSeed`
+(`database/seeds/ElanFactoryInfoSeed.php`, sourced from
+`database/seeds/data/elan_factory_info.csv`) — not part of the default
+provisioning run; see the seed's own docblock for how to run it explicitly.
 
 #### `deleted_accounts_archive` — Deleted Account Archive (v2.25.7)
 

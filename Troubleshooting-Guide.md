@@ -103,37 +103,61 @@ This page contains solutions to common problems developers encounter when workin
 
 ---
 
-### Database Scripts Won't Run
+### Database Migrations Won't Apply
 
-**Symptom**: "Error 1050: Table already exists" when running 1-schema.sql.
+Schema provisioning moved from raw SQL dumps (`1-schema.sql` through
+`4-sample-data.sql`) to Phinx migrations + seeds in v2.29.1 — see
+[Database-Migrations-and-Deployment](Database-Migrations-and-Deployment.md).
+A fresh environment is built with `scripts/provision-schema.sh`; an existing
+one applies pending migrations with `composer migrate`.
+
+**Symptom**: `AddElanregistryBaseline: 'cars' already exists on this
+environment` when running `composer migrate`.
 
 **Causes**:
 
-- Schema was already installed (script not idempotent)
-- Tables manually created before running script
-- Script run multiple times
+- This is a genuine dev/prod environment that predates Phinx — it needs a
+  one-time manual `phinxlog` stamp instead of running the baseline migration
+  for real (see `docs/development/DEPLOYMENT.md`, "One-Time: Stamping the
+  ElanRegistry Baseline Migration").
+- A prior run of this exact migration failed part-way through — DDL cannot
+  be rolled back, so tables it already created (including `cars`) can
+  persist even though the run as a whole did not complete or get recorded
+  in `phinxlog`. If you did not already have a converted UserSpice install
+  before running `composer migrate`, this is the case: do **not** stamp
+  `phinxlog` — drop the schema and re-run `scripts/provision-schema.sh`
+  instead.
 
 **Solutions**:
 
-1. Check what exists:
+1. Check what's pending vs. applied:
+
+   ```bash
+   composer migrate:status
+   ```
+
+2. Check what exists:
 
    ```sql
    SHOW TABLES LIKE 'cars%';
+   SELECT * FROM phinxlog;
    ```
 
-2. Only script 1 (schema) should fail if run twice. This is normal. Scripts 2-4 are safe to re-run.
-
-3. To start over, back up your data and drop tables:
+3. To start a test/dev environment over from scratch:
 
    ```bash
-   # BACKUP FIRST!
+   # BACKUP FIRST if there's data you care about!
    mysqldump -u username -p database_name > backup.sql
 
-   # Then drop tables (be careful!)
-   mysql -u username -p database_name < drop-tables.sql
+   # Drop the schema, then re-provision from scratch
+   mysql -u username -p -e "DROP DATABASE database_name; CREATE DATABASE database_name;"
+   ./scripts/provision-schema.sh
    ```
 
-4. Re-run installation scripts in order: 1 → 2 → 3 → 4
+Migrations and seeds are idempotent — `composer migrate` skips anything
+already in `phinxlog`, and `composer seed:run` re-checks row counts before
+inserting, so re-running either after a partial failure self-heals rather
+than duplicating data.
 
 ---
 
