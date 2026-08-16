@@ -5,6 +5,16 @@
 This document describes the static analysis and type safety tools available
 for the Elan Registry codebase to catch type errors and bugs before runtime.
 
+## Optional Developer Plugins
+
+Not required for a working install — install these the same way as the
+required plugins (Admin → Plugin Manager) if you want them:
+
+| Plugin | Purpose |
+| --- | --- |
+| **db_explainer** | DB-introspection tool for exploring schema/queries from the admin panel |
+| **ai_prompts** | Claude Code context prompts — the project's custom prompts under `usersc/plugins/ai_prompts/custom_prompts/` are tracked in the repository |
+
 ## Tools Available
 
 ### 1. Pre-commit Quality Checks (Automatic)
@@ -356,7 +366,7 @@ git commit --no-verify
 
 ---
 
-**Last Updated**: 2026-07-13
+**Last Updated**: 2026-08-16
 **Applies to Versions**: v2.26.2+
 **Content-Review-Status**: Needs Review
 

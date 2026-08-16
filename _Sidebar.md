@@ -19,6 +19,8 @@
 ## Setup
 
 - [Registry Installation](Registry-Installation) - Installation and prerequisites
+  - [Development Setup](Registry-Installation-Development) - Local dev environment
+  - [Production Setup](Registry-Installation-Production) - Production deployment
 
 ## Implementation Guides
 

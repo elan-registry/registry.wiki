@@ -56,6 +56,16 @@ This page contains solutions to common problems developers encounter when workin
    composer install
    ```
 
+**Note**: `phpdotenv` v5 populates `$_ENV` (not `getenv()`) — see
+[ENVIRONMENT.md](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md#code-usage):
+
+```php
+// Check if variables loaded
+if (empty($_ENV['DB_HOST'])) {
+    error_log('Environment variables not loaded');
+}
+```
+
 ---
 
 ### Database Connection Fails
@@ -158,6 +168,95 @@ Migrations and seeds are idempotent — `composer migrate` skips anything
 already in `phinxlog`, and `composer seed:run` re-checks row counts before
 inserting, so re-running either after a partial failure self-heals rather
 than duplicating data.
+
+---
+
+### npm install Warnings
+
+**Symptom**: `npm install` prints a vulnerability warning and/or an
+`install-scripts` warning:
+
+```text
+1 high severity vulnerability
+...
+npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.1 (postinstall: node install.js)
+```
+
+**Causes**: These are two unrelated, expected things — dependencies change
+over time, so seeing one or both on a given install is normal.
+
+**Solutions**:
+
+1. **Vulnerability warning** — run `npm audit` to see details, then
+   `npm audit fix` to apply any non-breaking fix. Re-run `npm audit` to
+   confirm `found 0 vulnerabilities`. If no fix is available without a
+   breaking major-version bump (`npm audit fix --force`), stop and raise it
+   rather than forcing the upgrade — check whether the vulnerable path is
+   actually reachable (e.g. a dev-only transitive dependency) before
+   deciding.
+
+2. **`install-scripts` warning** — npm 11+ blocks lifecycle (`install`/
+   `postinstall`) scripts for packages not yet allowlisted, as a
+   supply-chain guard. Review what's pending and why with
+   `npm install-scripts ls`, then approve packages you recognize and trust
+   (e.g. `esbuild` — its postinstall fetches the platform-specific binary
+   `npm run build` needs; `fsevents` — an optional macOS-only file watcher):
+
+   ```bash
+   npm install-scripts approve <pkg> [<pkg>...]
+   ```
+
+   Only approve packages whose install script's purpose you understand.
+   This writes an allowlist entry to `package.json`/`package-lock.json` —
+   commit the resulting changes.
+
+---
+
+### Turnstile Not Appearing
+
+**Symptom**: The Cloudflare Turnstile widget doesn't show on login,
+registration, or forgot-password forms.
+
+**Causes**:
+
+- `TURNSTILE_SITE_KEY` not set in `.env`
+- Turnstile hooks not registered, or the Hooker plugin isn't active
+- Domain not on the Cloudflare Turnstile allowlist
+- cURL not enabled in PHP
+
+**Solutions**:
+
+1. Verify `TURNSTILE_SITE_KEY` is set in `.env`
+2. Verify Turnstile hooks are registered (see [Registry Installation:
+   Production](Registry-Installation-Production#register-turnstile-hooks))
+   and the Hooker plugin is active
+3. Check that the Cloudflare Turnstile domain allowlist includes your domain
+4. Verify cURL is enabled in PHP:
+
+   ```bash
+   php -m | grep curl
+   ```
+
+---
+
+### Menu Navigation Issues
+
+**Symptom**: Navigation menus are missing or incomplete.
+
+**Causes**: The ElanRegistry template uses the Classic Menu system (`menus`
+table), which can be empty or partially populated.
+
+**Solutions**:
+
+1. Verify the menu table is populated:
+
+   ```sql
+   SELECT COUNT(*) FROM menus; -- Should be ~33 items
+   ```
+
+2. Menu permissions are configured via the `groups_menus` table — verify
+   the logged-in user's group has the expected menu items assigned
 
 ---
 
@@ -722,8 +821,8 @@ than duplicating data.
 
 ---
 
-**Last Updated**: 2026-02-02
-**Applies to Versions**: v2.15.0+
+**Last Updated**: 2026-08-16
+**Applies to Versions**: v2.29.1+
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review
 
