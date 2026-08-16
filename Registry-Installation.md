@@ -3,397 +3,264 @@
 This document provides step-by-step instructions for setting up the
 Lotus Elan Registry application on your server.
 
-WARNING:  This is out of date and is being rewritten for UserSpice 6.1.4 and Elan Registry > v2.29.x
-
 ## Prerequisites
 
-- **PHP 8.2.29+** required (tested with PHP 8.2.29 CLI built Jul 11 2025)
-- MySQL 8.0+
-- Composer for dependency management
-- Web server (Apache/Nginx) with mod_rewrite enabled
-- Git for version control
+- **PHP 8.2.29+** (tested with PHP 8.2.29 CLI)
+- **MySQL 8.0+**
+- **Composer** for PHP dependency management
+- **Node.js 20** (matches CI) — needed only for build tooling, linting, and
+  the JavaScript/Playwright test suites, not to run the site itself
+- **Web server** (Apache/Nginx) with `mod_rewrite` enabled
+- **Git**
+- A `mysql` CLI client on `$PATH` (used for the SQL imports during database
+  setup: Turnstile hooks, optional sample data, from-scratch provisioning)
 
-**PHP Version Notes:**
+### API Keys and External Services
 
-- Minimum: PHP 8.1 (basic functionality)
-- Recommended: PHP 8.2.29+ (full compatibility and PHPUnit 12 support)
-- Development Environment: PHP 8.2.29 (cli) verified working
+| Service | Required? | Purpose |
+| --- | --- | --- |
+| **Brevo (Sendinblue)** | Required in production | Transactional email delivery (password resets, contact forms, notifications) — 300 emails/day free tier |
+| **Cloudflare Turnstile** | Optional | Bot protection on login, registration, and password-reset forms. Omit both `TURNSTILE_*` keys to disable it (useful for local development) |
 
-### Required API Keys and External Services
+**Development email:** use [Mailtrap.io](https://mailtrap.io) (free tier) to
+capture outgoing mail without sending it — no Brevo account needed locally.
+See [ENVIRONMENT.md](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md) for local database and Turnstile-testing
+specifics (local server setup, `.env.test.local`, `cloudflared` tunnel for
+testing the live Turnstile widget over HTTPS on localhost).
 
-The Elan Registry requires several API keys for full functionality:
+## Step 1: Install UserSpice Framework
 
-**Essential for Core Features:**
-
-- **Google Maps API Key** - Required for map displays on car detail
-  pages and statistics
-- **Cloudflare Turnstile Site Key + Secret Key** - Required for bot
-  protection on login, registration, and password-reset forms
-  - Obtain from [Cloudflare Dashboard → Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile)
-  - Free tier available; no billing required for low-traffic sites
-
-**Optional Services:**
-
-- **Brevo/Sendinblue API Key** - For email delivery (300 emails/day
-  free tier)
-  - Alternative: Standard SMTP configuration can be used instead
-
-**Development vs Production:**
-
-- **Development**: API keys can be stored in environment variables for
-  testing
-- **Production**: Google Maps API key stored in the database settings
-  table; Turnstile keys stored in `.env`
-
-### Email Service Requirements
-
-**Development Environment:**
-
-- **Mailtrap.io account** (recommended) - Free service for email
-  testing without sending real emails
-
-**Production Environment (choose one):**
-
-- **Brevo/Sendinblue account** with API credentials (300 emails/day free tier)
-- **Alternative**: Any SMTP service (Gmail, SendGrid, AWS SES, etc.)
-- **Standard SMTP** configuration supported
-
-## Installation Steps
-
-### 1. Install UserSpice Framework
-
-The Elan Registry is built on top of UserSpice for user authentication and management.
+The Elan Registry is built on top of UserSpice for user authentication and
+management. Install UserSpice and get it running first:
 
 1. **Download UserSpice**: Visit [https://userspice.com](https://userspice.com)
-   and download the latest stable release
-2. **Extract and Setup**: Extract UserSpice to your web server
-   directory
-3. **Database Configuration**: Follow UserSpice installation wizard to
-   configure database connection
-4. **Initial Setup**: Complete the UserSpice installation process and
-   create an admin account
-5. **Verify Installation**: Ensure UserSpice is working correctly
-   before proceeding
-6. **Get API Key**: Get and Install an API key.  Navigate to the
-   General Settings Tab
+   and download UserSpice 6.1.4 or later
+    - or visit https://github.com/mudmin/releases/ and download the UserSpice61.zip as this install guide is based on 6.1.4.  Other versions may have different install instructions.
+2. **Extract and Setup**: Extract UserSpice to your web server directory
+3. **Database Configuration**: Follow the UserSpice installation wizard to
+   configure the database connection
+4. **Initial Setup**: Complete the UserSpice installation process and create
+   an admin account
+5. **Verify Installation**: Ensure you can log in to UserSpice before
+   proceeding
 
-#### Required UserSpice Plugins
+> The admin account created during installation receives user `id = 1` —
+> the **master account**. The registry hardcodes `$master_account = [1]`
+> (`users/init.php`), granting that account unconditional admin access to
+> every permission-gated page.
 
-After completing the base UserSpice installation, install and activate
-these required plugins:
+## Step 2: Install the Registry on Top of UserSpice
 
-**Required Plugins:**
-
-- **`Auto Assign Usernames`** - Hides username field and auto-assigns
-  usernames on registration
-- **`getSettings Function`** - Provides global settings access via
-  `getSettings()` function
-- **`hooker`** - Custom hooks system for code injection points
-
-**Optional Plugins:**
-
-- **`Brevo Sendinblue`** - API-based email delivery replacing phpmailer
-  (300 emails/day free)
-  - **Note**: Requires Brevo/Sendinblue account and API credentials
-  - **Alternative**: Standard SMTP configuration can be used instead
-
-> **Note on spam protection:** The registry uses Cloudflare Turnstile
-> for bot protection (v2.18.0+). Turnstile is built into the registry
-> code — no separate UserSpice plugin is needed.
-
-**Plugin Installation and Activation:**
-
-1. **Install and activate required plugins** through UserSpice Admin
-   Panel → Plugin Manager:
-   - **`Auto Assign Usernames`**
-   - **`getSettings Function`**
-   - **`hooker`**
-
-2. **Optional plugins** can be installed and activated later as needed:
-   - **`Brevo Sendinblue`** - Install and activate if you want
-     API-based email delivery
-
-**Correct Plugin Status:**
-
-- ✅ **Auto Assign Usernames** - Active
-- ✅ **getSettings Function** - Active
-- ✅ **Hooker Plugin** - Active
-- ❌ **Brevo Sendinblue** - Inactive (optional for email delivery)
-
-### 2. Clone the Elan Registry Repository
-
-The registry code sits on top of UserSpice without overwriting core
-UserSpice files. After cloning the registry, you will not be able to
-login until step 3, Configure Environment Variables, is complete.
+The registry code installs on top of the running UserSpice installation.
+After copying the registry files, you will not be able to log in until
+Step 4 (Install Dependencies) is complete.
 
 ```bash
 # Navigate to your web server directory (where UserSpice is installed)
 cd /path/to/your/webserver
 
-# Since directory contains UserSpice, clone to temporary directory and merge
+# The directory already contains UserSpice, so clone to a temporary
+# directory and merge (the /. form copies hidden files too — .htaccess,
+# .env.example, .githooks, and the .git directory itself)
 git clone https://github.com/elan-registry/registry.git temp_registry
-cp -r temp_registry/* .
+cp -R temp_registry/. .
 rm -rf temp_registry
+
+# for a specific branch
+git clone --branch milestone/v2.29.1 --single-branch https://github.com/elan-registry/registry.git temp_registry
 ```
 
-**Important Notes:**
+**Important notes:**
 
-- The registry code is mostly contained in its own directory structure
-- The `usersc/` directory adds to the base UserSpice installation but
-  does not overwrite core files
-- All customizations follow UserSpice's recommended override patterns
+- The registry ships its own copies of some UserSpice files (e.g.,
+  `users/init.php` with `.env` loading) — overwriting them during the merge
+  is expected and required
+- `usersc/` holds the UserSpice customizations (custom classes, templates,
+  overrides) and follows UserSpice's recommended override patterns
 
-### 3. Configure Environment Variables
+## Step 3: Configure Environment Variables
 
-The application uses `vlucas/phpdotenv` to load a plaintext `.env` file
-at boot. The `.env` file must exist and be readable before the site boots.
+The application uses `vlucas/phpdotenv` to load a plaintext `.env` file at
+boot. The `.env` file must exist and be readable before the site boots.
 
-#### Create `.env`
+### Create `.env`
 
-Create `.env` in the site root (the same directory as `z_us_root.php`):
+Copy the template from the repository and fill in your credentials. The
+`.env` file lives in the site root (the same directory as `z_us_root.php`):
 
 ```bash
-# Create .env with required variables
-cat > .env <<'EOF'
-DB_HOST=localhost
-DB_USER=your_database_username
-DB_PASS=your_database_password
-DB_NAME=your_database_name
-TURNSTILE_SITE_KEY=your_cloudflare_turnstile_site_key
-TURNSTILE_SECRET_KEY=your_cloudflare_turnstile_secret_key
-EOF
-
-# Restrict file permissions — readable by web server only
+cp .env.example .env
+# Edit .env with your credentials, then restrict permissions —
+# readable by web server only
 chmod 600 .env
 chown www-data:www-data .env
 ```
 
-#### Required Environment Variables
+### Environment Variables
 
-- **Database Configuration**:
+- **Database Configuration** (required):
   - `DB_HOST` — Database server hostname or IP
   - `DB_USER` — Database username
   - `DB_PASS` — Database password
   - `DB_NAME` — Database name
-- **Turnstile Bot Protection** (required — obtain from Cloudflare Dashboard → Turnstile):
+  - `DB_PORT` — optional, defaults to `3306`
+- **Turnstile Bot Protection** (optional — obtain from Cloudflare Dashboard → Turnstile):
   - `TURNSTILE_SITE_KEY` — Cloudflare Turnstile site key
   - `TURNSTILE_SECRET_KEY` — Cloudflare Turnstile secret key
+  - Omit both keys to disable the CAPTCHA (useful for local development,
+    where Turnstile's HTTPS requirement fails on plain `http://localhost`)
 
-#### Security Notes
+### Security Notes
 
 - `.env` must never be committed to version control (it is in `.gitignore`)
 - `.htaccess` blocks web access to `.env` files at the server level
 - `chmod 600` ensures only the file owner (web server process) can read it
-- Do not store Google Maps API keys in `.env` — they are stored in the
-  database settings table after the database is configured
 
-### 4. Install Dependencies
+## Step 4: Install Dependencies
 
-The project uses a **dual composer setup**:
+All PHP dependencies are managed by a single root `composer.json` — there is
+no separate `usersc/` composer install.
 
-- **Root `composer.json`**: Development dependencies only (PHPUnit, PHPStan) —
-  not needed on production servers
-- **`usersc/composer.json`**: Application runtime dependencies (`vlucas/phpdotenv`) —
-  required on all servers
-
-#### Production Servers
-
-Only `usersc/` requires a composer install on production and test servers:
+### Production Installation
 
 ```bash
-cd usersc && composer install --no-dev --optimize-autoloader && cd ..
+composer install --no-dev --optimize-autoloader
 ```
 
-This installs `vlucas/phpdotenv`, which must be present before the site boots.
+This installs the runtime dependencies (`vlucas/phpdotenv` and Phinx), which
+must be present before the site boots.
 
-#### Development Environment
+### Development Installation
 
 ```bash
-# Install root dependencies (dev tools: PHPUnit, PHPStan)
+# Runtime + dev tools (PHPUnit, PHPStan)
 composer install
 
-# Install usersc dependencies (runtime: phpdotenv)
-cd usersc && composer install && cd ..
+# Node dependencies (build tooling, ESLint, Playwright tests)
+npm install
+
+# Pre-commit quality checks (recommended)
+./scripts/setup-git-hooks.sh
 ```
 
-**Application Runtime Dependencies (`usersc/vendor/`):**
+**If `npm install` warns about vulnerabilities or blocked install scripts:**
 
-- `vlucas/phpdotenv` — Plaintext `.env` loader
+```text
+1 high severity vulnerability
+...
+npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.1 (postinstall: node install.js)
+```
 
-**Development-Only Dependencies (root `vendor/`):**
+These are two unrelated, expected things — dependencies change over time, so
+seeing one or both on a given install is normal:
 
-- `phpunit/phpunit` — Unit testing framework (requires PHP 8.3+)
-- `phpstan/phpstan` — Static analysis tool for code quality
+- **Vulnerability warning** — run `npm audit` to see details, then
+  `npm audit fix` to apply any non-breaking fix. Re-run `npm audit` to
+  confirm `found 0 vulnerabilities`. If no fix is available without a
+  breaking major-version bump (`npm audit fix --force`), stop and raise it
+  rather than forcing the upgrade — check whether the vulnerable path is
+  actually reachable (e.g. a dev-only transitive dependency) before deciding.
+- **`install-scripts` warning** — npm 11+ blocks lifecycle (`install`/
+  `postinstall`) scripts for packages not yet allowlisted, as a supply-chain
+  guard. Review what's pending and why with `npm install-scripts ls`, then
+  approve packages you recognize and trust (e.g. `esbuild` — its postinstall
+  fetches the platform-specific binary `npm run build` needs; `fsevents` — an
+  optional macOS-only file watcher):
 
-#### 4.1 Test Login
+  ```bash
+  npm install-scripts approve <pkg> [<pkg>...]
+  ```
 
-Test to verify you can log in to UserSpice. There may be errors on the page
-until the database setup (step 5) is complete.
+  Only approve packages whose install script's purpose you understand. This
+  writes an allowlist entry to `package.json`/`package-lock.json` — commit
+  the resulting changes.
 
-#### 4.2 Database Migrations (Phinx)
+**Runtime Dependencies ( vendor/`):**
 
-The project uses Phinx for schema migrations. After cloning and running the initial SQL seed:
+- `vlucas/phpdotenv` (^5.6) — Loads the plaintext `.env` file at boot
+- `robmorgan/phinx` (^0.16) — Database migration and seed runner
+  (`composer migrate`, `composer seed:run`)
+
+**Development-Only Dependencies (`vendor/`):**
+
+- `phpunit/phpunit` (^12.0) — Unit/integration testing framework
+- `phpstan/phpstan` (^2.1) — Static analysis for code quality
+- `phpstan/phpstan-phpunit` (^2.0) — PHPUnit extensions and rules for PHPStan
+
+## Step 5: Database Setup
+
+The database is provisioned in three layers:
+
+1. **Stock UserSpice base** — created by the UserSpice installation wizard
+   (Step 1);
+2. **Migrations** — `composer migrate` applies the ElanRegistry baseline
+   migration (custom tables, profile/settings columns, audit triggers,
+   foreign keys) plus every later schema delta
+3. **Seeds** — `composer seed:run` populates reference and configuration
+   data; every seed is idempotent (re-running is a safe no-op)
+
+Phinx tracks which migrations have run (in the `phinxlog` table) and never
+re-runs them, so the whole flow is safe to repeat.
+
+**Never hand-edit a migration file after it has been applied to any
+environment.** Migrations in `database/migrations/` are named with a
+timestamp prefix (e.g., `20260709000000_add_elanregistry_baseline.php`); if
+a change is needed after the fact, write a new migration instead.
+
+Prerequisites: `.env` configured (Step 3), dependencies installed (Step 4).
+
+### Standard Install (UserSpice installed in Step 1)
+
+The UserSpice installation wizard already created the stock UserSpice
+tables — layer 1 is done. Add the ElanRegistry schema and data:
 
 ```bash
-# Check migration status
-composer migrate:status
-
-# Apply all pending migrations
+# ElanRegistry schema (baseline migration + all deltas)
 composer migrate
+
+# Reference and configuration data (all seeds, idempotent)
+composer seed:run
 ```
 
-Migration files are in `database/migrations/`. Each file is named with a timestamp prefix (e.g., `20260711000000_drop_car_user_tables.php`). Never edit migration files after they've been applied to any environment.
+### Reference and Configuration Seeds
 
-### 5. Database Setup
+`composer seed:run` executes all seed classes in `database/seeds/`:
 
-The Elan Registry database setup consists of 4 SQL scripts that must
-be run in sequence:
+| Seed | Populates |
+| --- | --- |
+| `CarModelsSeed` | 23 Elan model definitions (from CSV) |
+| `ElanFactoryInfoSeed` | 9,762 Lotus factory build records (from CSV) |
+| `NoownerSeed` | The `noowner` system account (GDPR reassignment target) |
+| `SettingsBaselineSeed` | Default ElanRegistry application settings (the single `settings` row UserSpice reads on every page load) |
 
-1. **1-schema.sql** - Core database structure (required)
-2. **2-reference-data.sql** - Country and factory data (required)
-3. **3-configuration.sql** - Settings and menus (required)
-4. **4-sample-data.sql** - Test user and car (optional, dev/test only)
+Run a single seed with `vendor/bin/phinx seed:run -s <ClassName>`. All seeds
+are idempotent and safe to re-run.
 
-#### Script Re-execution Safety
+### Sample Data (Optional — Development/Testing Only)
 
-**⚠️ IMPORTANT:** The database installation scripts have different
-safety levels for re-execution:
+**⚠️ Development/testing only** — do not run this in production.
 
-- **1-schema.sql**: ❌ **NOT SAFE** - Will fail if run multiple times.
-  Creates tables, indexes, and triggers that cannot be recreated if
-  they already exist. Only run once on initial setup.
-- **2-reference-data.sql**: ✅ **SAFE** - Uses `ON DUPLICATE KEY UPDATE`
-  to safely update existing records. Can be run multiple times.
-- **3-configuration.sql**: ✅ **SAFE** - Uses `ON DUPLICATE KEY UPDATE`
-  and conditional logic. Can be run multiple times to update settings.
-- **4-sample-data.sql**: ✅ **SAFE** - Uses `ON DUPLICATE KEY UPDATE`.
-  Can be run multiple times (development/testing only).
-
-**Recommendation**: Run scripts in order (1 → 2 → 3 → 4). Only script
-1 (schema) must be run exactly once. Scripts 2, 3, and 4 can be safely
-re-run to update data or fix configuration issues.
-
-#### Step 1: Core Database Schema
-
-**⚠️ WARNING: This script is NOT safe to run multiple times. It will
-fail if tables already exist.**
-
-Run the schema script to transform your UserSpice installation into an
-Elan Registry database:
+**✅ Safe to run multiple times.** Adds a sample user and car for testing and
+demonstration:
 
 ```bash
-# Import core database schema (creates 8 custom tables + enhances profiles/settings)
-mysql -u username -p database_name < database/1-schema.sql
-```
-
-**What this creates:**
-
-- **8 new tables**: cars, cars_hist, car_user, car_user_hist,
-  car_transfer_requests, country, elan_factory_info, fix_script_runs
-- **Enhanced profiles**: Adds 6 geographic columns (city, state,
-  country, lat, lon, website)
-- **Enhanced settings**: Adds 33 Elan Registry configuration
-  columns
-- **Audit triggers**: Automatic change tracking for cars table
-- **Foreign keys**: Data integrity constraints
-
-**Note**: If you need to re-run this script, you must first drop the
-Elan Registry tables or restore from a UserSpice-only backup.
-
-#### Step 2: Reference Data Import
-
-**✅ SAFE: This script can be run multiple times safely.**
-
-Import complete country and factory production reference data:
-
-```bash
-# Import reference data (249 countries + 9,762 factory records)
-mysql -u username -p database_name < database/2-reference-data.sql
-```
-
-**What this includes:**
-
-- **Complete country list**: All 249 ISO countries
-- **Factory production data**: 9,762 Lotus Elan factory build records
-- **Script tracking**: Records execution in fix_script_runs table
-
-#### Step 3: Configuration Settings
-
-**✅ SAFE: This script can be run multiple times safely.**
-
-Apply essential Elan Registry configuration settings:
-
-```bash
-# Apply essential configuration (settings, permissions, pages, menus, CDN resources)
-mysql -u username -p database_name < database/3-configuration.sql
-```
-
-**What this configures:**
-
-- **Site branding**: Lotus Elan Registry name and copyright
-- **User management**: Auto-assign usernames, enhanced permissions
-- **CDN resources**: 13 external library configurations (jQuery,
-  Bootstrap, Chart.js, DataTables, etc.)
-- **Image settings**: Upload limits (3 MB), display sizes, thumbnail
-  breakpoints
-- **SPAM protection**: Cleanup system with safe defaults (disabled by
-  default)
-- **Template setup**: ElanRegistry template configuration
-- **Editor permission**: Additional permission level between User and
-  Administrator
-- **Page permissions**: Security configuration for all registry pages
-- **Menu system**: Complete navigation menu structure (Classic Menu
-  system)
-
-**⚠️ IMPORTANT:** Some settings require manual configuration after
-installation:
-
-- **Google Maps API Key**: Required for map displays
-- **Admin Emails**: Update `elan_admin_emails` setting with actual
-  administrator emails
-- **Brevo/Sendinblue API credentials**: If using the email plugin
-  (optional)
-
-#### Step 4: Sample Data (Optional - Development/Testing Only)
-
-**✅ SAFE: This script can be run multiple times safely.**
-
-Add a sample user and car for testing and demonstration:
-
-```bash
-# Add sample user with profile, car, and complete history (optional)
 mysql -u username -p database_name < database/4-sample-data.sql
 ```
 
-**⚠️ DEVELOPMENT/TESTING ONLY**: Do not run this script in production
-environments.
+Creates:
 
-**What this creates:**
+- **Sample user**: `sample_user` (`sample@elanregistry.org`, password
+  `password123` — change after first login), email verified, standard
+  (non-admin) permissions
+- **Sample car**: 1973 Lotus Elan S4 SE FHC (Chassis: 45/0123A) with a full
+  restoration story, 3 images, and ownership/audit history
 
-- **Sample user account**: `sample_user` with email
-  `sample@elanregistry.org`
-- **Default password**: `password123` (⚠️ change after first login!)
-- **Complete profile**: Portland, Oregon location with coordinates
-  (45.51, -122.68)
-- **Sample car**: 1973 Lotus Elan S4 SE FHC (Chassis: 45/0123A)
-  - Complete restoration story with detailed comments
-  - 3 sample car images (from existing image library)
-  - Full ownership and history records
-- **Standard permissions**: User-level access (can register/edit cars,
-  cannot access admin features)
-- **Ready for testing**: Email verified and account active
+Useful for exercising car registration/editing, image handling, ownership
+transfers, location features, contact forms, and permission restrictions
+without touching real data.
 
-**Use for testing:**
-
-- Car registration, editing, and viewing workflows
-- Car image display and management functionality
-- Car ownership and sharing features between users
-- Location-based features and mapping
-- User permission restrictions and access control
-- Contact forms and owner communication features
-- Audit trail and history tracking
-
-#### Step 5: Register Turnstile Hooks
+### Register Turnstile Hooks
 
 Register the five Cloudflare Turnstile hooks via the seed script:
 
@@ -401,91 +268,230 @@ Register the five Cloudflare Turnstile hooks via the seed script:
 mysql -u username -p database_name < database/seed-turnstile-hooks.sql
 ```
 
-This registers the hooks that activate Turnstile on login, registration,
-and password-reset forms. The script uses `INSERT IGNORE` and is safe
-to re-run.
+This registers the hooks that activate Turnstile on login, registration, and
+password-reset forms. The script uses `INSERT IGNORE` and is safe to re-run.
+(Skip this if you're leaving Turnstile disabled by omitting the
+`TURNSTILE_*` keys — see Step 3.)
 
-Alternatively, add the five hooks manually via Admin → Plugin Manager →
-Hooker → Configure:
+Alternatively, add the five hooks manually via Admin → Plugins → Hooker →
+Configure once the Hooker plugin is active (Step 6):
 
 | Page | Position | Hook file |
-| ---- | -------- | --------- |
+| --- | --- | --- |
 | `login.php` | `form` | `hooks/login_form_turnstile.php` |
 | `login.php` | `post` | `hooks/post_turnstile.php` |
 | `join.php` | `form` | `hooks/join_form_turnstile.php` |
 | `joinAttempt` | `body` | `hooks/post_turnstile.php` |
 | `forgot_password.php` | `post` | `hooks/post_turnstile.php` |
 
-#### Manual Configuration
+## Step 6: Log In and Install Plugins
 
-##### A. Email Settings
+### 6.1 Log In as the Master Account
 
-- SMTP configuration for transactional emails
-- **Brevo Sendinblue API configuration** (requires account signup and
-  API credentials)
-- **Development**: Mailtrap.io recommended for email testing
-- **Production**: Brevo Sendinblue optional - other mail services can
-  be used
+Log in with the admin account created during the UserSpice installation
+(Step 1). That account has `id = 1`, which `users/init.php` hardcodes as the
+**master account** — every permission check (`hasPerm()`, `securePage()`,
+plugin activation, the admin panel) grants it unconditional access
+regardless of what rows exist in the `permissions` /
+`user_permission_matches` tables.
 
-- Configure UserSpice page permissions for all registry pages
+### 6.2 Install and Activate Required Plugins
 
-## Post-Installation Configuration
+The plugins are **not in the repository** (`usersc/plugins/` is gitignored,
+apart from the project's own hook files). Each must be downloaded, installed,
+and activated through UserSpice's Plugin Manager:
 
-### 1. Testing and Verification
+1. **Get a UserSpice API key**: obtain a (free) API key from
+   [userspice.com](https://userspice.com) and install it via the
+   **General Settings** tab — the Plugin Manager requires it to download
+   plugins.
+2. Log in as the master/admin account and go to **Admin → Plugin Manager**.
+3. **Download**, **Install**, then **Activate**, each of the four required
+   plugins:
 
-Run the comprehensive test suite to verify installation:
+| Plugin | Purpose |
+| --- | --- |
+| **Auto Assign Usernames** | Hides the username field and auto-assigns usernames on registration |
+| **getSettings Function** | Provides global settings access via `getSettings()` |
+| **Hooker Plugin** | Custom hooks system for code injection points (required for Turnstile hooks above; may only require an update) |
+| **Brevo Sendinblue Plugin** | API-based email delivery, replacing PHP mail() (300 emails/day free) |
+
+When finished, all four plugins should show **Active** in the Plugin Manager.
+
+> The repository does ship the project's Turnstile hook **files**
+> (`usersc/plugins/hooker/hooks/`) — the clone puts them in place, but they
+> only take effect once the Hooker plugin itself is installed and the hooks
+> are registered (Step 5).
+
+> **Note on spam protection:** Cloudflare Turnstile (v2.18.0+) is built into
+> the registry code directly — it is not a UserSpice plugin and needs no
+> separate installation, only the hooks registered in Step 5 and the
+> `TURNSTILE_*` keys in `.env`.
+
+Optional developer plugins (not required for a working install):
+`db_explainer` (DB-introspection tool) and `ai_prompts` (Claude Code context
+prompts — the project's custom prompts under
+`usersc/plugins/ai_prompts/custom_prompts/` are tracked in the repository).
+
+### 6.3 Required Manual Settings
+
+- **General Settings**
+  - Site Name
+  - Copyright Message
+  - Disable Database-Driven Navigation
+  - Enable User Permission Restrictions
+  - Enable Password Logins
+  - Passwordless Code Length 6 or higher
+  - Redirect After Login set to users/account.php
+
+- **Registration & Password Settings** (recommended settings)
+  - Allow New User Registration - Yes
+  - Registration Vericode Expiry (in hours) - 24 hours
+  - Allow users to change their Usernames and Emails set to "Cannot change username but can change email"
+  - Password Reset Vericode Expiry (in minutes) - 90 mins
+  - Enforce Password Rules? - Yes
+
+Other settings are up to you but may not have been tested.
+
+### 6.4 Configure Brevo (Required for Production and Email Status (> ElanRegistry v2.30.0))
+
+1. Go to **Admin → Plugins → Configure Brevo**
+2. Enter your Brevo API key, sender name, sender email, and reply-to address
+3. Save, then **Activate Override** to route all `email()` calls through Brevo
+4. Use **Test Email** to confirm end-to-end delivery
+
+See [EMAIL_SYSTEM.md](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md) for full Brevo account setup (domain
+verification, DNS records) and the local Mailtrap alternative for
+development.
+
+### 6.5 Configure Mailtrap.io (Recommended for Development)
+
+1. Go to **Dashboard → Email Server Settings**
+2. Refer to the mailtrap.io installation guide - https://mailtrap.io
+
+### 6.6 Register Page Permissions
+
+`SettingsBaselineSeed` only populates the `settings` table — it does not
+touch the `pages` or `permission_page_matches` tables, so the `pages` table
+is empty on a fresh install. UserSpice can lazily register a page's
+permissions the first time each individual page is visited, but that means
+hitting a "please confirm permission settings" prompt one page at a time.
+
+Instead, as the master/admin account, run the bulk fix script once, right
+after activating plugins:
+
+1. Navigate to `/app/admin/scripts/maintenance/21-Fix-Page-Permissions.php`
+   in your browser (or via the Admin Panel's maintenance scripts menu)
+2. Follow its two-step confirmation — it backs up the current state
+   automatically before making changes
+
+This applies the correct public/admin/editor/owner permission pattern to
+every page in the application in one pass. Re-run it after any release that
+adds new pages or admin scripts (see [CLAUDE.md](https://github.com/elan-registry/registry/blob/main/CLAUDE.md)).
+
+## Step 7: Post-Installation Verification
 
 ```bash
-# Install Node.js dependencies for testing
-npm install
+# Unit tests — mocked, no database, <30s
+composer test:quick
 
-# Run all tests
-npm test
+# Full local Playwright suite (requires a local server at http://localhost:9999)
+npm run playwright:test
 
-# Run specific test suites
-npm run test:security      # Security validation tests
-npm run test:functionality # Core functionality tests
-npm run test:navigation    # Navigation and redirects
-npm run test:csp           # Content Security Policy validation
+# Targeted local suites
+npm run playwright:security   # Security tests
+npm run playwright:maps       # Maps & charts (self-hosted MapLibre GL, no API keys)
+npm run playwright:csp        # Content Security Policy validation
 
-# Run PHP security tests
-vendor/bin/phpunit tests/
+# Smoke test public pages against a live deployment (test or prod)
+npm run test:e2e:test         # test.elanregistry.org
+npm run test:e2e              # elanregistry.org
 ```
 
-### 2. Content Security Policy (CSP)
+`npm test` (no arguments) prints a summary of all available test commands,
+including which need `TEST_USERNAME`/`TEST_PASSWORD` in `.env.local`. See
+[TESTING_STRATEGY.md](https://github.com/elan-registry/registry/blob/main/docs/development/TESTING_STRATEGY.md) for the full tier breakdown.
 
-The application includes comprehensive CSP headers. Verify CSP configuration:
+**Manual checks:**
+
+- [ ] Log in and out with the admin account from Step 1 (the master account)
+- [ ] Turnstile challenge appears on login, registration, and forgot-password
+      forms (if enabled)
+- [ ] Contact forms send mail (check Mailtrap in dev, or the Brevo dashboard
+      in production)
+- [ ] Car registration, editing, and image upload work end-to-end
+- [ ] Navigation menus render (see Troubleshooting → Menu Navigation Issues
+      if not)
+
+## Upgrading an Existing Installation
+
+### Development / Manual
 
 ```bash
-# Validate CSP policy
-php tests/validate-csp-policy.php
-
-# Test CSP compliance
-npm run test:csp
+git pull
+composer install
+composer migrate
 ```
+
+`composer seed:run` is safe to re-run at any time (all seeds are idempotent)
+but is only necessary when a release adds new reference data.
+
+### Production
+
+Deployment — including dependency install and migrations — is automated by
+the git `post-receive` hook on push. See **Production Deployment** below.
+
+> **Pre-Phinx databases:** dev and prod databases that existed before Phinx
+> was introduced needed a one-time manual step to "stamp" the ElanRegistry
+> baseline migration as already-applied (so Phinx doesn't try to re-create
+> tables that already exist) — see [DEPLOYMENT.md](https://github.com/elan-registry/registry/blob/main/docs/development/DEPLOYMENT.md#one-time-stamping-the-elanregistry-baseline-migration).
+> This does **not** apply to a fresh install following this guide: a
+> database provisioned via Step 5 above never needs stamping, because the
+> baseline migration is the first thing Phinx ever runs against it.
 
 ## Production Deployment
 
+Deployment is automated by a git `post-receive` hook on the server
+(`scripts/server-hooks/post-receive`). Pushing to the `prod` remote checks
+out the code and runs the install/migration steps — there are no manual
+composer or SQL steps in a normal deploy.
+
 ### Deployment Steps
 
-1. **Stage `.env` before pushing** — create or update `.env` on the server
-   with all required variables (see step 3 above) before running `git push`.
-   This ensures database access is maintained immediately after the push:
+1. **Stage `.env` before the first push** — create or update `.env` on the
+   server with all required variables (see Step 3 above) so database access
+   works immediately after the push:
 
    ```bash
    chmod 600 .env
    ```
 
-2. **Push the code** — deploy as normal (e.g., `git push prod main`).
-
-3. **Install production dependencies immediately after pushing**:
+2. **Push tags first, then the code**:
 
    ```bash
-   cd usersc && composer install --no-dev --optimize-autoloader && cd ..
+   git push prod --tags
+   git push prod main
    ```
 
-   Only `usersc/` requires this. The root `composer.json` is for dev tools
-   and is not needed on production servers.
+   The hook writes the `VERSION` file with `git describe` during the branch
+   push, so the release tag must already be on the server — pushing tags
+   after `main` leaves the previous version displayed in the footer.
+
+3. **The post-receive hook then runs automatically**:
+   - Checks out the pushed code
+   - Writes `VERSION` from `git describe --tags`
+   - `composer install --no-dev --optimize-autoloader`
+   - `composer migrate` — applies any pending migrations
+     (**deployment halts if a migration fails**)
+   - Vendors Bootstrap source maps (`scripts/vendor-bootstrap-maps.php`)
+   - Logs the deployment and removes dev-only files listed in
+     `.deployignore` (tests, scripts, docs, etc.)
+
+4. **Manual follow-ups** (only when applicable):
+   - If the release added new pages or admin scripts, run
+     `app/admin/scripts/maintenance/21-Fix-Page-Permissions.php` (on test
+     first, then prod) to register them in UserSpice's permission table
+   - Verify the footer version display matches the release tag
 
 ### Security Considerations
 
@@ -501,14 +507,12 @@ npm run test:csp
    ```
 
 2. **Database Security**:
-
    - Use least privilege principle for database user
    - Enable SSL/TLS for database connections
    - Restrict database access to application server only
 
 3. **API Key Security**:
    - Use separate API keys for production
-   - Configure proper domain restrictions on Google Maps keys
    - Configure Turnstile domain allowlist in Cloudflare Dashboard
    - Monitor API usage and set quotas
 
@@ -516,7 +520,6 @@ npm run test:csp
 
 After deployment, verify the following:
 
-- [ ] Google Maps display correctly on all pages
 - [ ] Turnstile challenge appears on login, registration, and forgot password forms
 - [ ] Pages have appropriate UserSpice permission levels
 - [ ] Contact forms send to correct email addresses
@@ -530,36 +533,26 @@ After deployment, verify the following:
 ### Common Issues
 
 1. **Environment Loading Issues**:
-
    - Verify `.env` file exists in the site root (same directory as `z_us_root.php`)
    - Check file permissions (`chmod 600`) and ownership (`chown www-data:www-data`)
-   - Ensure all required variables (`DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`,
-     `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) are present and non-empty
-   - Verify `usersc/vendor/vlucas/phpdotenv` exists (run `composer install` in `usersc/`)
+   - Ensure all required variables (`DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`)
+     are present and non-empty
+   - Verify `vendor/vlucas/phpdotenv` exists (run `composer install` in the site root)
 
 2. **Database Connection Issues**:
-
    - Verify credentials in `.env` match the database server configuration
    - Check database server accessibility and user permissions
 
 3. **Turnstile Not Appearing**:
-
    - Verify `TURNSTILE_SITE_KEY` is set in `.env`
-   - Verify Turnstile hooks are registered (step 5 above) and the Hooker plugin is active
+   - Verify Turnstile hooks are registered (Step 5 above) and the Hooker
+     plugin is active
    - Check that the Cloudflare Turnstile domain allowlist includes your domain
    - Verify cURL is enabled in PHP (`php -m | grep curl`)
 
-4. **Google Maps Issues**:
-
-   - Verify API keys are correctly set in environment
-   - Check Google Cloud Console for domain/API restrictions
-   - Ensure billing is enabled for Google Cloud project
-
-5. **Menu Navigation Issues**:
-   - The ElanRegistry template uses the Classic Menu system (`menus`
-     table)
-   - If navigation menus are missing, verify the menu table is
-     populated:
+4. **Menu Navigation Issues**:
+   - The ElanRegistry template uses the Classic Menu system (`menus` table)
+   - If navigation menus are missing, verify the menu table is populated:
 
      ```sql
      SELECT COUNT(*) FROM menus; -- Should be ~33 items
@@ -567,15 +560,18 @@ After deployment, verify the following:
 
    - Menu permissions are configured via `groups_menus` table
 
-6. **Permission Issues**:
-   - Verify UserSpice page permissions are configured
-   - Check that all registry pages are accessible to appropriate users
+5. **Permission Issues / "Please confirm permission settings" prompts**:
+   - Run `app/admin/scripts/maintenance/21-Fix-Page-Permissions.php` (Step 6.6)
+   - Verify UserSpice page permissions are configured for the affected page
 
 ### Debug Environment Loading
 
+`phpdotenv` v5 populates `$_ENV` (not `getenv()`) — see
+[ENVIRONMENT.md](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md#code-usage):
+
 ```php
 // Check if variables loaded
-if (getenv('DB_HOST') === false) {
+if (empty($_ENV['DB_HOST'])) {
     error_log('Environment variables not loaded');
 }
 ```
@@ -586,21 +582,23 @@ For installation support or questions:
 
 - Review documentation in this repository
 - Check GitHub issues for known problems and solutions
-- Visit [elanregistry.org](https://elanregistry.org) for live example
+- Visit [elanregistry.org](https://elanregistry.org) for a live example
 
 ## References
 
 - [UserSpice Documentation](https://userspice.com)
 - [phpdotenv Documentation](https://github.com/vlucas/phpdotenv)
 - [Cloudflare Turnstile Documentation](https://developers.cloudflare.com/turnstile/)
-- [Google Maps API Documentation](https://developers.google.com/maps/documentation)
-- [Environment Configuration Guide](ENVIRONMENT.md)
-- [Development Guidelines](../../CLAUDE.md)
+- [Environment Configuration Guide](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md)
+- [Email System Guide](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md)
+- [Deployment Guide](https://github.com/elan-registry/registry/blob/main/docs/development/DEPLOYMENT.md)
+- [Development Guidelines](https://github.com/elan-registry/registry/blob/main/CLAUDE.md)
 
 ---
 
-**Last Updated**: 2026-04-24
-**Applies to Versions**: v2.18.0+
-**Content-Review-Status**: Current
+**Last Updated**: 2026-08-14
+**Applies to Versions**: v2.29.1+
+**UserSpice Version**: 6.x.x
+**Content-Review-Status**: Reviewed
 
 **Previous**: [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design) | **Home**: [Home](Home) | **Next**: [Understanding the Page Framework](Understanding-the-Page-Framework)
