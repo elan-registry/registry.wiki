@@ -5,6 +5,9 @@ Elan Registry: installing UserSpice, laying the registry code on top, and
 configuring the shared application settings. Once your environment is
 running, continue to the development or production guide for the rest.
 
+> **Note:** This installation guide is currently being rewritten for
+> Elan Registry v2.29.1 and may not yet reflect every recent change.
+
 ## Prerequisites
 
 - **PHP 8.2.29+** (tested with PHP 8.2.29 CLI)
@@ -33,9 +36,11 @@ testing the live Turnstile widget over HTTPS on localhost).
 The Elan Registry is built on top of UserSpice for user authentication and
 management. Install UserSpice and get it running first:
 
-1. **Download UserSpice**: Visit [https://userspice.com](https://userspice.com)
-   and download UserSpice 6.1.4 or later
-    - or visit https://github.com/mudmin/releases/ and download the UserSpice61.zip as this install guide is based on 6.1.4.  Other versions may have different install instructions.
+1. **Download UserSpice**: Get UserSpice 6.1.4 from
+   [userspice.com](https://userspice.com) or the
+   [UserSpice releases on GitHub](https://github.com/mudmin/releases/). This
+   guide is based on 6.1.4 — other versions may have different install
+   instructions.
 2. **Extract and Setup**: Extract UserSpice to your web server directory
 3. **Database Configuration**: Follow the UserSpice installation wizard to
    configure the database connection
@@ -129,7 +134,7 @@ When finished, all four plugins should show **Active** in the Plugin Manager.
 > (`usersc/plugins/hooker/hooks/`) — the clone puts them in place, but they
 > only take effect once the Hooker plugin itself is installed and the hooks
 > are registered (see the development or production guide).
-
+>
 > **Note on spam protection:** Cloudflare Turnstile (v2.18.0+) is built into
 > the registry code directly — it is not a UserSpice plugin and needs no
 > separate installation, only the hooks registered and the `TURNSTILE_*`

@@ -4,6 +4,9 @@ Continues from [Registry Installation](Registry-Installation) after UserSpice
 and the registry code are in place. Covers `.env` for local development,
 installing dependencies, database setup, sample data, and local test suites.
 
+> **Note:** This installation guide is currently being rewritten for
+> Elan Registry v2.29.1 and may not yet reflect every recent change.
+
 ## Step 3: Configure Environment Variables
 
 The application uses `vlucas/phpdotenv` to load a plaintext `.env` file at
@@ -156,7 +159,8 @@ to log in, install plugins, and configure general settings.
 ## Configure Mailtrap.io
 
 1. Go to **Dashboard → Email Server Settings**
-2. Refer to the mailtrap.io installation guide - https://mailtrap.io
+2. Refer to the [Mailtrap.io installation guide](https://mailtrap.io) for
+   SMTP credentials
 
 ## Local Verification
 

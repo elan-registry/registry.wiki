@@ -5,6 +5,9 @@ and the registry code are in place. Covers `.env` for production, installing
 runtime-only dependencies, database setup, Turnstile hooks, Brevo, and
 deployment.
 
+> **Note:** This installation guide is currently being rewritten for
+> Elan Registry v2.29.1 and may not yet reflect every recent change.
+
 ## Step 3: Configure Environment Variables
 
 The application uses `vlucas/phpdotenv` to load a plaintext `.env` file at
