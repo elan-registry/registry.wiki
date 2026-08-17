@@ -147,37 +147,8 @@ without touching real data.
 ## Step 6.0: Log In and Install Plugins
 
 Continue to [Registry Installation](Registry-Installation#step-60-log-in-and-install-plugins)
-to log in, install plugins, and configure general settings, then come back
-here for local verification.
-
-## Step 7.0: Local Verification
-
-```bash
-# Unit tests — mocked, no database, <30s
-composer test:quick
-
-# Full local Playwright suite (requires a local server at http://localhost:9999)
-npm run playwright:test
-
-# Targeted local suites
-npm run playwright:security   # Security tests
-npm run playwright:maps       # Maps & charts (self-hosted MapLibre GL, no API keys)
-npm run playwright:csp        # Content Security Policy validation
-```
-
-`npm test` (no arguments) prints a summary of all available test commands,
-including which need `TEST_USERNAME`/`TEST_PASSWORD` in `.env.local`. See
-[TESTING_STRATEGY.md](https://github.com/elan-registry/registry/blob/main/docs/development/TESTING_STRATEGY.md) for the full tier breakdown.
-
-**Manual checks:**
-
-- [ ] Log in and out with the admin account from Step 1.0 (the master account)
-- [ ] Turnstile challenge appears on login, registration, and forgot-password
-      forms (if enabled)
-- [ ] Contact forms send mail (check Mailtrap)
-- [ ] Car registration, editing, and image upload work end-to-end
-- [ ] Navigation menus render (see [Troubleshooting Guide: Menu Navigation
-      Issues](Troubleshooting-Guide#menu-navigation-issues) if not)
+to log in, install plugins, verify settings, and test the install — that
+page's Step 7.0 covers local verification.
 
 ## Related Documentation
 

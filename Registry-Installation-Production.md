@@ -2,7 +2,9 @@
 
 Continues from [Registry Installation](Registry-Installation) after UserSpice
 and the registry code are in place. Covers `.env` for production, installing
-runtime-only dependencies, database setup, Brevo, and deployment.
+runtime-only dependencies, database setup, and Brevo. See
+[Database Migrations and Deployment](Database-Migrations-and-Deployment) for
+deploying the result.
 
 > **Note:** This installation guide is currently being rewritten for
 > Elan Registry v2.29.1 and may not yet reflect every recent change.
@@ -118,123 +120,16 @@ Required for production and for Email Status (> ElanRegistry v2.30.0).
 See [EMAIL_SYSTEM.md](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md) for full Brevo account setup (domain
 verification, DNS records).
 
+Deployment itself — pushing to the server, dependency install, and
+migrations — is automated by a git `post-receive` hook; see
+[Database Migrations and Deployment](Database-Migrations-and-Deployment)
+for the hook mechanics, deployment sequence, and failure recovery.
+(File permissions, database security, and API key handling are covered in
+[Registry Installation's Step 0.0](Registry-Installation#step-00-security-considerations),
+before you got this far.)
+
 Now continue to [Registry Installation](Registry-Installation#step-60-log-in-and-install-plugins)
-to log in, install plugins, and configure general settings.
-
-## Step 6.0: Deployment
-
-Deployment — including dependency install and migrations — is automated by
-a git `post-receive` hook on push. See [Database Migrations and
-Deployment](Database-Migrations-and-Deployment) for the hook mechanics,
-deployment sequence, and failure recovery. This section covers only what
-that page doesn't.
-
-### Step 6.1: Before the First Push
-
-**Stage `.env` on the server** — create or update `.env` with all required
-variables (Step 3.0 above) so database access works immediately after the
-push:
-
-```bash
-chmod 600 .env
-```
-
-### Step 6.2: Push Tags First, Then Code
-
-```bash
-git push prod --tags
-git push prod main
-```
-
-The post-receive hook writes the `VERSION` file with `git describe` during
-the branch push, so the release tag must already be on the server — pushing
-tags after `main` leaves the previous version displayed in the footer.
-
-### Step 6.3: Manual Follow-Ups
-
-Only when applicable, after the hook completes:
-
-- If the release added new pages or admin scripts, run
-  `app/admin/scripts/maintenance/21-Fix-Page-Permissions.php` (on test
-  first, then prod) to register them in UserSpice's permission table
-- Verify the footer version display matches the release tag
-
-### Step 6.4: Security Considerations
-
-1. **File Permissions**:
-
-   ```bash
-   # Set restrictive permissions on the .env file
-   chmod 600 .env
-   chown www-data:www-data .env
-
-   # .htaccess blocks web access to .env files at the server level
-   # Verify with: curl -I https://yoursite.com/.env (should return 403)
-   ```
-
-2. **Database Security**:
-   - Use least privilege principle for database user
-   - Enable SSL/TLS for database connections
-   - Restrict database access to application server only
-
-3. **API Key Security**:
-   - Use separate API keys for production
-   - Configure Turnstile domain allowlist in Cloudflare Dashboard
-   - Monitor API usage and set quotas
-
-### Step 6.5: Deployment Verification Checklist
-
-After deployment, verify the following:
-
-- [ ] Turnstile challenge appears on login, registration, and forgot password forms
-- [ ] Pages have appropriate UserSpice permission levels
-- [ ] Contact forms send to correct email addresses
-- [ ] Version information displays correctly in footer
-- [ ] Test critical workflows: car registration, editing, contact forms
-- [ ] CSP policy allows all required external resources
-- [ ] All automated tests pass
-
-## Step 7.0: Production Smoke Tests
-
-```bash
-# Smoke test public pages against a live deployment
-npm run test:e2e:test         # test.elanregistry.org
-npm run test:e2e              # elanregistry.org
-```
-
-See [TESTING_STRATEGY.md](https://github.com/elan-registry/registry/blob/main/docs/development/TESTING_STRATEGY.md) for the full tier breakdown.
-
-## Step 8.0: Upgrading an Existing Installation
-
-> ⚠️ **Warning**: This procedure has not been run or verified by the wiki
-> maintainer. Treat it as a starting point, not a guaranteed-working
-> procedure — test it against a non-production copy first and confirm each
-> step against [Database Migrations and Deployment](Database-Migrations-and-Deployment)
-> before relying on it in production.
-
-### Step 8.1: Development / Manual
-
-```bash
-git pull
-composer install
-composer migrate
-```
-
-`composer seed:run` is safe to re-run at any time (all seeds are idempotent)
-but is only necessary when a release adds new reference data.
-
-### Step 8.2: Production
-
-Deployment — including dependency install and migrations — is automated by
-the git `post-receive` hook on push. See **Step 6.0: Deployment** above.
-
-> **Pre-Phinx databases:** dev and prod databases that existed before Phinx
-> was introduced needed a one-time manual step to "stamp" the ElanRegistry
-> baseline migration as already-applied (so Phinx doesn't try to re-create
-> tables that already exist) — see [DEPLOYMENT.md](https://github.com/elan-registry/registry/blob/main/docs/development/DEPLOYMENT.md#one-time-stamping-the-elanregistry-baseline-migration).
-> This does **not** apply to a fresh install following this guide: a
-> database provisioned via Step 5.0 above never needs stamping, because the
-> baseline migration is the first thing Phinx ever runs against it.
+to log in, install plugins, verify settings, and test the install.
 
 ## Related Documentation
 

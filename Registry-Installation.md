@@ -8,6 +8,32 @@ running, continue to the development or production guide for the rest.
 > **Note:** This installation guide is currently being rewritten for
 > Elan Registry v2.29.1 and may not yet reflect every recent change.
 
+## Step 0.0: Security Considerations
+
+Review these before you install anything — file permissions and key handling
+are easiest to get right from the start, not retrofitted after launch.
+
+1. **File Permissions**:
+
+   ```bash
+   # Set restrictive permissions on the .env file
+   chmod 600 .env
+   chown www-data:www-data .env
+
+   # .htaccess blocks web access to .env files at the server level
+   # Verify with: curl -I https://yoursite.com/.env (should return 403)
+   ```
+
+2. **Database Security**:
+   - Use least privilege principle for database user
+   - Enable SSL/TLS for database connections
+   - Restrict database access to application server only
+
+3. **API Key Security**:
+   - Use separate API keys for production
+   - Configure Turnstile domain allowlist in Cloudflare Dashboard
+   - Monitor API usage and set quotas
+
 ## Prerequisites
 
 - **PHP 8.2.29+** (tested with PHP 8.2.29 CLI)
@@ -102,9 +128,9 @@ matches your environment:
   production `.env`, Brevo, Turnstile hooks, deployment
 
 Both guides end with the same shared steps below — logging in as the master
-account, installing plugins, and configuring general settings. Come back to
-this page once your `.env` is configured, dependencies are installed, and
-the database is migrated and seeded.
+account, installing plugins, verifying settings, and testing the install.
+Come back to this page once your `.env` is configured, dependencies are
+installed, and the database is migrated and seeded.
 
 ## Step 6.0: Log In and Install Plugins
 
@@ -153,13 +179,80 @@ When finished, all four plugins should show **Active** in the Plugin Manager.
 See [Developer Tools](Developer-Tools) for optional developer-only plugins
 (`db_explainer`, `ai_prompts`).
 
+### Step 6.3: Verify Settings
+
 `composer seed:run` (Step 5.0 of the development or production guide)
-covers what used to be manual here: `SettingsBaselineSeed` writes the
-application's general/registration/password settings, and
-`PageRegistrationSeed` registers every page's permissions into `pages` and
-`permission_page_matches` — no bulk fix script or settings walkthrough
-needed on a fresh install. Re-run `composer seed:run` (safe/idempotent) if
-you add plugins or pages after this point.
+covers what used to be a manual settings walkthrough:
+`SettingsBaselineSeed` writes the application's general/registration/
+password settings, and `PageRegistrationSeed` registers every page's
+permissions into `pages` and `permission_page_matches`. Confirm it produced
+the expected state before moving on:
+
+- [ ] **Admin → General Settings** shows `Lotus Elan Registry` as the site
+      name and `customizer` as the active template
+- [ ] **Admin → Manage Pages** lists every page the release ships, each with
+      a permission level (not blank/unregistered)
+- [ ] Log in as a non-admin (standard permission) account and confirm
+      admin-only pages are inaccessible
+- [ ] Registration and password-reset forms load without errors (confirms
+      the password/registration defaults in `settings` are valid)
+
+If a setting looks wrong, check `SettingsBaselineSeed`'s `ELAN_DEFAULTS`
+array in
+[`database/seeds/SettingsBaselineSeed.php`](https://github.com/elan-registry/registry/blob/main/database/seeds/SettingsBaselineSeed.php)
+rather than editing the `settings` table by hand — re-running
+`composer seed:run` will not overwrite an existing row, so a hand-edit and
+the seed's defaults can silently drift apart. Re-run `composer seed:run`
+(safe/idempotent) if you add plugins or pages after this point.
+
+## Step 7.0: Verification and Testing
+
+How you verify the install depends on whether you followed the development
+or production guide.
+
+**Local development:**
+
+```bash
+# Unit tests — mocked, no database, <30s
+composer test:quick
+
+# Full local Playwright suite (requires a local server at http://localhost:9999)
+npm run playwright:test
+
+# Targeted local suites
+npm run playwright:security   # Security tests
+npm run playwright:maps       # Maps & charts (self-hosted MapLibre GL, no API keys)
+npm run playwright:csp        # Content Security Policy validation
+```
+
+`npm test` (no arguments) prints a summary of all available test commands,
+including which need `TEST_USERNAME`/`TEST_PASSWORD` in `.env.local`. See
+[TESTING_STRATEGY.md](https://github.com/elan-registry/registry/blob/main/docs/development/TESTING_STRATEGY.md) for the full tier breakdown.
+
+**Production (after deployment):**
+
+```bash
+# Smoke test public pages against a live deployment
+npm run test:e2e:test         # test.elanregistry.org
+npm run test:e2e              # elanregistry.org
+```
+
+See
+[Database Migrations and Deployment](Database-Migrations-and-Deployment)
+for the deployment sequence itself (git push, post-receive hook, migration
+failure recovery) — this step only covers testing the result.
+
+**Manual checks (either environment):**
+
+- [ ] Log in and out with the admin account from Step 1.0 (the master account)
+- [ ] Turnstile challenge appears on login, registration, and forgot-password
+      forms (if enabled)
+- [ ] Contact forms send mail (check Mailtrap in development, or the
+      configured Brevo sender in production)
+- [ ] Car registration, editing, and image upload work end-to-end
+- [ ] Navigation menus render (see [Troubleshooting Guide: Menu Navigation
+      Issues](Troubleshooting-Guide#menu-navigation-issues) if not)
+- [ ] Version information displays correctly in the footer (production)
 
 ## Next Steps
 
