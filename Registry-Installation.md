@@ -153,50 +153,13 @@ When finished, all four plugins should show **Active** in the Plugin Manager.
 See [Developer Tools](Developer-Tools) for optional developer-only plugins
 (`db_explainer`, `ai_prompts`).
 
-### Step 6.3: Required Manual Settings
-
-> **Review before accepting:** the values below (including the password and
-> registration settings) are the maintainer's recommended/tested defaults,
-> not requirements. Review each one and adjust to match your own security
-> and registration policy before moving on.
-
-- **General Settings**
-  - Site Name
-  - Copyright Message
-  - Disable Database-Driven Navigation
-  - Enable User Permission Restrictions
-  - Enable Password Logins
-  - Passwordless Code Length 6 or higher
-  - Redirect After Login set to users/account.php
-
-- **Registration & Password Settings** (recommended settings)
-  - Allow New User Registration - Yes
-  - Registration Vericode Expiry (in hours) - 24 hours
-  - Allow users to change their Usernames and Emails set to "Cannot change username but can change email"
-  - Password Reset Vericode Expiry (in minutes) - 90 mins
-  - Enforce Password Rules? - Yes
-
-Other settings are up to you but may not have been tested.
-
-### Step 6.4: Register Page Permissions
-
-`SettingsBaselineSeed` only populates the `settings` table — it does not
-touch the `pages` or `permission_page_matches` tables, so the `pages` table
-is empty on a fresh install. UserSpice can lazily register a page's
-permissions the first time each individual page is visited, but that means
-hitting a "please confirm permission settings" prompt one page at a time.
-
-Instead, as the master/admin account, run the bulk fix script once, right
-after activating plugins:
-
-1. Navigate to `/app/admin/scripts/maintenance/21-Fix-Page-Permissions.php`
-   in your browser (or via the Admin Panel's maintenance scripts menu)
-2. Follow its two-step confirmation — it backs up the current state
-   automatically before making changes
-
-This applies the correct public/admin/editor/owner permission pattern to
-every page in the application in one pass. Re-run it after any release that
-adds new pages or admin scripts (see [CLAUDE.md](https://github.com/elan-registry/registry/blob/main/CLAUDE.md)).
+`composer seed:run` (Step 5.0 of the development or production guide)
+covers what used to be manual here: `SettingsBaselineSeed` writes the
+application's general/registration/password settings, and
+`PageRegistrationSeed` registers every page's permissions into `pages` and
+`permission_page_matches` — no bulk fix script or settings walkthrough
+needed on a fresh install. Re-run `composer seed:run` (safe/idempotent) if
+you add plugins or pages after this point.
 
 ## Next Steps
 
