@@ -233,7 +233,7 @@ npm run playwright:csp        # Content Security Policy validation
 
 `npm test` (no arguments) prints a summary of all available test commands,
 including which need `TEST_USERNAME`/`TEST_PASSWORD` in `.env.local`. See
-[TESTING_STRATEGY.md](https://github.com/elan-registry/registry/blob/main/docs/development/TESTING_STRATEGY.md) for the full tier breakdown.
+[TESTING.md](https://github.com/elan-registry/registry/blob/main/docs/testing/TESTING.md) for the full tier breakdown.
 
 **Production (after deployment):**
 

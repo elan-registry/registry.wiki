@@ -137,10 +137,10 @@ Elan Registry extends the UserSpice `settings` table with custom configuration v
 
 ```php
 // Generate token in form
-<?=Token::generate('form_name')?>
+<?=Token::generate()?>
 
 // Validate token before processing
-Token::check('form_name');
+Token::check(Input::get('csrf'));
 ```
 
 ### 6. Input Validation and Sanitization
@@ -150,14 +150,14 @@ Token::check('form_name');
 **How it works**:
 
 - `Input::get()` retrieves from GET/POST/PUT
-- `Input::sanitize()` removes potentially dangerous characters
+- `Input::raw()` returns the value unmodified, for safe storage
 - Prevents XSS and SQL injection attacks
 
 **You interact with it via**:
 
 ```php
 // Get and sanitize in one step
-$color = Input::sanitize('body_color');
+$color = Input::raw('body_color');
 
 // Type casting for integers
 $id = (int) Input::get('id');

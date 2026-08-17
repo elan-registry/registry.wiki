@@ -376,7 +376,7 @@ if (!$isOwner && !$isAdmin) {
 
 // User has permission, show edit form
 if ($method === 'POST') {
-    Token::check('edit_car');
+    Token::check(Input::get('csrf'));
     $car->update([...]);
 }
 ?>
@@ -450,7 +450,7 @@ class CarNotFoundException extends \Exception {
 <?php
 if ($method === 'POST') {
     // Check CSRF token FIRST, before processing
-    Token::check('edit_car');
+    Token::check(Input::get('csrf'));
 
     // Then process form
     $car->update([...]);
@@ -459,7 +459,7 @@ if ($method === 'POST') {
 
 <!-- Generate token in form -->
 <form method="POST">
-    <?=Token::generate('edit_car')?>
+    <?=Token::generate()?>
 
     <input type="text" name="body_color" required>
     <button type="submit">Save</button>
@@ -481,7 +481,7 @@ try {
     }
 
     // Sanitize text input
-    $color = Input::sanitize('body_color');
+    $color = Input::raw('body_color');
 
     if (empty($color)) {
         throw new InvalidArgumentException('Color is required');
@@ -524,7 +524,7 @@ $result = $db->query(
 
 ```php
 try {
-    $car->update(['body_color' => Input::sanitize('body_color')]);
+    $car->update(['body_color' => Input::raw('body_color')]);
 
     // Log success with details
     logger(
@@ -636,9 +636,9 @@ try {
 
     // Process form with CSRF check
     if ($method === 'POST') {
-        Token::check('edit_car');
+        Token::check(Input::get('csrf'));
 
-        $color = Input::sanitize('body_color');
+        $color = Input::raw('body_color');
         if (empty($color)) {
             throw new InvalidArgumentException('Color required');
         }

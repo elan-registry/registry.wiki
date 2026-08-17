@@ -480,4 +480,4 @@ Check your application's permission scheme in settings.
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review
 
-**Previous**: [UserSpice Admin Dashboard](UserSpice-Admin-Dashboard) | **Home**: [Home](Home) | **Next**: [Database-Driven-Menus](Database-Driven-Menus)
+**Previous**: [UserSpice Admin Dashboard](UserSpice-Admin-Dashboard) | **Home**: [Home](Home) | **Next**: [Navigation and Menus](Navigation-and-Menus)

@@ -582,7 +582,7 @@ table), which can be empty or partially populated.
 
    ```php
    <form method="POST">
-       <?= Token::generate('form_name') ?>  <!-- Token generated -->
+       <?= Token::generate() ?>  <!-- Token generated -->
        <input type="text" name="email">
        <button>Submit</button>
    </form>
@@ -593,7 +593,7 @@ table), which can be empty or partially populated.
    ```php
    if ($_POST) {
        // Token name must match
-       if (!Token::check('form_name')) {
+       if (!Token::check(Input::get('csrf'))) {
            die('CSRF token failed');
        }
        // Safe to process
@@ -604,17 +604,17 @@ table), which can be empty or partially populated.
 
    ```php
    // Form
-   <?= Token::generate('add_car') ?>
+   <?= Token::generate() ?>
 
    // Handler
-   Token::check('add_car');  // Must be exactly same
+   Token::check(Input::get('csrf'));  // Must be exactly same
    ```
 
 4. For AJAX, include token in header:
 
    ```php
    // In form:
-   <input type="hidden" id="csrf" value="<?= Token::generate('ajax') ?>">
+   <input type="hidden" id="csrf" value="<?= Token::generate() ?>">
 
    // In JavaScript:
    fetch('/api/endpoint', {

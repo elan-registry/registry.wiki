@@ -447,11 +447,11 @@ if ($method === 'POST') {
     // Update car with owner information
     $car->update([
         'id' => $carId,
-        'fname' => Input::sanitize('fname'),
-        'lname' => Input::sanitize('lname'),
-        'city' => Input::sanitize('city'),
-        'state' => Input::sanitize('state'),
-        'country' => Input::sanitize('country'),
+        'fname' => Input::raw('fname'),
+        'lname' => Input::raw('lname'),
+        'city' => Input::raw('city'),
+        'state' => Input::raw('state'),
+        'country' => Input::raw('country'),
         'token' => Input::post('token')
     ]);
 
@@ -463,7 +463,7 @@ $carData = $car->data();
 ?>
 
 <form method="POST">
-    <?=Token::generate('edit_car')?>
+    <?=Token::generate()?>
 
     <label>Owner First Name</label>
     <input type="text" name="fname" value="<?=$carData->fname??''?>">

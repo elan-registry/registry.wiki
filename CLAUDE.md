@@ -1,303 +1,147 @@
-# CLAUDE.md - Wiki Repository Guide
-
-This file provides context for AI coding assistants working with the Elan Registry GitHub wiki repository.
-
-## Repository Purpose
-
-This is the GitHub wiki for the **Elan Registry** application, a PHP application built on UserSpice for car registry management. The wiki provides comprehensive developer documentation on how to understand, build, and maintain Elan Registry using UserSpice.
-
-## Repository Structure
-
-```text
-elanregistry.wiki/
-├── Home.md                                    ← Landing page
-├── WIKI-WORKFLOW.md                          ← REQUIRED: Read this for editing workflow
-├──
-├── Understand First (read before setup)
-│   ├── UserSpice-Services-and-Core-Concepts.md
-│   └── Elan-Registry-Architecture-and-Database-Design.md
-├──
-├── Setup (then install)
-│   └── Registry-Installation.md              ← Installation & prerequisites
-├──
-├── Implementation Guides (learn how to build)
-│   ├── Understanding-the-Page-Framework.md
-│   ├── Page-Security-and-Access-Control.md
-│   ├── Customization-and-Integration-Patterns.md
-│   ├── Development-Patterns.md
-│   └── Developer-Tools.md
-├──
-├── Reference (look up as needed)
-│   ├── Quick-Reference.md                    ← Code snippets
-│   └── Troubleshooting-Guide.md              ← Common problems
-├──
-├── Navigation
-│   ├── _Sidebar.md                           ← Left sidebar navigation
-│   └── _Footer.md                            ← Bottom footer navigation
-├──
-├── Legacy/Reference Files (rarely edited)
-│   ├── Architecture.md                       ← Old (use new pages instead)
-│   ├── Integration.md                        ← Old (use new pages instead)
-│   └── Others...
-```
+# CLAUDE.md — Elan Registry Wiki
 
-## Key Concepts for AI Assistants
+Guidance for Claude Code working in this repository.
 
-### Two-Branch Strategy
+This is the **GitHub wiki** for [elan-registry/registry][repo]. It is a separate
+git repository from the application code. The application's own `CLAUDE.md` is
+the authority on how to write code; this file governs only what belongs on this
+wiki and how to publish it.
 
-This repository uses TWO branches to separate development from published content:
+## What belongs here — and what does not
 
-| Branch | Purpose | Edit Where | Merge To |
-| ---- | ---- | ---- | ---- |
-| **master** | Published wiki content | Don't edit directly | N/A (pull-only) |
-| **master-upload** | Development/staging | Yes, make changes here | master (when ready) |
-
-**Important**: Always check which branch you're on with `git branch`. Work primarily on `master-upload`.
+The estate has two documentation surfaces, and the dividing line is not "concept
+vs. detail" (almost every topic has both). It is falsifiability:
 
-### Wiki Content Organization
+> **If a code change can falsify it, it lives in the repo**, updated in the same
+> pull request as the change. **The wiki holds only what someone reads before
+> they have the repo open** — onboarding narrative, domain concepts,
+> installation from zero. Exactly one document owns each topic; everything else
+> links to it.
 
-The wiki is organized by **learning progression**: UNDERSTAND FIRST, then SETUP, then BUILD.
+**Belongs on the wiki:**
 
-**Key Principle**: Developers must understand what they're learning about before installing or building with it.
-
-1. **Understand First** - What UserSpice is and how Elan Registry is structured (10 minutes)
-   - Core concepts, architecture, and data flow
-   - Why these decisions were made
+- What UserSpice is and why the project uses it
+- Domain concepts — the Users vs. Owners distinction, what the registry is for
+- Installation from nothing, for someone who has not cloned anything yet
+- Narrative onboarding that reads start-to-finish
 
-2. **Setup** - Installation and prerequisites (15 minutes)
-   - Now that you understand the system, install it
+**Belongs in the repo, not here:**
 
-3. **Implementation** - How to build features (40+ minutes)
-   - Page framework, security model, and safe patterns
-   - Best practices and standards
+- Schemas, column names, table lists
+- Class names, method signatures, file paths
+- Commands, config keys, tool versions
+- Anything you would have to check against code to be sure of
 
-4. **Development** - Workflows, tools, and quality (20+ minutes)
-   - Development patterns, code quality tools, standards
+**A practical test before adding a code block to a wiki page:** would this need
+editing if someone renamed a method next week? If yes, it belongs in
+`docs/development/`, and the wiki should link to it instead.
 
-5. **Reference** - Look-up resources (as-needed)
-   - Code snippets, troubleshooting, quick reference
+> **Do not present wiki code samples as patterns to copy.** Several pages
+> currently contain example code that has drifted from the codebase — calls to
+> methods that no longer exist, superseded signatures, stale directory paths.
+> When writing code, read the source or the repo docs. Treat any code on this
+> wiki as illustrative-and-possibly-stale until verified.
 
-Each page includes:
+## Publishing — the two-branch workflow
 
-- Clear navigation links (Previous | Home | Next)
-- Metadata footer with Last Updated date, versions, and branch info
-- Cross-references to related pages
-- Code examples marked with ✅ (correct) or ❌ (incorrect)
+This repository genuinely uses two branches. It is not optional and not
+vestigial:
 
-### Writing Style
+| Branch | Role |
+| --- | --- |
+| `master` | **Published.** This is what readers see on github.com. `origin/HEAD` points here. |
+| `master-upload` | **Working branch.** Make all edits here. |
+| `main` | **Dead.** 119 commits behind `master`, left over from the wiki's creation. Ignore it; do not push to it. |
 
-All wiki pages follow these conventions:
+**Use the `/publish-wiki` command** (`.claude/commands/publish-wiki.md`) rather
+than driving git by hand. It commits on `master-upload`, pushes, fast-forwards
+`master`, pushes, and verifies — in that order, with the checks that matter.
 
-- **Tone**: Conversational, developer-friendly, not academic
-- **Structure**: Problem-solution, not theory-first
-- **Examples**: Practical, copy-pasteable code with explanations
-- **Terminology**:
-  - **Users** = UserSpice authentication context (users table, sessions)
-  - **Owners** = Elan Registry business domain (car ownership, profiles)
-- **Headers**: Use H2 (##) for major sections, H3 (###) for subsections
-- **Code blocks**: Specify language (```php,```html, ```sql)
-- **Tables**: Use simple format with pipes and dashes
+If you do run the steps manually, the constraints are:
 
-### Markdown Standards
+- Never edit `master` directly, and never force-push it.
+- The publish step is `git merge master-upload --ff-only`. If that fails,
+  **stop** — a non-fast-forward means `master` has diverged and needs a human.
+- Stage content files explicitly. Do not `git add -A`.
+- Verify after pushing: `git log origin/master -1` should show your commit.
 
-All files must:
+## Linking to the application repo
 
-- Use clean markdown with proper formatting
-- Pass markdown linting (no extra blank lines, table alignment, etc.)
-- Include proper footer metadata:
-
-  ```markdown
-  ---
-
-  **Last Updated**: YYYY-MM-DD
-  **Applies to Versions**: vX.X.X - vX.X.x
-  **UserSpice Version**: 6.x.x
-  **Content-Review-Status**: Reviewed
-
-  **Previous**: [Page Name](Page-Name) | **Home**: [Home](Home) | **Next**: [Page Name](Page-Name)
-  ```
-
-  **Content-Review-Status** indicates whether the page content has been reviewed by the wiki maintainer:
-  - `Reviewed`: Content has been reviewed and approved
-  - `Needs Review`: Content needs human review (AI-generated or modified)
-
-  Format/structure changes don't affect review status. Only substantive content changes reset status to "Needs Review".
-
-- End with a single newline character (no extra blank lines at end)
-
-## Common Tasks for AI Assistants
-
-### Task: Add New Documentation
-
-1. **Read existing pages** to understand style and structure
-2. **Read WIKI-WORKFLOW.md** for the editing process
-3. **Check sidebar** (_Sidebar.md) to find appropriate section
-4. **Create page locally** on `master-upload` branch
-5. **Follow style** from similar pages
-6. **Include navigation** footer linking to previous/next pages
-7. **Update sidebar** to reference new page
-8. **Test links** to ensure they work
-9. **Commit with clear message** explaining the addition
-10. **Request review** before merging to master
-
-### Task: Update Existing Documentation
-
-1. **Checkout master-upload**: `git checkout master-upload`
-2. **Pull latest**: `git pull origin master-upload`
-3. **Make changes locally**
-4. **Maintain style consistency** with existing content
-5. **Update Last Updated date** in metadata
-6. **Verify links still work**
-7. **Commit changes**
-8. **Merge to master** when ready: `git merge master` then `git push origin master`
-
-### Task: Fix Merge Conflicts
-
-See WIKI-WORKFLOW.md section "Synchronization Strategy" for detailed steps. Common approach:
-
-1. `git pull origin master` to get remote changes
-2. Resolve conflicts in affected files
-3. `git add <files>` and `git commit`
-4. `git push origin master`
-
-### Task: Pull GitHub Web Edits
-
-When others edit directly on GitHub wiki:
-
-1. `git checkout master`
-2. `git pull origin master`
-3. `git checkout master-upload`
-4. `git merge master` (to incorporate changes)
-5. Continue work
-
-## Critical Rules ⚠️
-
-**DO:**
-
-- ✅ Always work on `master-upload` for development
-- ✅ Pull before pushing: `git pull origin master-upload`
-- ✅ Review changes before merging: `git diff master master-upload`
-- ✅ Use clear, descriptive commit messages
-- ✅ Test markdown formatting before committing
-- ✅ Update navigation links when adding pages
-- ✅ Read WIKI-WORKFLOW.md for complex operations
-- ✅ Keep both branches in sync regularly
-
-**DON'T:**
-
-- ❌ Never force-push to master
-- ❌ Never edit master directly (it's published)
-- ❌ Don't skip the workflow in WIKI-WORKFLOW.md for complex changes
-- ❌ Don't commit meta-files or summary docs (only content pages)
-- ❌ Don't leave uncommitted changes on master
-- ❌ Don't merge without reviewing changes first
-
-## Files AI Assistants Should Know About
-
-| File | Purpose | Edit? | Notes |
-| ---- | ---- | ---- | ---- |
-| WIKI-WORKFLOW.md | Workflow guide | Read only | REQUIRED READING before editing |
-| Home.md | Landing page | Yes | Keep concise; use for navigation |
-| _Sidebar.md | Left navigation | Yes | Update when adding pages |
-| _Footer.md | Bottom navigation | Yes | Update when adding pages |
-| Quick-Reference.md | Code snippets | Yes | Organized by task, copy-pasteable |
-| Troubleshooting-Guide.md | Problem solutions | Yes | Add new issues as discovered |
-
-## Branching Commands Reference
-
-```bash
-# Check current branch
-git branch
-
-# Switch to development branch
-git checkout master-upload
-
-# Pull latest changes
-git pull origin master-upload
-
-# Make changes, then commit
-git add .
-git commit -m "Descriptive message"
-
-# Before pushing, pull again to check for conflicts
-git pull origin master-upload
-
-# Push changes
-git push origin master-upload
-
-# When ready to publish, merge to master
-git checkout master
-git pull origin master
-git merge master-upload
-git push origin master
-```
-
-## Conflict Resolution Quick Reference
-
-When `git pull` shows merge conflicts:
-
-```bash
-# See which files have conflicts
-git status
-
-# Edit the files to resolve conflicts
-# Look for <<<<<<, ======, >>>>>>
-
-# After resolving manually:
-git add <resolved-files>
-git commit -m "Resolve merge conflicts"
-git push
-```
-
-See WIKI-WORKFLOW.md for detailed conflict resolution procedures.
-
-## Integration with Main Repository
-
-This wiki documents the **main Elan Registry repository** at [https://github.com/elan-registry/registry](https://github.com/elan-registry/registry)
-
-### Linking to Main Repository Code
-
-The wiki is a separate GitHub repository, so relative paths don't work. **Always use absolute GitHub URLs** when linking to main repo files:
-
-**Development documentation**:
-
-```text
-https://github.com/elan-registry/registry/blob/main/docs/development/FILENAME.md
-```
-
-**Source code files**:
-
-```text
-https://github.com/elan-registry/registry/blob/main/path/to/file.php
-```
-
-**Directory listings**:
-
-```text
-https://github.com/elan-registry/registry/tree/main/directory/path
-```
-
-**Markdown format**:
+Relative paths do not resolve across repositories. Always use absolute URLs, and
+always on the `main` branch — **the application repo's default branch is `main`,
+even though this wiki's is `master`.** Getting these confused produces links that
+404 silently.
 
 ```markdown
-[Link Text](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md)
+[USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md)
 ```
 
-**Example**: [USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md) for function signatures.
+- Docs: `https://github.com/elan-registry/registry/blob/main/docs/development/<FILE>.md`
+- Source: `https://github.com/elan-registry/registry/blob/main/<path>`
+- Directories: `https://github.com/elan-registry/registry/tree/main/<path>`
 
-## AI Assistant Context
+The owner/repo pair is `elan-registry/registry`. Not `unibrain1/elanregistry`,
+not `jimboone/elan-registry` — both appear in old links and both are wrong.
 
-This wiki is intended for:
+**Before adding a link to a repo file, confirm the file exists.** Dead
+cross-repo links are the most common defect on this wiki, because nothing
+validates them: the repo has a documentation checker in CI, but a GitHub wiki
+cannot run Actions, so this surface is unguarded. That makes care at authoring
+time the only control.
 
-- **Human developers** learning Elan Registry and UserSpice
-- **AI coding assistants** (like Claude) helping developers understand and modify code
-- **Onboarding** new team members
+## Page conventions
 
-When helping developers, refer to relevant wiki pages as primary learning resources. Use wiki examples as patterns for new code.
+Each page ends with a metadata footer:
 
-## Last Updated
+```markdown
+---
 
-- **Created**: 2026-02-02
-- **Last Updated**: 2026-02-02
-- **Applies to**: Elan Registry v2.15.0+, UserSpice 6.x.x
-- **Wiki Version**: 11 pages, comprehensive documentation
+**Last Updated**: YYYY-MM-DD
+**Applies to Versions**: vX.Y.Z+
+**UserSpice Version**: 6.x.x
+**Content-Review-Status**: Reviewed | Needs Review
+
+**Previous**: [Page](Page) | **Home**: [Home](Home) | **Next**: [Page](Page)
+```
+
+`Content-Review-Status` means the content has been checked against the code —
+not that the prose was proofread. Set `Needs Review` when you change substance
+without verifying it; set `Reviewed` only when you have.
+
+Other conventions: H2 for sections, H3 for subsections; language-tagged code
+fences; update `_Sidebar.md` when adding or removing a page; keep the terminology
+straight — **Users** is the authentication concept, **Owners** is the registry
+domain concept.
+
+## Repository layout
+
+```text
+Home.md                    Landing page and reading order
+_Sidebar.md                Left navigation — update when adding pages
+_Footer.md                 Footer navigation
+<Topic>.md                 Content pages (30 at time of writing)
+.claude/commands/          publish-wiki.md
+```
+
+There is no `WIKI-WORKFLOW.md`; the publish procedure is in
+`.claude/commands/publish-wiki.md` and summarised above.
+
+## Audience
+
+Two readers, weighted equally:
+
+- **Experienced developers** new to this codebase and to UserSpice. They skim
+  and search. Do not over-explain general PHP or git.
+- **AI coding assistants**, which read this to decide what to write. Ambiguity
+  and staleness here become defects in generated code.
+
+Write declaratively. State what is true, name what is broken, and mark
+uncertainty explicitly rather than hedging — an explicit "unverified" is more
+useful to both readers than confident prose that turns out to be wrong.
+
+---
+
+**Last Updated**: 2026-08-17
+**Applies to**: Elan Registry v2.29.0+, UserSpice 6.x.x
+
+[repo]: https://github.com/elan-registry/registry

@@ -395,6 +395,7 @@ class SitemapService {
 Injected into the registration flow (`usersc/join.php`) to send a recovery notification if an account already exists for a registration attempt email (issue #1406, closed in v2.29.0). Constructor accepts `\DB` for dependency injection.
 
 **Key behavior**:
+
 - **No-op on missing account**: Returns `false`, logs nothing, sends no email if the email is not registered
 - **On existing account**: Generates a fresh `vericode` (mirroring `users/forgot_password.php`'s mechanism exactly for reuse of the same verification endpoint), hashes and persists it via `DB::update()`, sends a recovery notification email via the `_email_template_registration_attempt.php` template, logs success/failure via `LogCategories`
 - **Failure resilience**: All failure paths (DB write, email send) are caught, logged, and swallowed — the method never throws and must never alter the observable behavior of the registration flow
@@ -549,8 +550,8 @@ if (!hasPerm([2]) && $car->data()->user_id !== (int)$user->data()->id) {
 
 // Process form
 if ($method === 'POST') {
-    Token::check('edit_car');  // CSRF check
-    $car->update(['body_color' => Input::sanitize('body_color')]);
+    Token::check(Input::get('csrf'));  // CSRF check
+    $car->update(['body_color' => Input::raw('body_color')]);
     logger((int)$user->data()->id, LogCategories::LOG_CATEGORY_CAR_EDIT, "Updated car");
 }
 ```
@@ -601,7 +602,7 @@ flowchart LR
 flowchart TD
     Form["HTML Form"] -->|"POST + CSRF token"| Endpoint["PHP Action Endpoint"]
     Endpoint -->|"Token::check()"| Validate["Input Validation"]
-    Validate -->|"CarValidator"| Sanitize["Input::sanitize()"]
+    Validate -->|"CarValidator"| Sanitize["Input::raw()"]
     Sanitize -->|"Prepared Statements"| DB["MySQL INSERT/UPDATE"]
     DB -->|"Triggers fire"| Audit["cars_hist (audit trail)"]
     DB -->|Success| Log["logger() call"]

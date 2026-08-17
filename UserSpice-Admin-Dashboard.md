@@ -207,7 +207,7 @@ The dashboard itself is typically restricted to administrators only. The pages a
 To understand the dashboard sections in detail:
 
 - [Page Manager](Page-Manager) - Deep dive on page registration and routing
-- [Database-Driven Menus](Database-Driven-Menus) - How navigation is configured
+- [Navigation and Menus](Navigation-and-Menus) - How navigation is configured
 - [Page Security and Access Control](Page-Security-and-Access-Control) - How the permission system works in code
 
 ---

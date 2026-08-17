@@ -376,7 +376,7 @@ if (!$isOwner && !$isAdmin) {
 if ($method === 'POST') {
     $car->update([
         'id' => $carId,
-        'body_color' => Input::sanitize('body_color'),
+        'body_color' => Input::raw('body_color'),
     ]);
 }
 
@@ -384,7 +384,7 @@ if ($method === 'POST') {
 
 <h1>Edit Car</h1>
 <form method="POST">
-    <?=Token::generate('edit_car')?>
+    <?=Token::generate()?>
     <!-- form fields -->
 </form>
 
@@ -426,12 +426,12 @@ if (!$isOwner && !$isAdmin) {
 // Layer 4: Feature-level authorization
 if ($method === 'POST') {
     // All layers passed, process request
-    Token::check('edit_car');  // CSRF check
+    Token::check(Input::get('csrf'));  // CSRF check
 
     try {
         $car->update([
             'id' => $carId,
-            'body_color' => Input::sanitize('body_color'),
+            'body_color' => Input::raw('body_color'),
         ]);
         ApiResponse::success('Car updated successfully')
             ->withLogging((int)$user->data()->id, LogCategories::LOG_CATEGORY_CAR_EDIT,
@@ -450,7 +450,7 @@ if ($method === 'POST') {
 
     <?php if ($isAdmin || $isOwner): ?>
         <form method="POST">
-            <?=Token::generate('edit_car')?>
+            <?=Token::generate()?>
             <!-- form fields -->
         </form>
     <?php else: ?>
@@ -480,14 +480,14 @@ require_once $abs_us_root . $us_url_root . 'users/includes/template/page_footer.
 **Generate Token**:
 
 ```php
-<?=Token::generate('form_name')?>
+<?=Token::generate()?>
 ```
 
 **Example Form**:
 
 ```html
 <form method="POST">
-    <?=Token::generate('edit_car')?>
+    <?=Token::generate()?>
     <input type="text" name="body_color" required>
     <button type="submit">Save</button>
 </form>
@@ -499,10 +499,10 @@ require_once $abs_us_root . $us_url_root . 'users/includes/template/page_footer.
 <?php
 if ($method === 'POST') {
     // Check token before processing form
-    Token::check('edit_car');  // Throws if invalid
+    Token::check(Input::get('csrf'));  // Throws if invalid
 
     // Process form data
-    $color = Input::sanitize('body_color');
+    $color = Input::raw('body_color');
 }
 ?>
 ```
@@ -540,13 +540,13 @@ if ($method === 'POST') {
 // ❌ WRONG - Don't check token after processing
 if ($method === 'POST') {
     $car->update($_POST);  // Process first
-    Token::check('edit_car');  // Check too late!
+    Token::check(Input::get('csrf'));  // Check too late!
 }
 
 // ✅ CORRECT - Always check token first
 if ($method === 'POST') {
-    Token::check('edit_car');  // Check first
-    $car->update(Input::sanitize('body_color'));  // Then process
+    Token::check(Input::get('csrf'));  // Check first
+    $car->update(Input::raw('body_color'));  // Then process
 }
 ```
 
@@ -558,7 +558,7 @@ if ($method === 'POST') {
 
 ```php
 // Get and sanitize in one step (RECOMMENDED)
-$color = Input::sanitize('body_color');
+$color = Input::raw('body_color');
 
 // Just get (unsafe, don't use in HTML/SQL)
 $raw = Input::get('body_color');
@@ -732,7 +732,7 @@ When creating a new protected page, verify:
 - [ ] Page calls `securePage($php_self)` after template prep
 - [ ] Page is registered in UserSpice Admin → Page Management
 - [ ] Permission levels are correctly assigned in admin panel
-- [ ] All user input is validated with `Input::sanitize()` or type casting
+- [ ] All user input is read with `Input::raw()` and validated or type-cast
 - [ ] All database queries use prepared statements (parameterized)
 - [ ] All output is escaped with `htmlspecialchars()`
 - [ ] All forms include CSRF token from `Token::generate()`
@@ -754,8 +754,8 @@ When creating a new protected page, verify:
 
 ### Form validation failing mysteriously
 
-1. Check CSRF token is generated: `<?=Token::generate('form_name')?>`
-2. Check CSRF is validated: `Token::check('form_name')`
+1. Check CSRF token is generated: `<?=Token::generate()?>`
+2. Check CSRF is validated: `Token::check(Input::get('csrf'))`
 3. Check token name matches exactly (case-sensitive)
 4. Check form method is POST
 

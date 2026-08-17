@@ -608,4 +608,4 @@ flowchart TD
 **UserSpice Version**: 6.0.3
 
 **Previous**: [Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept)
-**Next**: [Plugins and Customization](Plugins-and-Customization)
+**Next**: [Customization and Integration Patterns](Customization-and-Integration-Patterns)
