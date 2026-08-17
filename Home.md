@@ -33,47 +33,63 @@ schemas, commands — lives in the repository, linked from each page.
 
 ## Concept Pages
 
-**Understand First**:
+Read in this order if you want the concepts before opening the code. Each page
+covers the reasoning; anything a code change can falsify lives in the repository
+and is linked from the page.
+
+### 1. Vocabulary — read this first
+
+- **[Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept)** —
+  *Users* is the authentication concept, *Owners* is the registry domain concept.
+  The distinction runs through every table, class and page in the codebase, and
+  nothing else here reads correctly without it.
+
+### 2. The framework you are building on
 
 - **[UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)** —
-  What UserSpice is and what it provides
+  what UserSpice provides, so you can tell framework behaviour from registry
+  behaviour
+
+### 3. How the system is put together
+
 - **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** —
-  How the system is structured and how data flows
-  - [Database Schema and Data Model](Database-Schema-and-Data-Model) |
-    [PHP Architecture](PHP-Architecture-and-Class-Design) |
-    [UserSpice Integration](UserSpice-Integration-and-Access-Control) |
-    [File Storage](File-Storage-and-Image-Handling) |
-    [External Integrations](External-Integrations-and-Infrastructure) |
-    [User Flows](Key-User-Flows)
+  the overview, and the map to everything below it
+  - [Database Schema and Data Model](Database-Schema-and-Data-Model) — entities, and the two patterns that explain the schema
+  - [PHP Architecture and Class Design](PHP-Architecture-and-Class-Design) — where code goes and why
+  - [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control) — permission levels
+  - [File Storage and Image Handling](File-Storage-and-Image-Handling)
+  - [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) — Cloudflare, Brevo, Maps, Turnstile
+  - [Key User Flows](Key-User-Flows) — what people actually do with it
 
-**Setup**:
-
-- **[Registry-Installation](Registry-Installation)** — Installation,
-  prerequisites, and initial configuration
-
-**Learn Implementation**:
+### 4. Building something
 
 - **[Understanding the Page Framework](Understanding-the-Page-Framework)** —
-  How pages initialize and how the standard pattern works
+  the five-part page pattern, and why the order matters
 - **[Page Security and Access Control](Page-Security-and-Access-Control)** —
-  Permission model and security best practices
+  the permission model in practice
+- **[Page Manager](Page-Manager)** — registering a page so it is visible to the
+  permission system at all
 - **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** —
-  How to extend the system safely
-- **[Development-Patterns](Development-Patterns)** — Workflows, standards,
-  and best practices
+  extending without modifying upstream UserSpice
+- **[Navigation and Menus](Navigation-and-Menus)**
 
-**Development Workflow**:
+### 5. Working on it
 
-- **[Development Workflow](Development-Workflow)** — Milestone lifecycle,
-  Claude Code commands, branching strategy, and step-by-step guide
-- **[Developer-Tools](Developer-Tools)** — Static analysis and code quality
-  tools
+- **[Development Workflow](Development-Workflow)** — milestone lifecycle and
+  branching, narratively
+- **[Developer Tools](Developer-Tools)** — what each quality check owns
+- **[Database Migrations and Deployment](Database-Migrations-and-Deployment)** —
+  how schema changes reach production
 
-**Reference**:
+### Feature deep-dives
 
-- **[Quick-Reference](Quick-Reference)** — Code snippets and common patterns
-- **[Troubleshooting-Guide](Troubleshooting-Guide)** — Solutions to common
-  problems
+- **[Car Transfer System](Car-Transfer-System)** — ownership transfer end to end
+- **[UserSpice Admin Dashboard](UserSpice-Admin-Dashboard)**
+
+### Reference
+
+- **[Troubleshooting Guide](Troubleshooting-Guide)** — setup and environment problems
+- **[Architecture Decision Records](Architecture-Decision-Records)** — why each significant choice was made
 
 ## Documentation vs Repository Docs
 
@@ -114,20 +130,22 @@ signatures and implementation details, see repository documentation:
 
 ## Getting Help
 
-- **Installation issues**: See [Registry-Installation](Registry-Installation)
-- **How to understand UserSpice**: See
-  [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)
-- **How pages work**: See
-  [Understanding the Page Framework](Understanding-the-Page-Framework)
-- **How to write code**: See [Development-Patterns](Development-Patterns)
-- **Development workflow**: See [Development Workflow](Development-Workflow)
-- **Database migrations**: See [Database Migrations and Deployment](Database-Migrations-and-Deployment)
-- **Function reference**: See
-  [USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md)
-- **Official UserSpice docs**:
-  [UserSpice Knowledge Base](https://userspice.com/kb/)
+- **Can't get it running** — [Registry Installation](Registry-Installation),
+  then [Troubleshooting Guide](Troubleshooting-Guide)
+- **How do I write code here** — [CODING_STANDARDS.md][cs] for the rules,
+  [CLAUDE.md][claude] for conventions and commands
+- **What does this function do** — [USERSPICE_FUNCTIONS.md][usf] for framework
+  functions, [CLASSES.md][classes] for the registry's own
+- **Why is it built this way** — [Architecture Decision Records](Architecture-Decision-Records)
+- **UserSpice itself** — [UserSpice Knowledge Base](https://userspice.com/kb/)
+
+[cs]: https://github.com/elan-registry/registry/blob/main/docs/development/CODING_STANDARDS.md
+[usf]: https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md
+[classes]: https://github.com/elan-registry/registry/blob/main/docs/development/CLASSES.md
 
 ---
 
-**Last Updated**: 2026-07-13 | **UserSpice Version**: 6.x.x |
-**Elan Registry**: v2.26.2+ | **Content-Review-Status**: Reviewed
+**Last Updated**: 2026-08-17
+**Applies to Versions**: v2.29.0+
+**UserSpice Version**: 6.x.x
+**Content-Review-Status**: Reviewed — reading order rebuilt against current pages

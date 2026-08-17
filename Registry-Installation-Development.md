@@ -80,9 +80,12 @@ The database is provisioned in three layers:
    (Step 1.0 of [Registry Installation](Registry-Installation));
 2. **Migrations** — `composer migrate` applies the ElanRegistry baseline
    migration (custom tables, profile/settings columns, audit triggers,
-   foreign keys) plus every later schema delta
-3. **Seeds** — `composer seed:run` populates reference and configuration
-   data; every seed is idempotent (re-running is a safe no-op)
+   foreign keys) plus every later schema delta, and the one-time
+   configuration those deltas carry: application settings, the `noowner`
+   system account, and the baseline permission tiers
+3. **Seeds** — `composer seed:run` populates reference data (car models,
+   factory records, page registrations); every seed is idempotent
+   (re-running is a safe no-op)
 
 Phinx tracks which migrations have run (in the `phinxlog` table) and never
 re-runs them, so the whole flow is safe to repeat.
@@ -96,10 +99,10 @@ Prerequisites: `.env` configured (Step 3.0), dependencies installed
 (Step 4.0).
 
 ```bash
-# ElanRegistry schema (baseline migration + all deltas)
+# ElanRegistry schema and configuration (baseline migration + all deltas)
 composer migrate
 
-# Reference and configuration data (all seeds, idempotent)
+# Reference data (all seeds, idempotent)
 composer seed:run
 ```
 
@@ -111,11 +114,29 @@ composer seed:run
 | --- | --- |
 | `CarModelsSeed` | 23 Elan model definitions (from CSV) |
 | `ElanFactoryInfoSeed` | 9,762 Lotus factory build records (from CSV) |
-| `NoownerSeed` | The `noowner` system account (GDPR reassignment target) |
-| `SettingsBaselineSeed` | Default ElanRegistry application settings (the single `settings` row UserSpice reads on every page load) |
+| `PageRegistrationSeed` | `pages` rows and their `permission_page_matches` entries, so page-level access control resolves |
 
 Run a single seed with `vendor/bin/phinx seed:run -s <ClassName>`. All seeds
 are idempotent and safe to re-run.
+
+**Configuration is applied by migrations, not seeds.** Three things that used
+to be seeded now run in Step 5.0's `composer migrate`:
+
+| Migration | Applies |
+| --- | --- |
+| `UpdateSettingsBaselineDefaults` | ElanRegistry `settings` defaults — the single row UserSpice reads on every page load, including `elan_image_max` |
+| `RegisterNoownerAccount` | The `noowner` system account (GDPR reassignment target) |
+| `RegisterBaselinePermissions` | Permission tiers 1/2/3 (User, Administrator, Editor) |
+
+They were converted from seeds because a seed is repeatable by design, and
+"apply once during provisioning" is migration semantics. The old
+`SettingsBaselineSeed` also never actually ran on a real install: UserSpice's
+install wizard creates `settings` row 1 before `composer seed:run` executes,
+so the seed's "row already exists, skip" guard fired every time and silently
+dropped every default it was supposed to write.
+
+To check what a setting should be, read the migration — it is the source of
+truth for a provisioned install.
 
 ### Step 5.2: Sample Data (Optional)
 

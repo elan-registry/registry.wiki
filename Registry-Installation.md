@@ -202,14 +202,17 @@ If a setting looks wrong, check the
 [settings-defaults migration](https://github.com/elan-registry/registry/tree/main/database/migrations)
 (the `UpdateSettingsBaselineDefaults` migration, most recently modified for
 issue #1679) rather than editing the `settings` table by hand — that
-migration is the source of truth for a real install, since it runs once
-against the `settings` row UserSpice's install wizard already created.
-`SettingsBaselineSeed`'s `ELAN_DEFAULTS` array in
-[`database/seeds/SettingsBaselineSeed.php`](https://github.com/elan-registry/registry/blob/main/database/seeds/SettingsBaselineSeed.php)
-is kept in sync with the same values, but only applies on a genuinely
-from-scratch `settings` table (a path that doesn't occur on a real
-UserSpice-provisioned install). Re-run `composer seed:run` (safe/idempotent)
-if you add plugins or pages after this point.
+migration is the sole source of truth for these values. It updates the
+`settings` row UserSpice's install wizard already created, and creates that
+row itself when provisioning without the wizard (`scripts/provision-schema.sh`),
+so both install shapes end up identical.
+
+There is no seed fallback: `SettingsBaselineSeed` was deleted in #1679. Its
+guard skipped unconditionally on every real install — the wizard creates
+`settings` row 1 before `composer seed:run` runs, so "row already exists,
+skip" fired every time and silently dropped every default it was meant to
+write. Re-run `composer seed:run` (safe/idempotent) if you add plugins or
+pages after this point.
 
 ## Step 7.0: Verification and Testing
 
