@@ -181,12 +181,13 @@ See [Developer Tools](Developer-Tools) for optional developer-only plugins
 
 ### Step 6.3: Verify Settings
 
-`composer seed:run` (Step 5.0 of the development or production guide)
-covers what used to be a manual settings walkthrough:
-`SettingsBaselineSeed` writes the application's general/registration/
-password settings, and `PageRegistrationSeed` registers every page's
-permissions into `pages` and `permission_page_matches`. Confirm it produced
-the expected state before moving on:
+`composer migrate` (Step 5.0 of the development or production guide) covers
+what used to be a manual settings walkthrough: a dedicated settings-defaults
+migration writes the application's general/registration/password settings
+directly onto the `settings` row UserSpice's install wizard already created,
+and `PageRegistrationSeed` registers every page's permissions into `pages`
+and `permission_page_matches`. Confirm it produced the expected state before
+moving on:
 
 - [ ] **Admin → General Settings** shows `Lotus Elan Registry` as the site
       name and `customizer` as the active template
@@ -197,13 +198,18 @@ the expected state before moving on:
 - [ ] Registration and password-reset forms load without errors (confirms
       the password/registration defaults in `settings` are valid)
 
-If a setting looks wrong, check `SettingsBaselineSeed`'s `ELAN_DEFAULTS`
-array in
+If a setting looks wrong, check the
+[settings-defaults migration](https://github.com/elan-registry/registry/tree/main/database/migrations)
+(the `UpdateSettingsBaselineDefaults` migration, most recently modified for
+issue #1679) rather than editing the `settings` table by hand — that
+migration is the source of truth for a real install, since it runs once
+against the `settings` row UserSpice's install wizard already created.
+`SettingsBaselineSeed`'s `ELAN_DEFAULTS` array in
 [`database/seeds/SettingsBaselineSeed.php`](https://github.com/elan-registry/registry/blob/main/database/seeds/SettingsBaselineSeed.php)
-rather than editing the `settings` table by hand — re-running
-`composer seed:run` will not overwrite an existing row, so a hand-edit and
-the seed's defaults can silently drift apart. Re-run `composer seed:run`
-(safe/idempotent) if you add plugins or pages after this point.
+is kept in sync with the same values, but only applies on a genuinely
+from-scratch `settings` table (a path that doesn't occur on a real
+UserSpice-provisioned install). Re-run `composer seed:run` (safe/idempotent)
+if you add plugins or pages after this point.
 
 ## Step 7.0: Verification and Testing
 
