@@ -135,3 +135,10 @@ Login, Register, Forgot Password.
 
 **Repository**: [Elan Registry on GitHub](https://github.com/elan-registry/registry)
 **Issue**: [#566 - UserSpice Framework Documentation](https://github.com/elan-registry/registry/issues/566)
+
+---
+
+**Last Updated**: 2026-08-17
+**Applies to Versions**: v2.29.0+
+**UserSpice Version**: 6.x.x
+**Content-Review-Status**: Needs Review — not verified against code in the 2026-08-17 pass

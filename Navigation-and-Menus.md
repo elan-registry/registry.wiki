@@ -606,6 +606,7 @@ flowchart TD
 **Last Updated**: 2026-07-13
 **Applies to Versions**: v2.15.0+
 **UserSpice Version**: 6.0.3
+**Content-Review-Status**: Needs Review — not verified against code in the 2026-08-17 pass
 
 **Previous**: [Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept)
 **Next**: [Customization and Integration Patterns](Customization-and-Integration-Patterns)

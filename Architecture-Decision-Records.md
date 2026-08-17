@@ -1,6 +1,7 @@
 # Architecture Decision Records
 
 > **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+**Content-Review-Status**: Needs Review — not verified against code in the 2026-08-17 pass
 
 This directory contains Architecture Decision Records (ADRs) for the Lotus Elan
 Registry. ADRs document significant architectural decisions, their context, and

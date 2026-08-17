@@ -167,7 +167,7 @@ Three files at the project root (`robots.txt`, `llms.txt`, `sitemap.xml`) contro
 
 **`robots.txt`** — Search engine and AI crawler policy. Seventeen named AI crawlers (GPTBot, ClaudeBot, PerplexityBot, anthropic-ai, ChatGPT-User, etc.) share one `User-agent` group that allows `/app/owner/cars/` and `/docs/` (per RFC 9309 longest-prefix-match), explicitly re-blocks login-gated `/app/owner/cars/edit.php` and `/app/owner/contact/`, and falls through to blocked for everything else. Standard search engines (`Googlebot`, `Bingbot`, and any other crawler not named in the AI-bot group) fall under the generic default `User-agent: *` group instead, which is broadly permissive apart from the same handful of sensitive paths (`/users/`, `/app/admin/`, etc.). This matching order (AI crawlers first, specific blocks, fallthrough) is the first order/precedence-dependent policy `robots.txt` has had — regression-tested via `RobotsTxtPolicyTest` PHPUnit test (`tests/unit/system/RobotsTxtPolicyTest.php`) which reimplements the longest-prefix-match algorithm.
 
-**`llms.txt`** — Emerging AI-crawler convention (https://llmstxt.org) that tells LLM tools what public content they may index and cite. Mirrors the `robots.txt` AI crawler allowlist: permits `/app/owner/cars/` and `/docs/`, blocks personal contact and edit forms, falls through to blocked for everything else. Provides a human-readable alternative to RFC 9309 parsing.
+**`llms.txt`** — Emerging AI-crawler convention (<https://llmstxt.org>) that tells LLM tools what public content they may index and cite. Mirrors the `robots.txt` AI crawler allowlist: permits `/app/owner/cars/` and `/docs/`, blocks personal contact and edit forms, falls through to blocked for everything else. Provides a human-readable alternative to RFC 9309 parsing.
 
 **`sitemap.xml`** — Dynamically generated via `app/api/shared/sitemap.php`, rewritten from the public `/sitemap.xml` URL (`.htaccess` RewriteRule). Combines static pages (registry index, statistics, guides, reference) with every car detail URL from `CarRepository::getAllForSitemap()`, each tagged with `changefreq` and `priority` hints. Consumed by search engines for crawl optimization. Built by `SitemapService` (see PHP-Architecture-and-Class-Design.md).
 
@@ -196,3 +196,10 @@ Three files at the project root (`robots.txt`, `llms.txt`, `sitemap.xml`) contro
 
 **Repository**: [Elan Registry on GitHub](https://github.com/elan-registry/registry)
 **Issue**: [#566 - UserSpice Framework Documentation](https://github.com/elan-registry/registry/issues/566)
+
+---
+
+**Last Updated**: 2026-08-17
+**Applies to Versions**: v2.29.0+
+**UserSpice Version**: 6.x.x
+**Content-Review-Status**: Needs Review — not verified against code in the 2026-08-17 pass

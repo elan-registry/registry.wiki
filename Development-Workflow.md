@@ -473,3 +473,10 @@ function getUserName($id) {
 - Start your first feature with `/start-issue <number>`
 
 Welcome to the team!
+
+---
+
+**Last Updated**: 2026-08-17
+**Applies to Versions**: v2.29.0+
+**UserSpice Version**: 6.x.x
+**Content-Review-Status**: Needs Review — not verified against code in the 2026-08-17 pass

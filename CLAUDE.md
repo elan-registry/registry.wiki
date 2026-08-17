@@ -108,6 +108,11 @@ Each page ends with a metadata footer:
 not that the prose was proofread. Set `Needs Review` when you change substance
 without verifying it; set `Reviewed` only when you have.
 
+**The field is mandatory.** Its value comes from the field being present on
+every page: a reader can then tell a verified page from an unverified one. A
+page with no status is worse than one marked `Needs Review`, because it looks
+identical to a checked page. If you add a page, add the footer.
+
 Other conventions: H2 for sections, H3 for subsections; language-tagged code
 fences; update `_Sidebar.md` when adding or removing a page; keep the terminology
 straight — **Users** is the authentication concept, **Owners** is the registry
