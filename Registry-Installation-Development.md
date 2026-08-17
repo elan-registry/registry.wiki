@@ -59,17 +59,14 @@ npm install
 If `npm install` warns about vulnerabilities or blocked install scripts,
 see [Troubleshooting Guide: npm install Warnings](Troubleshooting-Guide#npm-install-warnings).
 
-**Runtime Dependencies (`vendor/`):**
-
-- `vlucas/phpdotenv` (^5.6) — Loads the plaintext `.env` file at boot
-- `robmorgan/phinx` (^0.16) — Database migration and seed runner
-  (`composer migrate`, `composer seed:run`)
-
 **Development-Only Dependencies (`vendor/`):**
 
 - `phpunit/phpunit` (^12.0) — Unit/integration testing framework
 - `phpstan/phpstan` (^2.1) — Static analysis for code quality
 - `phpstan/phpstan-phpunit` (^2.0) — PHPUnit extensions and rules for PHPStan
+
+Run `composer show` to list the full dependency tree, including transitive
+packages pulled in by the above.
 
 Optional developer-only UserSpice plugins (`db_explainer`, `ai_prompts`) are
 covered in [Developer Tools](Developer-Tools) — install them the same way as
@@ -147,8 +144,11 @@ without touching real data.
 2. Refer to the [Mailtrap.io installation guide](https://mailtrap.io) for
    SMTP credentials
 
-Now continue to [Registry Installation](Registry-Installation#step-60-log-in-and-install-plugins)
-to log in, install plugins, and configure general settings.
+## Step 6.0: Log In and Install Plugins
+
+Continue to [Registry Installation](Registry-Installation#step-60-log-in-and-install-plugins)
+to log in, install plugins, and configure general settings, then come back
+here for local verification.
 
 ## Step 7.0: Local Verification
 

@@ -155,6 +155,11 @@ See [Developer Tools](Developer-Tools) for optional developer-only plugins
 
 ### Step 6.3: Required Manual Settings
 
+> **Review before accepting:** the values below (including the password and
+> registration settings) are the maintainer's recommended/tested defaults,
+> not requirements. Review each one and adjust to match your own security
+> and registration policy before moving on.
+
 - **General Settings**
   - Site Name
   - Copyright Message

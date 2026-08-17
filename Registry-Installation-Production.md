@@ -58,11 +58,8 @@ must be present before the site boots. Node/npm dependencies are
 development-only (build tooling, ESLint, Playwright) and are not required on
 a production server.
 
-**Runtime Dependencies (`vendor/`):**
-
-- `vlucas/phpdotenv` (^5.6) — Loads the plaintext `.env` file at boot
-- `robmorgan/phinx` (^0.16) — Database migration and seed runner
-  (`composer migrate`, `composer seed:run`)
+Run `composer show --no-dev` to list the full runtime dependency tree,
+including transitive packages.
 
 ## Step 5.0: Database Setup
 
