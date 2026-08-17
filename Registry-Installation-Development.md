@@ -7,12 +7,12 @@ installing dependencies, database setup, sample data, and local test suites.
 > **Note:** This installation guide is currently being rewritten for
 > Elan Registry v2.29.1 and may not yet reflect every recent change.
 
-## Step 3: Configure Environment Variables
+## Step 3.0: Configure Environment Variables
 
 The application uses `vlucas/phpdotenv` to load a plaintext `.env` file at
 boot. The `.env` file must exist and be readable before the site boots.
 
-### Create `.env`
+### Step 3.1: Create `.env`
 
 Copy the template from the repository and fill in your credentials. The
 `.env` file lives in the site root (the same directory as `z_us_root.php`):
@@ -21,7 +21,7 @@ Copy the template from the repository and fill in your credentials. The
 cp .env.example .env
 ```
 
-### Environment Variables
+### Step 3.2: Environment Variables
 
 - **Database Configuration** (required):
   - `DB_HOST` — Database server hostname or IP
@@ -40,7 +40,7 @@ locally. See [ENVIRONMENT.md](https://github.com/elan-registry/registry/blob/mai
 `cloudflared` tunnel needed to test the live Turnstile widget over HTTPS on
 localhost.
 
-## Step 4: Install Dependencies
+## Step 4.0: Install Dependencies
 
 All PHP dependencies are managed by a single root `composer.json` — there is
 no separate `usersc/` composer install.
@@ -75,12 +75,12 @@ Optional developer-only UserSpice plugins (`db_explainer`, `ai_prompts`) are
 covered in [Developer Tools](Developer-Tools) — install them the same way as
 the required plugins once you reach that step.
 
-## Step 5: Database Setup
+## Step 5.0: Database Setup
 
 The database is provisioned in three layers:
 
 1. **Stock UserSpice base** — created by the UserSpice installation wizard
-   (Step 1 of [Registry Installation](Registry-Installation));
+   (Step 1.0 of [Registry Installation](Registry-Installation));
 2. **Migrations** — `composer migrate` applies the ElanRegistry baseline
    migration (custom tables, profile/settings columns, audit triggers,
    foreign keys) plus every later schema delta
@@ -95,7 +95,8 @@ environment.** Migrations in `database/migrations/` are named with a
 timestamp prefix (e.g., `20260709000000_add_elanregistry_baseline.php`); if
 a change is needed after the fact, write a new migration instead.
 
-Prerequisites: `.env` configured (Step 3), dependencies installed (Step 4).
+Prerequisites: `.env` configured (Step 3.0), dependencies installed
+(Step 4.0).
 
 ```bash
 # ElanRegistry schema (baseline migration + all deltas)
@@ -105,7 +106,7 @@ composer migrate
 composer seed:run
 ```
 
-### Reference and Configuration Seeds
+### Step 5.1: Reference and Configuration Seeds
 
 `composer seed:run` executes all seed classes in `database/seeds/`:
 
@@ -119,7 +120,7 @@ composer seed:run
 Run a single seed with `vendor/bin/phinx seed:run -s <ClassName>`. All seeds
 are idempotent and safe to re-run.
 
-### Sample Data (Optional)
+### Step 5.2: Sample Data (Optional)
 
 **✅ Safe to run multiple times.** Adds a sample user and car for testing and
 demonstration:
@@ -140,29 +141,16 @@ Useful for exercising car registration/editing, image handling, ownership
 transfers, location features, contact forms, and permission restrictions
 without touching real data.
 
-### Register Turnstile Hooks
-
-If you're leaving Turnstile disabled (recommended for local development —
-see Step 3), skip this. Otherwise, register the five Cloudflare Turnstile
-hooks via the seed script:
-
-```bash
-mysql -u username -p database_name < database/seed-turnstile-hooks.sql
-```
-
-This registers the hooks that activate Turnstile on login, registration, and
-password-reset forms. The script uses `INSERT IGNORE` and is safe to re-run.
-
-Now continue to [Registry Installation](Registry-Installation#log-in-and-install-plugins)
-to log in, install plugins, and configure general settings.
-
-## Configure Mailtrap.io
+### Step 5.3: Configure Mailtrap.io
 
 1. Go to **Dashboard → Email Server Settings**
 2. Refer to the [Mailtrap.io installation guide](https://mailtrap.io) for
    SMTP credentials
 
-## Local Verification
+Now continue to [Registry Installation](Registry-Installation#step-60-log-in-and-install-plugins)
+to log in, install plugins, and configure general settings.
+
+## Step 7.0: Local Verification
 
 ```bash
 # Unit tests — mocked, no database, <30s
@@ -183,7 +171,7 @@ including which need `TEST_USERNAME`/`TEST_PASSWORD` in `.env.local`. See
 
 **Manual checks:**
 
-- [ ] Log in and out with the admin account from Step 1 (the master account)
+- [ ] Log in and out with the admin account from Step 1.0 (the master account)
 - [ ] Turnstile challenge appears on login, registration, and forgot-password
       forms (if enabled)
 - [ ] Contact forms send mail (check Mailtrap)

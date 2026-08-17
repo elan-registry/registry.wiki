@@ -26,12 +26,13 @@ running, continue to the development or production guide for the rest.
 | --- | --- | --- |
 | **Brevo (Sendinblue)** | Production only | Transactional email delivery (password resets, contact forms, notifications) — 300 emails/day free tier |
 | **Cloudflare Turnstile** | Optional | Bot protection on login, registration, and password-reset forms. Omit both `TURNSTILE_*` keys to disable it |
+| **Mailtrap.io** | Development only | Catches outgoing email in a local test inbox instead of sending it for real — see the development guide |
 
 See [ENVIRONMENT.md](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md) for local database and Turnstile-testing
 specifics (local server setup, `.env.test.local`, `cloudflared` tunnel for
 testing the live Turnstile widget over HTTPS on localhost).
 
-## Step 1: Install UserSpice Framework
+## Step 1.0: Install UserSpice Framework
 
 The Elan Registry is built on top of UserSpice for user authentication and
 management. Install UserSpice and get it running first:
@@ -54,7 +55,7 @@ management. Install UserSpice and get it running first:
 > (`users/init.php`), granting that account unconditional admin access to
 > every permission-gated page.
 
-## Step 2: Install the Registry on Top of UserSpice
+## Step 2.0: Install the Registry on Top of UserSpice
 
 The registry code installs on top of the running UserSpice installation.
 After copying the registry files, you will not be able to log in until
@@ -70,6 +71,15 @@ cd /path/to/your/webserver
 git clone https://github.com/elan-registry/registry.git temp_registry
 cp -R temp_registry/. .
 rm -rf temp_registry
+```
+
+To install a specific branch or tag instead of the default branch (for
+example, to test an unreleased milestone), add `--branch <name>
+--single-branch` to the clone command:
+
+```bash
+git clone --branch <branch-or-tag> --single-branch \
+  https://github.com/elan-registry/registry.git temp_registry
 ```
 
 **Important notes:**
@@ -96,18 +106,18 @@ account, installing plugins, and configuring general settings. Come back to
 this page once your `.env` is configured, dependencies are installed, and
 the database is migrated and seeded.
 
-## Log In and Install Plugins
+## Step 6.0: Log In and Install Plugins
 
-### Log In as the Master Account
+### Step 6.1: Log In as the Master Account
 
 Log in with the admin account created during the UserSpice installation
-(Step 1). That account has `id = 1`, which `users/init.php` hardcodes as the
+(Step 1.0). That account has `id = 1`, which `users/init.php` hardcodes as the
 **master account** — every permission check (`hasPerm()`, `securePage()`,
 plugin activation, the admin panel) grants it unconditional access
 regardless of what rows exist in the `permissions` /
 `user_permission_matches` tables.
 
-### Install and Activate Required Plugins
+### Step 6.2: Install and Activate Required Plugins
 
 The plugins are **not in the repository** (`usersc/plugins/` is gitignored,
 apart from the project's own hook files). Each must be downloaded, installed,
@@ -143,7 +153,7 @@ When finished, all four plugins should show **Active** in the Plugin Manager.
 See [Developer Tools](Developer-Tools) for optional developer-only plugins
 (`db_explainer`, `ai_prompts`).
 
-### Required Manual Settings
+### Step 6.3: Required Manual Settings
 
 - **General Settings**
   - Site Name
@@ -163,7 +173,7 @@ See [Developer Tools](Developer-Tools) for optional developer-only plugins
 
 Other settings are up to you but may not have been tested.
 
-### Register Page Permissions
+### Step 6.4: Register Page Permissions
 
 `SettingsBaselineSeed` only populates the `settings` table — it does not
 touch the `pages` or `permission_page_matches` tables, so the `pages` table

@@ -221,15 +221,15 @@ registration, or forgot-password forms.
 **Causes**:
 
 - `TURNSTILE_SITE_KEY` not set in `.env`
-- Turnstile hooks not registered, or the Hooker plugin isn't active
+- `composer seed:run` hasn't been run, or the Hooker plugin isn't active
 - Domain not on the Cloudflare Turnstile allowlist
 - cURL not enabled in PHP
 
 **Solutions**:
 
 1. Verify `TURNSTILE_SITE_KEY` is set in `.env`
-2. Verify Turnstile hooks are registered (see [Registry Installation:
-   Production](Registry-Installation-Production#register-turnstile-hooks))
+2. Verify the seeds have run (see [Registry Installation:
+   Production](Registry-Installation-Production#step-51-reference-and-configuration-seeds))
    and the Hooker plugin is active
 3. Check that the Cloudflare Turnstile domain allowlist includes your domain
 4. Verify cURL is enabled in PHP:
