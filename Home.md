@@ -14,10 +14,24 @@ This wiki helps you understand:
 
 ## For New Developers
 
-Start here and follow the suggested reading order below. It's designed to take
-you from "What is this?" through "How do I build features?"
+Four documents, in this order, take an experienced developer from nothing to
+productive:
 
-## Recommended Reading Order
+1. **[README][readme]** — what the project is, the stack, and a quick start (5 min)
+2. **[SYSTEM_OVERVIEW.md][overview]** — what the registry actually does, who can
+   do what, and what is deliberately not built. Read before designing anything.
+3. **[Registry Installation](Registry-Installation)** — get it running locally
+4. **[CLAUDE.md][claude]** — conventions, commands, and the development workflow
+
+The wiki pages below expand on step 2 for anyone who wants the concepts before
+opening the code. Everything that a code change can falsify — signatures,
+schemas, commands — lives in the repository, linked from each page.
+
+[readme]: https://github.com/elan-registry/registry/blob/main/README.md
+[overview]: https://github.com/elan-registry/registry/blob/main/docs/development/SYSTEM_OVERVIEW.md
+[claude]: https://github.com/elan-registry/registry/blob/main/CLAUDE.md
+
+## Concept Pages
 
 **Understand First**:
 
