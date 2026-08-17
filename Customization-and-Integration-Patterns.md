@@ -78,17 +78,14 @@ class Car {
 
 **Pattern**:
 
+> **Note:** combined user+profile data is **not** a helper function. Use the
+> `Owner` class — `(new Owner($userId))->data()`. A `getUserWithProfile()`
+> helper existed until v2.26.2 and was removed (#1148); do not reintroduce it.
+
 ```php
-// Get user with profile data
-function getUserWithProfile(int $userId): ?object {
-    global $db;
-    return $db->query(
-        "SELECT u.*, p.city, p.state, p.country, p.lat, p.lon, p.website
-         FROM users u
-         LEFT JOIN profiles p ON u.id = p.user_id
-         WHERE u.id = ?",
-        [$userId]
-    )->first();
+// Get the environment-aware base URL
+function getBaseUrl(): string {
+    return rtrim($_ENV['APP_URL'] ?? '', '/');
 }
 
 // Check if user is registry admin
@@ -226,34 +223,33 @@ class LocationGeocoder {
 
 ### Getting Owner Data
 
-### Pattern 1: Quick lookup
+Use the `Owner` class (`ElanRegistry\Owner`) for all combined user+profile
+access:
 
 ```php
-// Get user with profile data (single query, recommended)
-$owner = getUserWithProfile($userId);
-echo $owner->fname;      // User field
-echo $owner->city;       // Profile field
-```
-
-### Pattern 2: Full object
-
-```php
-// Use Owner class for business logic
 use ElanRegistry\Owner;
-$owner = new Owner($userId);
-$ownerData = $owner->data();
 
-// Check existence
+$owner = new Owner($userId);
+$ownerData = $owner->data();   // ?object — user fields + profile fields
+
+echo $ownerData->fname;        // User field
+echo $ownerData->city;         // Profile field
+
+// Check existence before use
 if (!$owner->exists()) {
     // User not found
 }
 ```
 
-**Why?**
+**Why one pattern?**
 
-- `getUserWithProfile()` is faster for simple lookups
-- `Owner` (`ElanRegistry\Owner`) provides update and business-logic methods
-- Choose based on what you need
+- `Owner` is the single entry point for user+profile reads and updates.
+- Earlier versions offered a `getUserWithProfile()` helper as a "quick lookup"
+  alternative. It was **removed in v2.26.2** (#1148) — `Owner::data()` returns
+  the same flat object, so there is no longer a choice to make.
+- `data()` returns `?object`; always null-check or call `exists()` first.
+- `Owner::update()` filters input through an allowlist, so `permissions` and
+  `active` cannot be written through the profile-update path.
 
 ### Updating Owner Data
 
@@ -577,7 +573,7 @@ try {
 ❌ Assume input is safe (always validate/sanitize)
 ❌ Show data without permission checks
 ❌ Forget to log important actions
-❌ Build custom JOINs (use helper functions like `getUserWithProfile()`)
+❌ Build custom JOINs for owner data (use the `Owner` class)
 
 ## Migration Example: Old Pattern to New Pattern
 
@@ -886,7 +882,7 @@ $owner->update([
 
 ```php
 // ✅ PREFERRED: Use existing custom function for complete owner data
-$owner = getUserWithProfile($userId);
+$owner = (new Owner($userId))->data();
 if ($owner) {
     echo "Owner: {$owner->fname} {$owner->lname}";
     echo "Location: {$owner->city}, {$owner->state}, {$owner->country}";

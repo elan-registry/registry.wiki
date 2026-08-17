@@ -1,6 +1,6 @@
 # Car Transfer System
 
-> **Last Updated**: 2026-07-11 (v2.26.2) | **Applies to**: v2.25.6+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-08-17 | **Applies to**: v2.29.0+ | **UserSpice Version**: 6.x.x
 
 This page explains the car ownership transfer workflow in Elan Registry—how vehicles are transferred from one owner to another with built-in approval and audit mechanisms.
 
@@ -8,10 +8,37 @@ This page explains the car ownership transfer workflow in Elan Registry—how ve
 
 The car transfer system is a multi-step workflow designed to ensure that ownership transfers are:
 
-- **Consensual**: Current owner must approve the transfer
+- **Reviewed**: An administrator **or editor** approves or denies every transfer
 - **Auditable**: All steps are logged for compliance
-- **Secure**: Unique tokens protect against unauthorized changes
-- **Flexible**: Admins can override or complete transfers manually
+- **Flexible**: Admins can also reassign ownership directly when needed
+
+> ### ⚠️ Accuracy notice — read before relying on this page
+>
+> Parts of this page describe a **peer-approval** design in which the current
+> owner approves a transfer directly. That design was considered and
+> **explicitly rejected** in
+> [ADR-008](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-008-implement-self-service-car-ownership-transfer-workflow.md)
+> ("Alternative D — Peer Approval"), on the grounds that it "removes admin
+> oversight entirely."
+>
+> **What actually ships today:**
+>
+> | Topic | This page said | Reality (ADR-008 + code) |
+> | --- | --- | --- |
+> | Who approves | Current owner; admin optional | **Administrator or editor only.** `app/admin/includes/process-transfer-approve.php` line 28 is `requireAdminAjax('transfer approval')` → `isRegistryAdmin()` → `hasPerm([2, 3])` |
+> | Expiry window | 7 days | **30 days** |
+> | `security_token` | Protects against unauthorized changes | **Written but never read.** No production code validates it; ADR-008 records it as "currently unused — reserved for future peer-approval" |
+> | Column names | `requesting_user_id`, `car_id`, `token_expires_at` | `requested_by_user_id`, `existing_car_id`, `expires_at` |
+> | Audit entry | `action = 'TRANSFER'` | `operation = 'NEWOWNER'` |
+>
+> There is **no current-owner consent step** in the shipped system. The current
+> owner is notified by email, but approval authority rests with staff.
+>
+> The later sections of this page — the repository layer, email notifications,
+> and security considerations — were verified as accurate. The
+> request-and-approval narrative and the SQL examples were not. Treat ADR-008
+> and the code as authoritative until this page is rewritten
+> ([#TBD](https://github.com/elan-registry/registry/issues)).
 
 The transfer process involves four key steps, with status tracking and notifications at each stage.
 
@@ -139,14 +166,14 @@ In your transfer request handler, ensure you:
 
 - Validate all submitted car data
 - Generate a cryptographically secure token
-- Set token expiration window (recommend 7 days)
+- Set expiration window (30 days — see `expires_at`)
 - Store a JSON snapshot of submitted data
 - Queue notification to current owner
 
 ```php
 // Example token generation (use in your code)
 $token = bin2hex(random_bytes(32));  // 64-character hex string
-$expiresAt = date('Y-m-d H:i:s', strtotime('+7 days'));
+$expiresAt = date('Y-m-d H:i:s', strtotime('+30 days'));
 
 $db->insert('car_transfer_requests', [
     'requesting_user_id' => $requestingUserId,
@@ -275,7 +302,8 @@ if (Input::get('action') === 'approve') {
 - Manually approve or deny transfer
 - Search by car, owner, or date
 
-**Not Required For**: Normal transfer flow (admin is optional, only for edge cases)
+**Required For**: **Every** transfer. Admin/editor review is the normal path,
+not an edge case — see the accuracy notice at the top of this page.
 
 **Visual Flow**:
 
@@ -392,7 +420,7 @@ try {
     $submitted = json_decode($request->submitted_data, true);
 
     // Get new owner info
-    $newOwner = getUserWithProfile($request->requesting_user_id);
+    $newOwner = (new Owner($request->requested_by_user_id))->data();
 
     // Update car ownership
     $db->query(
@@ -481,12 +509,12 @@ Day 2, 9:00 AM
 
 ### Scenario 3: Expired Token
 
-**Actor**: Current owner, delayed response beyond 7 days
+**Actor**: Current owner, delayed response beyond the 30-day window
 
 ```text
 Day 1, 10:00 AM
 ├─ Request created
-├─ Token valid until: Day 8, 10:00 AM
+├─ Request valid until: Day 30, 10:00 AM
 ├─ Current owner receives email
 
 Day 10, 2:00 PM
@@ -503,11 +531,11 @@ Day 10, 2:00 PM
 **Actor**: Admin, manually approving due to owner unresponsive
 
 ```text
-Day 1-7: Normal flow (pending, owner no response)
+Day 1-29: Normal flow (pending, owner no response)
 
-Day 8
+Day 30
 ├─ Admin checks Page Manager
-├─ Sees pending transfer for 7 days
+├─ Sees pending transfer for 30 days
 ├─ Adds note: "Owner unresponsive, approved per policy"
 ├─ Clicks "Approve"
 └─ Transfer completed
@@ -523,7 +551,7 @@ Day 8
 ```text
 First Attempt (Day 1)
 ├─ Request ID 44 created
-├─ Token valid 7 days
+├─ Request valid 30 days
 └─ Current owner doesn't respond
 
 Day 10 (Current owner still unresponsive)
@@ -799,8 +827,9 @@ All transfer events are recorded in the System Logs view for audit compliance:
 
 ---
 
-**Last Updated**: 2026-07-05
-**Applies to Versions**: v2.15.0+
+**Last Updated**: 2026-08-17
+**Applies to Versions**: v2.29.0+
 **UserSpice Version**: 6.x.x
+**Content-Review-Status**: Needs Review — approval-flow sections corrected against ADR-008; full rewrite pending
 
 **Previous**: [Page Manager](Page-Manager) | **Home**: [Home](Home) | **Next**: [Database-Driven Menus](Database-Driven-Menus)

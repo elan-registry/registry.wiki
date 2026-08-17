@@ -19,17 +19,17 @@ ADR files live in the main repository under [`docs/development/adr/`](https://gi
 | **[ADR-003](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-003-database-audit-trails-triggers-history-tables.md)** | Implement Database Audit Trails via Triggers and History Tables | Accepted |
 | **[ADR-004](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-004-standardize-api-architecture-pattern-a-responses.md)** | Standardize API Architecture: Pattern A Responses | In Review |
 | **[ADR-005](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-005-use-encrypted-environment-variables-via-secure-env-php.md)** | Use Encrypted Environment Variables via SecureEnvPHP | Superseded |
-| **[ADR-006](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-006-use-database-stored-cdn-urls-for-frontend-dependencies.md)** | Use Database-Stored CDN URLs for Frontend Dependencies | In Review |
-| **[ADR-007](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-007-implement-content-security-policy-and-security-headers.md)** | Implement Content Security Policy and Security Headers | In Review |
+| **[ADR-006](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-006-use-database-stored-cdn-urls-for-frontend-dependencies.md)** | Use Database-Stored CDN URLs for Frontend Dependencies | Superseded (by ADR-015) |
+| **[ADR-007](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-007-implement-content-security-policy-and-security-headers.md)** | Implement Content Security Policy and Security Headers | Accepted |
 | **[ADR-008](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-008-implement-self-service-car-ownership-transfer-workflow.md)** | Implement Self-Service Car Ownership Transfer Workflow | In Review |
-| **[ADR-009](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-009-use-lightweight-custom-schema-migration-runner.md)** | Use Lightweight Custom Schema Migration Runner | In Review |
+| **[ADR-009](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-009-use-phinx-for-database-schema-migrations.md)** | Use Phinx for Database Schema Migrations | Accepted |
 | **[ADR-010](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-010-use-noowner-system-account-for-gdpr-compliant-user-deletion.md)** | Use noowner System Account for GDPR-Compliant User Deletion | In Review |
 | **[ADR-011](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-011-adopt-datatables-with-server-side-processing.md)** | Adopt DataTables with Server-Side Processing | In Review |
 | **[ADR-012](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-012-adopt-brevo-for-transactional-email-delivery.md)** | Adopt Brevo (Sendinblue) for Transactional Email Delivery | In Review |
-| **[ADR-013](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-013-pdf-reference-library-storage.md)** | Store PDF Reference Library on A2 Hosting with Database-Driven Metadata | In Review |
+| **[ADR-013](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-013-pdf-reference-library-storage.md)** | Store PDF Reference Library on A2 Hosting with Database-Driven Metadata | Superseded (by issue #715) |
 | **[ADR-014](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-014-replace-secure-env-php-with-phpdotenv.md)** | Replace johnathanmiller/secure-env-php with vlucas/phpdotenv | Accepted |
-| **[ADR-015](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-015-self-host-frontend-libraries.md)** | Self-Host Frontend Libraries via Source-Controlled Assets | In Review |
-| **[ADR-016](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-016-file-based-navigation-customizer-template.md)** | File-Based Navigation for Customizer Template | In Review |
+| **[ADR-015](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-015-self-host-frontend-libraries.md)** | Self-Host Frontend Libraries via Source-Controlled Assets | Accepted |
+| **[ADR-016](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-016-file-based-navigation-customizer-template.md)** | File-Based Navigation for Customizer Template | Accepted |
 
 ## Statuses
 

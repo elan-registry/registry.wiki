@@ -262,28 +262,28 @@ The wiki is a separate GitHub repository, so relative paths don't work. **Always
 **Development documentation**:
 
 ```text
-https://github.com/elan-registry/registry/blob/master/docs/development/FILENAME.md
+https://github.com/elan-registry/registry/blob/main/docs/development/FILENAME.md
 ```
 
 **Source code files**:
 
 ```text
-https://github.com/elan-registry/registry/blob/master/path/to/file.php
+https://github.com/elan-registry/registry/blob/main/path/to/file.php
 ```
 
 **Directory listings**:
 
 ```text
-https://github.com/elan-registry/registry/tree/master/directory/path
+https://github.com/elan-registry/registry/tree/main/directory/path
 ```
 
 **Markdown format**:
 
 ```markdown
-[Link Text](https://github.com/elan-registry/registry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
+[Link Text](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md)
 ```
 
-**Example**: [USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/master/docs/development/USERSPICE_FUNCTIONS.md) for function signatures.
+**Example**: [USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md) for function signatures.
 
 ## AI Assistant Context
 

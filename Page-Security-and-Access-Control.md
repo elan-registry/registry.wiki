@@ -157,9 +157,16 @@ Each page can require different combinations of permissions.
 
 | Level | Name | Purpose |
 | ------- | ------ | --------- |
+| 0 | Public | No login required |
 | 1 | User | Car owners and regular users |
 | 2 | Administrator | Full system access, user management |
 | 3 | Editor | Verify and edit cars, manage transfers |
+
+`isRegistryAdmin()` is `hasPerm([2, 3])` — despite the name it admits **both**
+administrators and editors. Admin-only code uses UserSpice's `isAdmin()`, which
+matches level 2 only. See
+[UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control#permission-levels)
+for the authoritative table.
 
 Custom permission levels can be created in UserSpice Admin.
 
@@ -664,7 +671,7 @@ logger(
 - `LogCategories::LOG_CATEGORY_TRANSFER_REQUEST` - Transfer requested
 - `LogCategories::LOG_CATEGORY_ERROR` - Error occurred
 
-See [LOG_CATEGORIES.md](https://github.com/elan-registry/registry/blob/master/docs/development/LOG_CATEGORIES.md) for complete list.
+See [LOG_CATEGORIES.md](https://github.com/elan-registry/registry/blob/main/docs/development/LOG_CATEGORIES.md) for complete list.
 
 ### Denied Access Logs
 

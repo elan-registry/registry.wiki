@@ -473,7 +473,7 @@ try {
     $carData = $car->data();
 
     // Get owner information
-    $owner = getUserWithProfile($carData->owner_id);
+    $owner = (new Owner($carData->user_id))->data();
 
     // Check if user can view this car (public or owner)
     $canEdit = (int)$user->data()->id === (int)$carData->owner_id

@@ -69,11 +69,12 @@ signatures and implementation details, see repository documentation:
 | Need | Location | Use When |
 | --- | --- | --- |
 | Understanding "why" | This wiki | Learning concepts and architecture |
-| Function signatures | [USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/master/docs/development/USERSPICE_FUNCTIONS.md) | Looking up how to call a function |
-| Code patterns | [INTEGRATION.md](https://github.com/elan-registry/registry/blob/master/docs/development/INTEGRATION.md) | Implementing features |
-| Database schema | [DATABASE.md](https://github.com/elan-registry/registry/blob/master/docs/development/DATABASE.md) | Understanding data structure |
-| Debugging issues | [PAGE_LOADING_FLOW.md](https://github.com/elan-registry/registry/blob/master/docs/development/PAGE_LOADING_FLOW.md) | Troubleshooting initialization |
-| Testing conventions | [TESTING_STRATEGY.md](https://github.com/elan-registry/registry/blob/master/docs/development/TESTING_STRATEGY.md) | Understanding test tiers and UserSpice DB quirks |
+| **What the system does, and for whom** | [SYSTEM_OVERVIEW.md](https://github.com/elan-registry/registry/blob/main/docs/development/SYSTEM_OVERVIEW.md) | Orienting on capabilities by role, deliberate omissions, and known gaps |
+| Function signatures | [USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md) | Looking up how to call a function |
+| Code patterns | [Customization and Integration Patterns](Customization-and-Integration-Patterns) | Implementing features |
+| Database schema | [DATABASE.md](https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md) | Understanding data structure |
+| Debugging issues | [PAGE_LOADING_FLOW.md](https://github.com/elan-registry/registry/blob/main/docs/development/PAGE_LOADING_FLOW.md) | Troubleshooting initialization |
+| Testing conventions | [TESTING_STRATEGY.md](https://github.com/elan-registry/registry/blob/main/docs/development/TESTING_STRATEGY.md) | Understanding test tiers and UserSpice DB quirks |
 
 ## Quick Navigation
 
@@ -108,7 +109,7 @@ signatures and implementation details, see repository documentation:
 - **Development workflow**: See [Development Workflow](Development-Workflow)
 - **Database migrations**: See [Database Migrations and Deployment](Database-Migrations-and-Deployment)
 - **Function reference**: See
-  [USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/master/docs/development/USERSPICE_FUNCTIONS.md)
+  [USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md)
 - **Official UserSpice docs**:
   [UserSpice Knowledge Base](https://userspice.com/kb/)
 
