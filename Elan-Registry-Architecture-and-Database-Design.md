@@ -132,6 +132,40 @@ trigger, not by application code.
 **→ [Database Schema and Data Model](Database-Schema-and-Data-Model)** for the
 diagrams and the patterns; **[DATABASE.md][db]** for columns.
 
+## How code reaches the database
+
+Project classes do not call `DB::getInstance()`. Since v2.29.1 they receive an
+`ElanRegistry\DatabaseInterface` — required in the constructor for repositories
+and services, optional and defaulting to the shared `dbi()` helper for domain
+value objects like `Car` and `Owner`. `dbi()` returns a memoized `DbAdapter`
+that wraps UserSpice's `\DB` as a 1:1 pass-through.
+
+The point is testability: production behavior is unchanged, but a test can
+inject a double that fails on demand, which is what allowed the mock database
+in the unit bootstrap to be deleted. Because the adapter preserves `\DB`'s
+semantics, `query()` still does not throw — callers must check `error()` rather
+than reading an empty result as "no rows."
+
+**→ [Customization and Integration Patterns](Customization-and-Integration-Patterns)**
+for the constructor shapes; **[CLASSES.md][classes]** for per-class detail.
+
+## Provisioning a database
+
+A new environment is built from a vendored stock UserSpice 6.1.4 schema dump
+plus the `AddElanregistryBaseline` migration, which reproduces the full
+ElanRegistry-vs-stock diff, followed by Phinx seeds for reference data
+(`car_models`, factory info) and base page permissions. The raw
+`1-schema.sql` … `4-sample-data.sql` dumps this replaced were retired in
+v2.29.1.
+
+Long-lived environments (dev, test, prod) predate Phinx and already carry that
+schema natively, so the baseline migration is stamped as applied rather than
+run. Seeds are provisioning-only — the deploy hook runs `composer migrate`, not
+`composer seed:run`.
+
+**→ [Database Migrations and Deployment](Database-Migrations-and-Deployment)**
+for the procedure.
+
 ## Where each part is documented
 
 | Part | Page |
@@ -157,6 +191,7 @@ authoritative.
 [adr14]: https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-014-replace-secure-env-php-with-phpdotenv.md
 [adr15]: https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-015-self-host-frontend-libraries.md
 [db]: https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md
+[classes]: https://github.com/elan-registry/registry/blob/main/docs/development/CLASSES.md
 
 ---
 

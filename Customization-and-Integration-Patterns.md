@@ -25,12 +25,16 @@ UserSpice is designed so it knows not to overwrite anything in `/usersc/`, no ma
 
 ```php
 // /usersc/classes/Car/Car.php  (namespace ElanRegistry\Car)
+use ElanRegistry\DatabaseInterface;
+
 class Car {
-    private $_db;
+    private DatabaseInterface $_db;
     private $_data;
 
-    public function __construct(?int $id = null) {
-        $this->_db = DB::getInstance();
+    // The optional $db seam lets a test inject a double; production callers
+    // omit it and get the shared dbi() connection.
+    public function __construct(?int $id = null, ?DatabaseInterface $db = null) {
+        $this->_db = $db ?? dbi();
         if ($id) {
             $this->find($id);
         }
@@ -65,7 +69,19 @@ class Car {
 
 **Key Rules**:
 
-- Extend `DB::getInstance()` for database access (never direct queries)
+- Take database access as an injected `ElanRegistry\DatabaseInterface`, never
+  by calling `DB::getInstance()` inside the class (v2.29.1+). Two shapes are in
+  use, both correct:
+  - **Required injection** for repositories and services (`CarRepository`,
+    `CarTransferRepository`, `CarDataTablesService`, `StatisticsDataService`) —
+    the constructor takes `DatabaseInterface` with no default.
+  - **Optional injection defaulting to `dbi()`** for domain value objects
+    (`Car`, `Owner`, `CarModel`) — `?DatabaseInterface $db = null`, then
+    `$db ?? dbi()`.
+- `dbi()` (in `usersc/includes/custom_functions.php`) returns a memoized
+  `DbAdapter` wrapping UserSpice's `\DB`. The adapter is a 1:1 pass-through, so
+  `query()` still does **not** throw — check `$db->error()` after every query
+  and treat an empty result as "error or empty," never as "empty."
 - Throw custom exceptions for errors
 - Use `logger()` for audit trail
 - Validate and sanitize input in the class
