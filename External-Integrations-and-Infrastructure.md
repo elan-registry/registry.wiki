@@ -1,6 +1,6 @@
 # External Integrations and Infrastructure
 
-> **Last Updated**: 2026-07-09 | **Applies to**: v2.26.0+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-08-22 | **Applies to**: v2.29.2+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
@@ -41,7 +41,13 @@ flowchart LR
 
 - **Authentication**: None required (free APIs)
 - **User agent**: `ElanRegistry/2.11 (https://elanregistry.org)`
-- **Rate limiting**: 10 requests/minute per user (server-side)
+- **Rate limiting** (v2.29.2+): per-requester buckets via a `RateLimiterInterface`/
+  `RateLimiterAdapter` DI seam backed by UserSpice's shared `RateLimit` engine —
+  anonymous callers are bucketed per-IP instead of one shared global bucket, so
+  unrelated traffic can no longer exhaust the limit for every visitor at once.
+  `LocationService` accepts the rate limiter via constructor injection. Old
+  `us_rate_limits` rows are purged by a repeatable admin maintenance script
+  (`app/admin/scripts/maintenance/25-Cleanup-Rate-Limits.php`).
 - **Caching**: 5-minute server-side cache
 - **Language**: English preference for consistent results
 
@@ -58,7 +64,7 @@ sequenceDiagram
     LP->>API: ElanRegistryAPI.post()
     API->>LS: POST with search term + CSRF
     LS->>SVC: LocationService::searchLocation()
-    SVC->>SVC: Rate limit check 10/min per user
+    SVC->>SVC: Rate limit check (per-IP bucket, v2.29.2+)
     alt Cached result exists
         SVC-->>LS: Return cached results
     else No cache
@@ -140,14 +146,25 @@ All third-party JS/CSS libraries are source-controlled and vendored into:
 This replaces the previous database-driven CDN configuration. Libraries are loaded directly from these
 directories; no runtime CDN settings are required. Dependabot tracks version updates and security alerts.
 
+**Vendoring mechanism (v2.29.2+):** two different processes populate `usersc/js`/`usersc/css`,
+depending on the library — see [ADR-017](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-017-automate-frontend-vendoring-via-npm-build-pipeline.md)
+(supersedes ADR-015) for the full rationale and corrected inventory:
+
+- **Built from npm via `scripts/build.js`** (FilePond, MapLibre GL, `@versatiles/style`, DataTables,
+  Chart.js): a CI `vendor-drift` job fails the build if the committed files ever diverge from what
+  `npm run build` produces, so the declared `package.json` version can't silently drift from what's
+  actually served — the exact bug that prompted ADR-017.
+- **Manually replaced on a Dependabot alert** (anything not yet covered by `scripts/build.js`):
+  the older ADR-015 maintenance workflow — download the patched file, replace it in `usersc/`, bump
+  `package.json`, commit.
+
 | Library | Location | Purpose |
 | --- | --- | --- |
 | jQuery | `users/js/jquery.php` (UserSpice-managed CDN) | UserSpice 6 dependency (cannot remove) |
 | Bootstrap 5.3.8 | `users/js/`, `users/css/` (UserSpice-managed; the separate `usersc/` copy was retired in v2.29.0 — see ADR-015 and `scripts/vendor-bootstrap-maps.php`) | UI framework |
-| DataTables | `usersc/js/`, `usersc/css/` | Server-side data tables |
-| Chart.js | `usersc/js/` | Statistics dashboard charts |
+| DataTables (Core + FixedHeader + Responsive) | `usersc/js/`, `usersc/css/` (npm-vendored via `scripts/build.js`, v2.29.2+) | Server-side data tables |
+| Chart.js | `usersc/js/` (npm-vendored via `scripts/build.js`, v2.29.2+) | Statistics dashboard charts |
 | Font Awesome | `usersc/css/` | UI icons |
-| Flatpickr | `usersc/js/`, `usersc/css/` | Date selection |
 | FilePond 4.x + plugins | `usersc/js/`, `usersc/css/` | Photo upload UI (replaces Dropzone) |
 
 **FilePond plugins:** image-exif-orientation, file-validate-type, file-validate-size, image-preview,
