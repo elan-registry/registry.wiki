@@ -29,8 +29,9 @@ ADR files live in the main repository under [`docs/development/adr/`](https://gi
 | **[ADR-012](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-012-adopt-brevo-for-transactional-email-delivery.md)** | Adopt Brevo (Sendinblue) for Transactional Email Delivery | In Review |
 | **[ADR-013](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-013-pdf-reference-library-storage.md)** | Store PDF Reference Library on A2 Hosting with Database-Driven Metadata | Superseded (by issue #715) |
 | **[ADR-014](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-014-replace-secure-env-php-with-phpdotenv.md)** | Replace johnathanmiller/secure-env-php with vlucas/phpdotenv | Accepted |
-| **[ADR-015](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-015-self-host-frontend-libraries.md)** | Self-Host Frontend Libraries via Source-Controlled Assets | Accepted |
+| **[ADR-015](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-015-self-host-frontend-libraries.md)** | Self-Host Frontend Libraries via Source-Controlled Assets | Superseded (by ADR-017) |
 | **[ADR-016](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-016-file-based-navigation-customizer-template.md)** | File-Based Navigation for Customizer Template | Accepted |
+| **[ADR-017](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-017-automate-frontend-vendoring-via-npm-build-pipeline.md)** | Automate Frontend Vendoring via npm Build Pipeline | Accepted |
 
 ## Statuses
 
