@@ -74,12 +74,14 @@ graph TD
     shared --> shared_locR["location-reverse.php"]
     shared --> shared_locS["location-search.php"]
 
-    admin --> admin_settings["process-settings.php<br>(admin-only, level 2)"]
-
     style contact_fb fill:#e8f4f8
     style contact_owner fill:#e8f4f8
-    style admin_settings fill:#fce8e8
 ```
+
+`app/api/admin/process-settings.php` and the admin Settings tab that called it
+were deleted in #1067 — image/email/expiry config moved to checked-in PHP
+constants (`usersc/includes/config.php`) and `.env`, closing a web-writable
+path to reroute admin/feedback emails via a compromised admin session.
 
 `shared/sitemap.php` is a documented exception to the `ApiResponse` convention:
 XML output, no auth, no CSRF, no rate limit, because it must stay crawlable.

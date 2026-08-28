@@ -39,6 +39,17 @@ chown www-data:www-data .env
   Cloudflare Dashboard → Turnstile):
   - `TURNSTILE_SITE_KEY` — Cloudflare Turnstile site key
   - `TURNSTILE_SECRET_KEY` — Cloudflare Turnstile secret key
+- **Admin & Feedback Email Recipients** (recommended): `ADMIN_EMAILS`
+  (comma-separated if multiple) and `FEEDBACK_EMAIL` — both fall back to
+  `registrar@elanregistry.org` if omitted. Set these explicitly for a
+  production install rather than relying on the fallback.
+
+**Image and other app config:** limits like max photos per car, upload size,
+and transfer-request expiry are **not** `.env` values — they're checked-in
+PHP constants in `usersc/includes/config.php` (e.g. `ELAN_IMAGE_MAX`,
+`ELAN_IMAGE_UPLOAD_MAX_SIZE`, `TRANSFER_REQUEST_EXPIRY_DAYS`). Review that
+file directly if this install needs different limits than the repo defaults;
+there is no admin UI for these.
 
 ### Step 3.3: Security Notes
 

@@ -33,12 +33,23 @@ cp .env.example .env
   and `TURNSTILE_SECRET_KEY` to disable the CAPTCHA — recommended for local
   development, since Turnstile's HTTPS requirement fails on plain
   `http://localhost`
+- **Admin & Feedback Email Recipients** (optional): `ADMIN_EMAILS`
+  (comma-separated if multiple) and `FEEDBACK_EMAIL` — both fall back to
+  `registrar@elanregistry.org` if omitted, so local development usually
+  doesn't need these set
 
 **Development email:** use [Mailtrap.io](https://mailtrap.io) (free tier)
 to capture outgoing mail without sending it — no Brevo account needed
 locally. See [ENVIRONMENT.md](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md) for `.env.test.local` and the
 `cloudflared` tunnel needed to test the live Turnstile widget over HTTPS on
 localhost.
+
+**Image and other app config:** limits like max photos per car, upload size,
+and transfer-request expiry are **not** `.env` values — they're checked-in
+PHP constants in `usersc/includes/config.php` (e.g. `ELAN_IMAGE_MAX`,
+`ELAN_IMAGE_UPLOAD_MAX_SIZE`, `TRANSFER_REQUEST_EXPIRY_DAYS`). Review that
+file directly if you need to change one; there is no admin UI or `.env` key
+for these.
 
 ## Step 4.0: Install Dependencies
 

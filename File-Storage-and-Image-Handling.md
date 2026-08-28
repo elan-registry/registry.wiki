@@ -55,14 +55,18 @@ flowchart TD
     end
 ```
 
-**Configuration** (from `settings` table):
+**Configuration** (checked-in PHP constants in `usersc/includes/config.php`
+as of #1067 — formerly web-editable `settings` table columns; the columns
+still exist but the app no longer reads them, see #1822):
 
-| Setting | Default | Purpose |
+| Constant | Value | Purpose |
 | --- | --- | --- |
-| `elan_image_max` | 10 | Maximum images per car |
-| `elan_image_upload_max_size` | 2.0 MB | Maximum upload file size |
-| `elan_image_display_max_size` | 2048 px | Maximum display resolution |
-| `elan_image_thumbnail_sizes` | 100,300,768,1024,2048 | Thumbnail sizes generated |
+| `ELAN_IMAGE_MAX` | 6 | Maximum images per car |
+| `ELAN_IMAGE_UPLOAD_MAX_SIZE` | 3.0 MB | Maximum upload file size |
+| `ELAN_IMAGE_DISPLAY_MAX_SIZE` | 2048 px | Maximum display resolution |
+| `ELAN_IMAGE_THUMBNAIL_SIZES` | 100,300,768,1024,2048 | Thumbnail sizes generated |
+
+To change any of these, edit `config.php` directly — there is no admin UI.
 
 **Serving images**:
 

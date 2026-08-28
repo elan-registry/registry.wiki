@@ -161,6 +161,15 @@ erDiagram
     }
 ```
 
+> **Note:** `elan_image_max`, `elan_admin_emails`, and 5 related columns
+> (`elan_image_dir`, `elan_image_upload_max_size`, `elan_image_display_max_size`,
+> `elan_image_thumbnail_sizes`, `elan_feedback_email`) are no longer read by
+> the application as of #1067 — that config moved to checked-in PHP constants
+> (`usersc/includes/config.php`) and `.env`. The columns themselves still
+> exist (drop deferred to #1822) but are dead weight, not a live config
+> source. See [File Storage and Image Handling](File-Storage-and-Image-Handling)
+> for the current constants.
+
 ## Two patterns explain most of the schema
 
 ### 1. Ownership is one column
