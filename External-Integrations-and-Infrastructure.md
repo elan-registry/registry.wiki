@@ -134,7 +134,6 @@ Located in `/usersc/views/`:
 | `_email_contact_owner.php` | Owner-to-owner contact message |
 | `_email_admin_contact_owner.php` | Admin-to-owner contact message |
 | `_join.php` | Custom registration welcome email |
-| `app/admin/verify/_email_template.php` | Car verification request email (in verify directory, not `/usersc/views/`) |
 
 ### Self-Hosted Frontend Libraries (v2.19.0+)
 
