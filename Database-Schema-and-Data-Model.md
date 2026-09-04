@@ -69,6 +69,9 @@ erDiagram
         timestamp mtime
         varchar vericode
         timestamp last_verified
+        datetime owner_last_updated
+        datetime vericode_sent_at
+        boolean email_bounced
         varchar model
         varchar series
         varchar variant
