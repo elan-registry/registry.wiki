@@ -147,6 +147,31 @@ Required for production and for Email Status (> ElanRegistry v2.30.0).
 See [EMAIL_SYSTEM.md](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md) for full Brevo account setup (domain
 verification, DNS records).
 
+### Step 5.3: Configure the Cron Transport (Required)
+
+UserSpice's Cron Manager only lists jobs; nothing runs until something requests
+`users/cron/cron.php` on a schedule. The Registry's scheduled jobs (verification
+sends and reconciliation, ElanRegistry v2.30.3+) depend on this.
+
+1. In cPanel → **Cron Jobs**, add an entry that requests the endpoint every
+   10 minutes:
+
+   ```text
+   */10 * * * * /usr/bin/curl -fsS -o /dev/null https://<your-host>/users/cron/cron.php
+   ```
+
+2. Let it fire once, then read the source IP from the `CronRequest` entry in
+   **Admin → Logs**. Behind Cloudflare this is the server's public IP, not
+   `127.0.0.1`.
+3. Set **Admin → Settings → General → `cron_ip`** to that exact IP. Never leave
+   it blank — blank allows anyone to trigger every job.
+4. Confirm a rejected request from another IP appears as `Cron request DENIED`
+   in Admin → Logs, and that Cron Manager shows a fresh last-run time.
+
+Interval semantics, the allowlist table, and the contract every cron job must
+honour are owned by
+[DEPLOYMENT.md — Cron Transport](https://github.com/elan-registry/registry/blob/main/docs/development/DEPLOYMENT.md#cron-transport-userspice-cron-manager).
+
 Deployment itself — pushing to the server, dependency install, and
 migrations — is automated by a git `post-receive` hook; see
 [Database Migrations and Deployment](Database-Migrations-and-Deployment)
