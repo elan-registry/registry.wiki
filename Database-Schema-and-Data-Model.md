@@ -212,6 +212,13 @@ Changes to `cars` are recorded in `cars_hist` by database trigger, not by
 application code — so the history holds even if a write bypasses the normal
 path.
 
+The trigger bodies mirror every `cars` column, so a schema change to `cars`
+is also a trigger change. v2.30.0 (#1155) added the verification columns
+`owner_last_updated`, `vericode_sent_at` and `email_bounced` to both tables
+and rebuilt all three triggers in the same migration; the column-by-column
+reference and the trigger bodies live in
+[DATABASE.md](https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md).
+
 ```mermaid
 flowchart TD
     subgraph "cars table audit — DB triggers"

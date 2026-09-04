@@ -100,6 +100,9 @@ sequenceDiagram
 - **API**: `https://api.brevo.com/v3/smtp/email`
 - **Purpose**: Transactional email delivery (bypasses A2 Hosting SMTP blocking)
 - **Reference**: ADR-012 for complete implementation plan
+- **Webhook behaviour** (verified live in v2.30.0, #1871): event shape, auth
+  header handling and suppression semantics are recorded in
+  [EMAIL_SYSTEM.md § Brevo Webhooks — Verified Behaviour](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md)
 
 ### Current Email Transport
 
@@ -176,6 +179,16 @@ image-resize, image-transform. Removed: Dropzone 5.7.6, jQuery UI Sortable.
 - **PHP**: 8.2+
 - **MySQL**: 8.0+
 - **Environment**: `vlucas/phpdotenv` for plaintext `.env` files (chmod 600)
+
+### Scheduled Jobs — Cron Transport (v2.30.0)
+
+UserSpice's Cron Manager only lists jobs; nothing runs until something requests
+`users/cron/cron.php`. Since v2.30.0 (#1872) every environment has that
+trigger: a cPanel cron on test and prod, a launchd agent on the dev machine,
+each every 10 minutes, with `cron_ip` pinned per environment. Every active job
+runs on every hit, so jobs gate their own cadence. The interval, allowlist
+semantics and the contract for job authors are owned by
+[DEPLOYMENT.md § Cron Transport](https://github.com/elan-registry/registry/blob/main/docs/development/DEPLOYMENT.md#cron-transport-userspice-cron-manager).
 
 ### SEO & Crawler Guidance Files (v2.29.0)
 
