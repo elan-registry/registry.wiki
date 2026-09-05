@@ -208,7 +208,7 @@ To understand the dashboard sections in detail:
 
 - [Page Manager](Page-Manager) - Deep dive on page registration and routing
 - [Navigation and Menus](Navigation-and-Menus) - How navigation is configured
-- [Page Security and Access Control](Page-Security-and-Access-Control) - How the permission system works in code
+- [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control) - How the permission system works in code
 
 ---
 

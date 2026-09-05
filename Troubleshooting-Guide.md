@@ -270,7 +270,7 @@ beside the code that causes them:
 
 | Symptom | Where |
 | --- | --- |
-| "Page not registered", permission denied, constant redirect to login | [Page Security and Access Control](Page-Security-and-Access-Control), then run `21-Fix-Page-Permissions.php` |
+| "Page not registered", permission denied, constant redirect to login | [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control), then run `21-Fix-Page-Permissions.php` |
 | Server variables behaving oddly behind Cloudflare | [PAGE_LOADING_FLOW.md][plf] — Server Environment Globals |
 | CSRF token validation failing | [CODING_STANDARDS.md][cs] — Security Standards |
 | Type errors from database values | [STRICT_TYPE_HANDLING.md][sth] |

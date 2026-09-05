@@ -343,7 +343,7 @@ Each layer is independent—if one fails, others catch the problem.
 Now that you understand UserSpice's core services:
 
 - **To see how pages initialize**: Read [Understanding the Page Framework](Understanding-the-Page-Framework)
-- **To understand permissions in detail**: Read [Page Security and Access Control](Page-Security-and-Access-Control)
+- **To understand permissions in detail**: Read [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control)
 - **To see how Elan Registry builds on UserSpice**: Read [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)
 
 ---

@@ -27,7 +27,6 @@
 ## Building
 
 - [Understanding the Page Framework](Understanding-the-Page-Framework)
-- [Page Security and Access Control](Page-Security-and-Access-Control)
 - [Page Manager](Page-Manager)
 - [Customization and Integration Patterns](Customization-and-Integration-Patterns)
 - [Navigation and Menus](Navigation-and-Menus)

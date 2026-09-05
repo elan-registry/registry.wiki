@@ -65,7 +65,7 @@ and is linked from the page.
 
 - **[Understanding the Page Framework](Understanding-the-Page-Framework)** —
   the five-part page pattern, and why the order matters
-- **[Page Security and Access Control](Page-Security-and-Access-Control)** —
+- **[UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control)** —
   the permission model in practice
 - **[Page Manager](Page-Manager)** — registering a page so it is visible to the
   permission system at all
@@ -112,7 +112,7 @@ signatures and implementation details, see repository documentation:
 
 - [UserSpice Authentication and Permissions](UserSpice-Services-and-Core-Concepts#core-services-userspice-provides)
 - [How Pages Initialize](Understanding-the-Page-Framework#the-standard-page-pattern)
-- [Security Model](Page-Security-and-Access-Control#security-philosophy-defense-in-depth)
+- [Security Model](UserSpice-Integration-and-Access-Control)
 - [Where to Put Code](Customization-and-Integration-Patterns#the-philosophy-safe-customization)
 
 **Common Tasks**:

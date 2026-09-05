@@ -214,7 +214,7 @@ Three files at the project root (`robots.txt`, `llms.txt`, `sitemap.xml`) contro
 [Architecture](Elan-Registry-Architecture-and-Database-Design) |
 [Registry Installation](Registry-Installation) |
 [Framework](Understanding-the-Page-Framework) |
-[Security](Page-Security-and-Access-Control) |
+[Security](UserSpice-Integration-and-Access-Control) |
 [Patterns](Customization-and-Integration-Patterns) |
 [Development](Development-Patterns) |
 [Tools](Developer-Tools) |

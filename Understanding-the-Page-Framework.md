@@ -110,7 +110,7 @@ reverts them.
 | You need | Go to |
 | --- | --- |
 | The full boot sequence, file by file | [PAGE_LOADING_FLOW.md][plf] |
-| Permission model and access control | [Page Security and Access Control](Page-Security-and-Access-Control) |
+| Permission model and access control | [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control) |
 | Registering a page in the admin UI | [Page Manager](Page-Manager) |
 | Coding standards for page logic | [CODING_STANDARDS.md][cs] |
 
@@ -124,4 +124,4 @@ reverts them.
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Reviewed — trimmed to the conceptual layer; boot sequence moved to PAGE_LOADING_FLOW.md
 
-**Previous**: [Registry Installation](Registry-Installation) | **Home**: [Home](Home) | **Next**: [Page Security and Access Control](Page-Security-and-Access-Control)
+**Previous**: [Registry Installation](Registry-Installation) | **Home**: [Home](Home) | **Next**: [Customization and Integration Patterns](Customization-and-Integration-Patterns)

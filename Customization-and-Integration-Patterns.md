@@ -1045,4 +1045,4 @@ class CarService {
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review
 
-**Previous**: [Page Security and Access Control](Page-Security-and-Access-Control) | **Home**: [Home](Home) | **Next**: [Development-Patterns](Development-Patterns)
+**Previous**: [Understanding the Page Framework](Understanding-the-Page-Framework) | **Home**: [Home](Home) | **Next**: [Development-Patterns](Development-Patterns)

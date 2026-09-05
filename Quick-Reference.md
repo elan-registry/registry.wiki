@@ -14,7 +14,7 @@
 
 | You wanted | Go to |
 | --- | --- |
-| Authentication and permission checks | [Page Security and Access Control](Page-Security-and-Access-Control) for the model; [CODING_STANDARDS.md][cs] for the current API |
+| Authentication and permission checks | [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control) for the model; [CODING_STANDARDS.md][cs] for the current API |
 | Getting owner data | [Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept) for the concept; [CLASSES.md][classes] for `Owner` |
 | CSRF-protected forms | [CODING_STANDARDS.md][cs] — Security Standards |
 | Database queries and schema | [DATABASE.md][db] |

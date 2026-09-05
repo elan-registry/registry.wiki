@@ -642,5 +642,5 @@ $ownerData = $owner->data();
 **UserSpice Version**: 6.0.3
 **Content-Review-Status**: Reviewed
 
-**Previous**: [Page Security and Access Control](Page-Security-and-Access-Control)
+**Previous**: [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control)
 **Next**: [Navigation and Menus](Navigation-and-Menus)

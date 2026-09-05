@@ -38,4 +38,4 @@ For the milestone lifecycle and slash commands, see
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Reviewed — retired, redirects to the repo
 
-**Previous**: [Page Security and Access Control](Page-Security-and-Access-Control) | **Home**: [Home](Home) | **Next**: [Developer Tools](Developer-Tools)
+**Previous**: [Customization and Integration Patterns](Customization-and-Integration-Patterns) | **Home**: [Home](Home) | **Next**: [Developer Tools](Developer-Tools)
