@@ -95,15 +95,7 @@ sequenceDiagram
 
 ### Brevo — Email
 
-- **Plugin status**: Installed and active (UserSpice plugin), and outgoing
-  application email attempts do reach `api.brevo.com` in production — logs
-  as recent as 2026-08-06 show `send-feedback.php` invoking the Brevo send
-  API and failing with `401 Unauthorized`. Whether this reflects a fully
-  wired override, a currently-broken API key, or both is a live-config
-  question this audit could not settle from static code alone — verify the
-  current key and the plugin's `override` setting directly in UserSpice
-  Admin → Plugins → Sendinblue before relying on either "active" or
-  "inactive" as a description.
+- **Plugin status**: Installed and active (UserSpice plugin)
 - **Location**: `/usersc/plugins/sendinblue/`
 - **API**: `https://api.brevo.com/v3/smtp/email`
 - **Purpose**: Transactional email delivery (bypasses A2 Hosting SMTP blocking)
