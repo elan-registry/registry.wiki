@@ -89,10 +89,38 @@ To change any of these, edit `config.php` directly — there is no admin UI.
 - `isValidFilename(string $filename): bool` — validates strict format: `img_[32hex].(jpg|png|gif|webp)`; path traversal rejected via pattern anchoring
 - `isSafeFilename(string $filename): bool` — legacy support; allows historical filenames while rejecting path traversal and unsafe characters via allowlist: `[\w\-.]+`
 
+**Car merge (duplicate/consolidation)** (v2.30.1+):
+
+When an admin merges two cars, the `CarImageRelocator` class moves all image files
+from the source car's directory (`userimages/{sourceId}/`) to the target car's
+directory (`userimages/{targetId}/`):
+
+- Every base filename and its associated resized variants (`-resized-100`, `-resized-300`,
+  `-resized-768`, `-resized-1024`, `-resized-2048`) are moved together as a unit.
+  Variants are matched by shape rather than by the configured size list, so
+  older cars holding variants at sizes no longer generated move too
+- If a filename collision occurs (both cars have an image with the same name),
+  the incoming file is renamed via `CarImageProcessor::generateSecureFilename()`
+  to a unique name, preserving the existing target file. All of that base's
+  variants are renamed to match the new stem. A legacy `.jpeg` file is renamed
+  to `.jpg` (its contents are unchanged)
+- The target car's `cars.image` JSON column is updated with target's original
+  filenames first, followed by source's (post-rename) filenames appended, so
+  the surviving car's primary (first) image — its card thumbnail — is unchanged
+- A filename listed in the source car's `cars.image` whose file is missing from
+  disk is dropped rather than carried onto the surviving car, so a merge never
+  transplants a dangling reference
+- The source car's image directory is removed after all files are relocated,
+  unless it still holds files the merge did not know about
+- If the merge fails for any reason, all moved files are moved back to the
+  source directory before the transaction rolls back. The exception is a
+  failure of the commit itself: the database state is then indeterminate, so
+  the files are deliberately left in place and the condition is logged under
+  `LOG_CATEGORY_FILE_ERROR` for manual verification
+
 **Maintenance scripts**:
 
-- `/FIX/24-Regenerate-Optimized-Thumbnails.php` — bulk thumbnail regeneration
-- `/FIX/25-Verify-And-Repair-Car-Images.php` — image integrity verification
+- `app/admin/scripts/maintenance/24-Regenerate-Optimized-Thumbnails.php` — bulk thumbnail regeneration
 
 ## PDF Library
 

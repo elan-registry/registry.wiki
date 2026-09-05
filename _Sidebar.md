@@ -15,6 +15,7 @@
   - [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control)
   - [File Storage and Image Handling](File-Storage-and-Image-Handling)
   - [External Integrations and Infrastructure](External-Integrations-and-Infrastructure)
+    - [Brevo Webhook Configuration](Brevo-Webhook-Configuration) — draft
   - [Key User Flows](Key-User-Flows)
 
 ## Setup
