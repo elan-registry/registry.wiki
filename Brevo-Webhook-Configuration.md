@@ -23,12 +23,16 @@ Brevo dashboard → **Plugins & Integrations → Webhooks**. Two tabs exist —
 Click **Add webhook** → choose **Outbound webhook** → **Continue**. This
 starts a 3-step wizard: **Create outbound webhook → Endpoint → Actions**.
 
+![Webhooks tab under Plugins & Integrations](images/brevo-webhook/webhooks-tab.png)
+
 ## Step 1 — Create outbound webhook
 
 - **Name**: identify the environment in the name, e.g. `1871 spike - test env`.
   Brevo has no separate environment field — the name is the only way to tell
   test and prod webhooks apart in the list view. Use a real name like
   `Registry bounce webhook - test` / `- prod`, not the spike's placeholder.
+
+![Step 1 — Create outbound webhook, name field](images/brevo-webhook/step1-create-outbound-webhook.png)
 
 ## Step 2 — Endpoint
 
@@ -45,6 +49,8 @@ starts a 3-step wizard: **Create outbound webhook → Endpoint → Actions**.
   Cloudflare), no `.htaccess` change needed.
 - **Add object**: optional extra custom headers (arrive as `HTTP_X_MAILIN_*`
   if the object name starts `X-Mailin-`). Not used in the spike.
+
+![Step 2 — Endpoint, URL and token fields (token value and URL query string redacted)](images/brevo-webhook/step2-endpoint.png)
 
 ## Step 3 — Actions (event selection)
 
@@ -73,10 +79,15 @@ starts a 3-step wizard: **Create outbound webhook → Endpoint → Actions**.
 
 - Click **Activate webhook** to finish.
 
+![Step 3 — Actions, Transactional email events with all toggles on](images/brevo-webhook/step3-actions-events.png)
+
 ## Testing a configured webhook
 
-Each event row has a **⋮** (kebab) menu with **Send test request**. This goes
-through a *different* backend than live events — confirmed in the spike to
+Each event row has a **⋮** (kebab) menu with **Send test request**:
+
+![Send test request option in an event row's kebab menu](images/brevo-webhook/send-test-request-menu.png)
+
+This goes through a *different* backend than live events — confirmed in the spike to
 use `User-Agent: Brevo/1.0` (lowercase `bearer`, not `Bearer`), 2020-era
 sample payloads with fields (`template_id`, `X-Mailin-custom`) that don't
 appear on live traffic. **Use it only to confirm the URL is reachable and the
