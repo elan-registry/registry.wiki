@@ -13,14 +13,12 @@
 UserSpice handles all authentication (login, registration, password reset, email verification,
 TOTP/passkey support) via the `/users/` directory. The application never implements custom auth logic.
 
-**Permission Levels**:
-
-| Level | Role | Access |
-| --- | --- | --- |
-| 0 | Public | No login required |
-| 1 | User | Standard authenticated user — can view registry, manage own cars, contact owners |
-| 2 | Administrator | Full admin dashboard, car management, owner management, transfers, settings |
-| 3 | Editor | Same capabilities as Administrator (separate level allows future role differentiation) |
+**Permission levels** are independent, non-hierarchical access categories,
+not a ladder — level 2 does not imply level 1's capabilities, they are
+separate grants. The current level table and per-level access are documented
+in
+[SYSTEM_OVERVIEW.md](https://github.com/elan-registry/registry/blob/main/docs/development/SYSTEM_OVERVIEW.md);
+this is the kind of table that changes with the code, so it lives there.
 
 ```mermaid
 flowchart TD
@@ -68,49 +66,35 @@ flowchart LR
     User -.->|"isRegistryAdmin"| Admin
 ```
 
-**Page Registration**: Every PHP page that uses `securePage()` must be registered in UserSpice's `pages`
-table with appropriate permission associations in `page_perms`. The FIX script
-`/FIX/21-Fix-Page-Permissions.php` maintains these mappings.
+**Page Registration**: every PHP page that calls `securePage()` must be
+registered in UserSpice's `pages` table with permission associations. A new
+page is invisible until this runs — `21-Fix-Page-Permissions.php` on test,
+then production.
 
-**Permission Checking Patterns**:
-
-```php
-// Page-level check (called on every protected page)
-if (!securePage($php_self)) { die(); }
-
-// Programmatic permission check
-if (hasPerm([2, 3], $userId)) { /* admin or editor */ }
-
-// Admin check helper
-if (isRegistryAdmin($user->data()->id)) { /* admin actions */ }
-
-// Menu visibility
-if (checkMenu($menuId, $userId)) { /* show menu item */ }
-```
+**Function signatures and usage patterns** for `securePage()`, `hasPerm()`,
+`isRegistryAdmin()`, and `checkMenu()` are documented in
+[USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md) —
+that page is checked before building custom solutions and is the one to keep
+current. One thing worth knowing before you read it: despite the name,
+`isRegistryAdmin()` admits **both** administrators and editors — it is
+`hasPerm([2, 3])`, not `hasPerm([2])`.
 
 ### Navigation
 
-Two navigation modes configurable via `$settings->navigation_type`:
-
-- **Type 0 (Hardcoded)**: `/usersc/templates/ElanRegistry/assets/functions/nav.php` — static menu with permission checks
-- **Type 1 (Database-driven)**: `/usersc/templates/ElanRegistry/assets/functions/dbnav.php` — loads
-  from `menus` table with `menus_groups` permission associations
-
-**Hardcoded Navigation** includes: Profile, Notifications, Messages, Settings dropdown
-(Home, Account, Admin Dashboard for admins, Logout), and for logged-out users:
-Login, Register, Forgot Password.
+Navigation can be file-based or database-driven, toggled by a settings flag.
+See [Navigation and Menus](Navigation-and-Menus) for how that works today, and
+[PAGE_LOADING_FLOW.md](https://github.com/elan-registry/registry/blob/main/docs/development/PAGE_LOADING_FLOW.md)
+for where it fits in page load.
 
 ### UserSpice Customizations
 
-| Customization | Location | Purpose |
-| --- | --- | --- |
-| Custom classes | `/usersc/classes/` | 16+ domain classes autoloaded before UserSpice |
-| Custom functions | `/usersc/includes/custom_functions.php` | `isRegistryAdmin()`, `getBaseUrl()`, etc. |
-| Server globals | `/usersc/includes/server_globals.php` | Validated `$_SERVER` replacements (v2.13.0+) |
-| Security headers | `/usersc/includes/security_headers.php` | CSP, HSTS, X-Frame-Options |
-| Email templates | `/app/views/email/` | 7 app-domain email template partials for transfers, contacts, feedback (moved from `/usersc/views/` in v2.25.3 to complete the `usersc/` = framework-only boundary) |
-| Template override | `/usersc/templates/customizer/` with `elanregistry` child theme | Complete site template (Bootstrap 5.3.3, self-hosted via Customizer `header.php`) |
-| init.php modification | `/users/init.php` | Added phpdotenv loading (only core modification) |
+The active template, the custom-class layout, and which upstream files are
+project-owned vs. framework-only are laid out in
+[CLAUDE.md's Template Customization Rules](https://github.com/elan-registry/registry/blob/main/CLAUDE.md#template-customization-rules) —
+that table is the one to trust, since it is maintained alongside the code it
+describes. In short: project code lives in `usersc/`, UserSpice core in
+`users/` is never modified directly, and `usersc/` is checked first so
+overrides survive framework updates.
 
 ---
 
@@ -138,7 +122,7 @@ Login, Register, Forgot Password.
 
 ---
 
-**Last Updated**: 2026-08-17
-**Applies to Versions**: v2.29.0+
+**Last Updated**: 2026-09-05
+**Applies to Versions**: v2.30.1+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Needs Review — not verified against code in the 2026-08-17 pass
+**Content-Review-Status**: Reviewed — trimmed the permission table, function signatures, and customizations table to links (SYSTEM_OVERVIEW.md, USERSPICE_FUNCTIONS.md, CLAUDE.md) since those change with code; fixed a dead `usersc/templates/ElanRegistry/` path (template moved to `usersc/templates/customizer/` some time ago) and a stale Bootstrap version reference

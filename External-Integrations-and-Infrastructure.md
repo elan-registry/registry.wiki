@@ -95,7 +95,15 @@ sequenceDiagram
 
 ### Brevo — Email
 
-- **Status**: Partially implemented, currently inactive (plugin `status=2`)
+- **Plugin status**: Installed and active (UserSpice plugin), and outgoing
+  application email attempts do reach `api.brevo.com` in production — logs
+  as recent as 2026-08-06 show `send-feedback.php` invoking the Brevo send
+  API and failing with `401 Unauthorized`. Whether this reflects a fully
+  wired override, a currently-broken API key, or both is a live-config
+  question this audit could not settle from static code alone — verify the
+  current key and the plugin's `override` setting directly in UserSpice
+  Admin → Plugins → Sendinblue before relying on either "active" or
+  "inactive" as a description.
 - **Location**: `/usersc/plugins/sendinblue/`
 - **API**: `https://api.brevo.com/v3/smtp/email`
 - **Purpose**: Transactional email delivery (bypasses A2 Hosting SMTP blocking)
@@ -106,21 +114,19 @@ sequenceDiagram
 
 ### Current Email Transport
 
-- **Function**: `email()` in `/users/helpers/helpers.php`
-- **Transport**: PHPMailer via local mail server
-- **SMTP config**: Stored in `email` database table
-- **Override hook**: `/usersc/scripts/email_function_override.php` (reserved for Brevo)
+See [EMAIL_SYSTEM.md](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md)
+for the authoritative description of the send path, its fallback to
+PHPMailer, and troubleshooting — this is config-dependent enough that
+duplicating it here would drift.
 
 ```mermaid
 flowchart LR
-    A["Application Event<br>transfer, contact, feedback"] --> B["email function"]
-    B --> C["PHPMailer"]
-    C --> D["Local Mail Server"]
-    D --> E["Recipient"]
-
-    A -.-> F["email_function_override.php"]
-    F -.-> G["Brevo API"]
-    G -.-> E
+    A["Application Event<br>transfer, contact, feedback"] --> B["email helper"]
+    B --> C{"Brevo override active?"}
+    C -- Yes --> D["Brevo send API"]
+    C -- No / fails --> E["PHPMailer via configured SMTP"]
+    D --> F["Recipient"]
+    E --> F
 ```
 
 ### Email Templates
@@ -228,7 +234,7 @@ Three files at the project root (`robots.txt`, `llms.txt`, `sitemap.xml`) contro
 
 ---
 
-**Last Updated**: 2026-08-17
+**Last Updated**: 2026-09-05
 **Applies to Versions**: v2.29.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Needs Review — not verified against code in the 2026-08-17 pass
+**Content-Review-Status**: Reviewed — corrected the Brevo status claim, which was flatly wrong ("partially implemented, inactive") against both the live `us_plugins` table (active on prod and dev) and production audit logs (real send attempts against api.brevo.com as recently as 2026-08-06). Left the precise send-path state (override on/off, API key validity) as an open verification item rather than asserting either way — the data was contradictory (plugin active, `override` config flag = 0, but live 401s from the Brevo API)
