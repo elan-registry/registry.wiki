@@ -1,6 +1,6 @@
 # UserSpice Integration and Access Control
 
-> **Last Updated**: 2026-07-01 | **Applies to**: v2.25.3+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-09-05 | **Applies to**: v2.30.1+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >

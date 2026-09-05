@@ -1,6 +1,6 @@
 # External Integrations and Infrastructure
 
-> **Last Updated**: 2026-08-22 | **Applies to**: v2.29.2+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-09-05 | **Applies to**: v2.29.2+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >

@@ -1,6 +1,6 @@
 # Key User Flows
 
-> **Last Updated**: 2026-07-08 (v2.26.0) | **Applies to**: v2.26.0+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-09-05 | **Applies to**: v2.30.1+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
