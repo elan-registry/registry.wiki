@@ -65,10 +65,10 @@ erDiagram
 
     cars {
         int id PK
-        timestamp ctime
-        timestamp mtime
+        datetime ctime
+        datetime mtime
         varchar vericode
-        timestamp last_verified
+        datetime last_verified
         datetime owner_last_updated
         datetime vericode_sent_at
         boolean email_bounced
@@ -101,7 +101,7 @@ erDiagram
         int id PK
         varchar operation
         int car_id FK
-        timestamp timestamp
+        datetime timestamp
     }
 
     car_transfer_requests {

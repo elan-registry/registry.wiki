@@ -84,7 +84,7 @@ constants (`usersc/includes/config.php`) and `.env`, closing a web-writable
 path to reroute admin/feedback emails via a compromised admin session.
 
 `shared/sitemap.php` is a documented exception to the `ApiResponse` convention:
-XML output, no auth, no CSRF, no rate limit, because it must stay crawlable.
+XML output, no auth, no CSRF, no rate limit, because it must stay crawlable. More broadly (v2.30.1+, ADR-019), public read-only endpoints like `app/api/cars/list.php`, `factory-list.php`, `history.php`, and `app/api/shared/statistics.php` use rate limiting instead of CSRF tokens; sitemap.php remains the sole exception with neither.
 
 ## Security model
 

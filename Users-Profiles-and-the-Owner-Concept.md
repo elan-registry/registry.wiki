@@ -357,9 +357,11 @@ LIMIT 10;
 
 ### How Synchronization Works
 
-**Application-Level Sync via Car Class**: Owner data is denormalized into the cars table when a car is created or updated.
+**Application-Level Sync via Car Class**: Owner-contact fields are denormalized into the cars table and kept in sync through two mechanisms (v2.30.1+):
 
-**When car data is updated via `Car::update()`**:
+**1. Car-save time sync (when a car is edited)**:
+
+When car data is updated via `Car::update()`, the `OwnerContactRefresher` class automatically pulls all nine owner-contact fields (email, fname, lname, website, city, state, country, lat, lon) from the owner's profile and stores them on the car:
 
 ```php
 // Car::update() accepts owner fields
@@ -376,16 +378,26 @@ $car->update([
 ]);
 ```
 
-**The Car class accepts these owner fields** (lines 241-245 in `Car.php`):
+**2. Profile-save time sync (when owner profile is updated)**:
+
+When an owner saves their profile, `Owner::syncOwnerFieldsToCars()` pushes all nine owner-contact fields to EVERY car that owner owns. This ensures all of the owner's cars stay synchronized with their current profile information.
+
+**3. Email verification sync**:
+
+When an owner confirms an email change via the verification link, a hook (`sync_owner_email_on_verify.php`) triggers the same sync, closing the gap where a confirmed email change didn't propagate to cars until some unrelated profile save.
+
+**The Car class accepts these owner fields** (`$validCarFields` in `Car.php`):
 
 ```php
 $validCarFields = [
     'id', 'user_id', 'year', 'model', 'series', 'variant', 'type',
-    'chassis', 'color', 'engine', 'purchasedate', 'solddate',
+    'chassis', 'chassis_override', 'color', 'engine', 'purchasedate', 'solddate',
     'website', 'comments', 'image', 'mtime',
     'email', 'fname', 'lname', 'join_date', 'city', 'state', 'country', 'lat', 'lon'
 ];
 ```
+
+Note: `website` is still in this class-level allowlist unchanged, and `cars.website` is still written by the sync mechanisms above. What changed in v2.30.1 (issue #1963) is the owner-facing car edit **form** — it no longer exposes a per-car website input. The only way to change `cars.website` now is by changing the owner's profile website, which the sync mechanisms above then propagate to every car.
 
 ### Important: Direct Updates NOT Recommended
 
@@ -637,8 +649,8 @@ $ownerData = $owner->data();
 
 ---
 
-**Last Updated**: 2026-07-11 (v2.26.2 — `getUserWithProfile()` removed, use Owner class instead)
-**Applies to Versions**: v2.26.2+
+**Last Updated**: 2026-09-06 (v2.30.1 — owner-contact sync updated, timestamp migration, CSRF to rate-limiting)
+**Applies to Versions**: v2.30.1+
 **UserSpice Version**: 6.0.3
 **Content-Review-Status**: Reviewed
 
