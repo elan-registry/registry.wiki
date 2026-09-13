@@ -103,6 +103,15 @@ sequenceDiagram
 - **Webhook behaviour** (verified live in v2.30.0, #1871): event shape, auth
   header handling and suppression semantics are recorded in
   [EMAIL_SYSTEM.md § Brevo Webhooks — Verified Behaviour](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md)
+- **Bidirectional as of v2.30.2**: the integration is no longer send-only. An
+  inbound webhook receiver (`app/api/webhooks/brevo.php`) applies real-time
+  bounce/suppression events to car records, and a nightly reconciliation job
+  (plus a suppression-list sync job, both under `users/cron/`) catches events
+  the webhook missed. A site-wide verification feature switch (admin-only tab)
+  gates whether any of this can act on real member email — see
+  [EMAIL_SYSTEM.md](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md)
+  and [DATABASE.md](https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md)
+  for the event/schema detail.
 
 ### Current Email Transport
 
@@ -187,6 +196,17 @@ each every 10 minutes, with `cron_ip` pinned per environment. Every active job
 runs on every hit, so jobs gate their own cadence. The interval, allowlist
 semantics and the contract for job authors are owned by
 [DEPLOYMENT.md § Cron Transport](https://github.com/elan-registry/registry/blob/main/docs/development/DEPLOYMENT.md#cron-transport-userspice-cron-manager).
+
+**Self-tracking jobs (v2.30.2):** jobs built on the new `AbstractCronJob` base
+class register their own enabled/last-run state in a generic `er_cron_job_runs`
+table (one row per job, keyed by job name) instead of one-off `settings`
+columns per job — an operator can pause a single job without touching
+UserSpice's own Cron Manager. The two Brevo jobs above are the first
+consumers of this pattern; see
+[CLASSES.md](https://github.com/elan-registry/registry/blob/main/docs/development/CLASSES.md)
+for `CronJobGuard`/`AbstractCronJob` and
+[DATABASE.md](https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md)
+for the table schema.
 
 ### SEO & Crawler Guidance Files (v2.29.0)
 
