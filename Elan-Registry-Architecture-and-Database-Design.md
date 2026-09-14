@@ -86,6 +86,17 @@ path to reroute admin/feedback emails via a compromised admin session.
 `shared/sitemap.php` is a documented exception to the `ApiResponse` convention:
 XML output, no auth, no CSRF, no rate limit, because it must stay crawlable. More broadly (v2.30.1+, ADR-019), public read-only endpoints like `app/api/cars/list.php`, `factory-list.php`, `history.php`, and `app/api/shared/statistics.php` use rate limiting instead of CSRF tokens; sitemap.php remains the sole exception with neither.
 
+`app/api/webhooks/` (v2.30.2) is a distinct pattern from everything else
+under `app/api/`: it's the first endpoint authenticated by an external
+service's own credential (a static bearer token in `Authorization`) rather
+than a UserSpice session or CSRF token, because the caller — Brevo — has
+neither. It stays out of `securePage()`/`$path` for the same reason
+`app/api/cars/` and `app/api/shared/` do, but for the opposite direction:
+those are unauthenticated by design for public callers; this one enforces
+its own fail-closed auth instead of UserSpice's. See [External Integrations
+and Infrastructure](External-Integrations-and-Infrastructure) for what it
+does and [EMAIL_SYSTEM.md][email-system] for the auth contract.
+
 ## Security model
 
 Defence in depth, with the page-level check first:
@@ -176,7 +187,7 @@ for the procedure.
 | Class organization and conventions | [PHP Architecture and Class Design](PHP-Architecture-and-Class-Design) |
 | Permissions and access control | [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control) |
 | Images and file storage | [File Storage and Image Handling](File-Storage-and-Image-Handling) |
-| Cloudflare, Brevo, Maps, Turnstile | [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) |
+| Cloudflare, Brevo (incl. inbound webhooks & verification), cron transport, Maps, Turnstile | [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) |
 | What users actually do | [Key User Flows](Key-User-Flows) |
 | How a page boots | [Understanding the Page Framework](Understanding-the-Page-Framework) |
 | Ownership transfer end to end | [Car Transfer System](Car-Transfer-System) |
@@ -194,6 +205,7 @@ authoritative.
 [adr15]: https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-015-self-host-frontend-libraries.md
 [db]: https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md
 [classes]: https://github.com/elan-registry/registry/blob/main/docs/development/CLASSES.md
+[email-system]: https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md
 
 ---
 
