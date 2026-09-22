@@ -1,6 +1,6 @@
 # Elan Registry Architecture and Database Design
 
-> **Last Updated**: 2026-08-17 | **Applies to**: v2.29.0+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-09-22 | **Applies to**: v2.30.3+ | **UserSpice Version**: 6.x.x
 
 The shape of the system in one page, and where to go for each part of it.
 
@@ -209,9 +209,9 @@ authoritative.
 
 ---
 
-**Last Updated**: 2026-08-17
-**Applies to Versions**: v2.29.0+
+**Last Updated**: 2026-09-22
+**Applies to Versions**: v2.30.3+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — trimmed to an overview that links its child pages; duplicated detail and version history removed
+**Content-Review-Status**: Reviewed — updated to reflect v2.30.3 schema changes (verification system tables, hashed vericode, cron job guarding)
 
 **Previous**: [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts) | **Home**: [Home](Home) | **Next**: [Database Schema and Data Model](Database-Schema-and-Data-Model)

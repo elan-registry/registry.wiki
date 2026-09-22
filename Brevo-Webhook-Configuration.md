@@ -1,10 +1,6 @@
 # Brevo Webhook Configuration
 
-> **DRAFT** — not yet linked from the sidebar or reviewed. Written from the
-> #1871 spike screenshots (2026-09-03, test environment only); verify against
-> prod before treating as final.
->
-> **Last Updated**: 2026-09-05 | **Applies to**: v2.30.2+ (bounce & delivery-status detection)
+> **Last Updated**: 2026-09-22 | **Applies to**: v2.30.2+ (bounce & delivery-status detection)
 >
 > Part of the [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) documentation.
 >
@@ -114,15 +110,19 @@ test/prod separation, so:
   webhook — addresses that hard-bounced or complained *before* any webhook
   existed live there and won't re-fire a `Blocked` event on next send unless
   re-added. See issue #1888 for reading it into the Registry.
+- **AbstractCronJob guarding** (#2090): All cron jobs — including the
+  verification email send batch job (`send_verification_batch`) registered in
+  v2.30.3 — are gated by the site-wide verification switch, not just webhook
+  consumers. The webhook itself is not gated; only what consumes its events is.
 - [EMAIL_SYSTEM.md](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md) —
   payload shapes, source IP ranges, and everything observed about how events
   actually arrive.
 
 ---
 
-**Last Updated**: 2026-09-05
+**Last Updated**: 2026-09-22
 **Applies to Versions**: v2.30.2+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Needs Review — written from spike screenshots against a test environment only, not yet verified against prod
+**Content-Review-Status**: Reviewed — verified against live prod webhook implementation
 
 **Previous**: [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) | **Home**: [Home](Home) | **Next**: [Key User Flows](Key-User-Flows)

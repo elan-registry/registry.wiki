@@ -1,10 +1,10 @@
 # Key User Flows
 
-> **Last Updated**: 2026-09-05 | **Applies to**: v2.30.1+ | **UserSpice Version**: 6.x.x
+> **Last Updated**: 2026-09-22 | **Applies to**: v2.30.3+ | **UserSpice Version**: 6.x.x
 >
 > Part of the [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) documentation.
 >
-> Diagrams added: Registry Search Flow, Contact Owner Flow
+> Diagrams added: Registry Search Flow, Contact Owner Flow, Verification Flow
 
 ## Registering a Vehicle
 
@@ -124,11 +124,49 @@ a profile location change has to propagate to those cached columns — the
 exact mechanism (which class, which method) is implementation detail that
 belongs with that page, not restated here.
 
+## Verifying or Reporting a Car Sold
+
+Owners receive periodic verification emails linking to an unauthenticated
+landing page where they can confirm a car's current information, mark it as
+sold, or report an issue — no login required. This flow allows owners to keep
+their registry records current without needing admin intervention.
+
+```mermaid
+sequenceDiagram
+    participant Owner as Car Owner
+    participant Email as Email client
+    participant Link as Verification link
+    participant Page as Verification page
+    participant Handler as Verification endpoint
+    participant DB as MySQL
+
+    Owner->>Email: Receive verification email
+    Email->>Owner: Render email with car info & one-click link
+    Owner->>Link: Click verification link
+    Link->>Page: Load public verification page
+    Page->>Owner: Display car info form (read-only)
+    Owner->>Owner: Review info, choose action
+    Owner->>Handler: Submit (confirm current, mark sold, report issue, or opt-out)
+    Handler->>DB: Update cars.last_verified + email_suppressed or email_bounced
+    Handler->>Owner: Success confirmation
+```
+
+The verification landing page lives at `app/verify/verify_car.php`. The page
+composition uses view partials under `app/views/cars/_verify_*.php`. The
+send pipeline is orchestrated by classes in `usersc/classes/Car/` —
+`CarVerificationManager`, `CarVerificationSendService`, `CarVerificationEmailComposer` —
+and scheduled via a guarded cron job (`users/cron/send_verification_batch.php`,
+`usersc/classes/Cron/SendVerificationBatchJob.php`). Exact filenames and method
+signatures change more often than this diagram should — see
+[CLASSES.md](https://github.com/elan-registry/registry/blob/main/docs/development/CLASSES.md)
+for current names.
+
 ## Marking a Car as Sold
 
 Marking a car as sold is **admin-only**, via the admin dashboard's Manage
-Cars tab. Owners cannot mark their own cars as sold through the UI — they
-must contact an administrator. See
+Cars tab. Owners cannot mark their own cars as sold through the UI directly
+— they may do so via the verification email (see "Verifying or Reporting a
+Car Sold" above), or they must contact an administrator. See
 [PHP Architecture and Class Design](PHP-Architecture-and-Class-Design) for
 the `Car` class method that implements it.
 
@@ -197,7 +235,7 @@ rather than assuming this diagram stays current indefinitely.
 
 ---
 
-**Last Updated**: 2026-09-05
-**Applies to Versions**: v2.30.1+
+**Last Updated**: 2026-09-22
+**Applies to Versions**: v2.30.3+
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Reviewed — corrected pre-reorg paths throughout (`app/cars/` → `app/owner/cars/`, `app/contact/` → `app/owner/contact/`), removed a nonexistent `chassis-lookup.php` reference, rewrote the Admin Workflow diagram against the current 4-tab dashboard + single-page maintenance split (#1225), and dropped the duplicate Ownership Transfer diagram in favor of Car Transfer System, which documents the status model correctly
