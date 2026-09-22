@@ -1,5 +1,8 @@
 # Brevo Webhook Configuration
 
+> **DRAFT** — configured and verified on test.elanregistry.org. Production webhook
+> registration is deferred to v2.30.6 (issue #2088).
+>
 > **Last Updated**: 2026-09-22 | **Applies to**: v2.30.2+ (bounce & delivery-status detection)
 >
 > Part of the [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) documentation.
@@ -123,6 +126,6 @@ test/prod separation, so:
 **Last Updated**: 2026-09-22
 **Applies to Versions**: v2.30.2+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — verified against live prod webhook implementation
+**Content-Review-Status**: Reviewed against test.elanregistry.org; production webhook registration deferred to v2.30.6 (#2088)
 
 **Previous**: [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) | **Home**: [Home](Home) | **Next**: [Key User Flows](Key-User-Flows)

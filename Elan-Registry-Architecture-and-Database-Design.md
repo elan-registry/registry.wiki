@@ -212,6 +212,6 @@ authoritative.
 **Last Updated**: 2026-09-22
 **Applies to Versions**: v2.30.3+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — updated to reflect v2.30.3 schema changes (verification system tables, hashed vericode, cron job guarding)
+**Content-Review-Status**: Reviewed — version bumped for v2.30.3, no structural changes to this overview page (schema detail lives in Database-Schema-and-Data-Model.md)
 
 **Previous**: [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts) | **Home**: [Home](Home) | **Next**: [Database Schema and Data Model](Database-Schema-and-Data-Model)
