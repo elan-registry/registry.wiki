@@ -44,6 +44,22 @@ locally. See [ENVIRONMENT.md](https://github.com/elan-registry/registry/blob/mai
 `cloudflared` tunnel needed to test the live Turnstile widget over HTTPS on
 localhost.
 
+### Step 3.3: The Other Two Env Files
+
+A development checkout can have two more env files. Each is read by a
+different tool, and none of them overrides `.env`:
+
+- **`.env.local`** — read only by Playwright (browser tests). Holds the
+  `E2E_*` test-account credentials, `PLAYWRIGHT_BASE_URL` and
+  `CAR_ID_STANDARD`. The app never reads it, so don't put database or other
+  app settings there — they belong in `.env`.
+- **`.env.test.local`** — read only by the PHP integration tests. Points at a
+  separate, disposable test database; copy it from
+  `.env.test.local.sample`.
+
+Which tool reads which file, and why they stay separate:
+[ENVIRONMENT.md — Which File Is Read by What](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md#which-file-is-read-by-what).
+
 **Image and other app config:** limits like max photos per car, upload size,
 and transfer-request expiry are **not** `.env` values — they're checked-in
 PHP constants in `usersc/includes/config.php` (e.g. `ELAN_IMAGE_MAX`,
