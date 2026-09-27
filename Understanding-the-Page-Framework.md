@@ -1,126 +1,24 @@
 # Understanding the Page Framework
 
-> **Last Updated**: 2026-08-17 | **Applies to**: v2.29.0+ | **UserSpice Version**: 6.x.x
+UserSpice prepares each request for the Registry. It loads the account and
+session state, then the application checks access and displays the page.
 
-Why pages in this application look the way they do, and what the boilerplate at
-the top of every one of them is actually doing.
+Access checks apply to pages and actions. A page that does not appear in a
+menu can still be reached directly, so the application must enforce access at
+the page or endpoint.
 
-**The file-by-file initialization sequence lives in the repo**, where a change to
-the boot order also changes the documentation:
-**→ [PAGE_LOADING_FLOW.md](https://github.com/elan-registry/registry/blob/main/docs/development/PAGE_LOADING_FLOW.md)**
+## Current request flow
 
-## The standard page pattern
+The Registry repository documents the current initialization order, page
+access rules, and template behavior in
+[PAGE_LOADING_FLOW.md](https://github.com/elan-registry/registry/blob/main/docs/development/PAGE_LOADING_FLOW.md).
+Read that guide before you change page initialization or access checks.
 
-Every protected page has the same five parts, in this order:
-
-```php
-<?php
-// 1. Load UserSpice — database, session, $user, settings, globals
-require_once '../../users/init.php';
-
-// 2. Prepare the template — header, navigation, container
-require_once $abs_us_root . $us_url_root . 'users/includes/template/prep.php';
-
-// 3. Check access — halt if this user may not be here
-if (!securePage($php_self)) {
-    die();
-}
-
-// 4. Page logic
-$car = new Car(dbInt(Input::get('id'), 'id'));
-
-?>
-
-<!-- 5. Page content -->
-
-<?php require_once $abs_us_root . $us_url_root . 'users/includes/html_footer.php'; ?>
-```
-
-**The order is not stylistic.** Each step depends on the last:
-
-- `init.php` must run first — nothing else has a database, a session, or a
-  `$user` object until it has.
-- `prep.php` comes **before** the security check, not after. It opens the
-  template, so a page that dies on the security check still renders as a proper
-  page rather than a blank response.
-- `securePage()` comes before any page logic, so an unauthorized request never
-  reaches a query.
-- The footer closes what `prep.php` opened. Omitting it produces unclosed markup
-  that usually manifests as broken layout further down the page.
-
-## What `securePage()` actually decides
-
-`securePage($php_self)` is not simply "is this user logged in." It resolves the
-current path against UserSpice's `pages` table and applies whatever permission
-that row carries — which may be none.
-
-This is why **public pages call it too**. The car list, car detail, factory
-records, statistics and the privacy policy all call `securePage()` and are all
-reachable without an account: the call registers the page and looks up its
-tier, and their tier is public.
-
-`PagePermissionClassifier` assigns each page a tier. Pages under `app/admin/`,
-pages with `admin` or `edit` in the path, and pages under `app/owner/contact/`,
-`app/api/`, or `usersc/` are private. Most other paths, including `docs/`, are
-public.
-
-**A page is invisible to this system until it is registered.** After adding
-one, run `21-Fix-Page-Permissions.php` on test and then production. A page that
-is missing from the `pages` table can fail in an unpredictable way.
-
-## Path registration: `z_us_root.php`
-
-The `$path` array tells UserSpice which directories contain securable pages.
-Add a directory **only** when it contains files that call `securePage()`.
-
-Pure API endpoints and action handlers that enforce auth inline are absent from
-`$path`. This applies to `app/api/cars/` and `app/api/shared/`. The
-`app/api/contact/` directory is listed because its files call `securePage()`.
-
-An unregistered directory does not throw an error. Its pages behave as if their
-permission rows do not exist.
-
-## Server globals
-
-Never read `$_SERVER` directly. `usersc/includes/server_globals.php` validates
-and exposes `$php_self`, `$is_https`, `$host`, `$method`, `$request_uri`,
-`$current_url`, `$current_origin`, `$remote_addr`, `$referer`, `$user_agent`.
-
-The reason is proxying: the site sits behind Cloudflare, so `$_SERVER['HTTPS']`
-and the raw host are not reliable indicators of what the client requested. The
-validated globals account for proxying. Raw `$_SERVER` reads do not.
-
-## Template layering
-
-The active template is `usersc/templates/customizer/` with an `elanregistry`
-child theme. Two rules matter:
-
-- `/users/` and most of `usersc/templates/` are **upstream UserSpice** — do not
-  edit them. Project-owned exceptions are listed in
-  [CLAUDE.md](https://github.com/elan-registry/registry/blob/main/CLAUDE.md).
-- To add navigation, edit `file_nav_custom.php`, not `navigation.php`. To add
-  footer content, inject from `usersc/includes/footer.php`.
-
-Editing upstream files works right up until the next framework update silently
-reverts them.
-
-## Where to go next
-
-| You need | Go to |
-| --- | --- |
-| The full boot sequence, file by file | [PAGE_LOADING_FLOW.md][plf] |
-| Permission model and access control | [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control) |
-| Registering a page in the admin UI | [Page Manager](Page-Manager) |
-| Coding standards for page logic | [CODING_STANDARDS.md][cs] |
-
-[plf]: https://github.com/elan-registry/registry/blob/main/docs/development/PAGE_LOADING_FLOW.md
-[cs]: https://github.com/elan-registry/registry/blob/main/docs/development/CODING_STANDARDS.md
+The Registry's [CLAUDE.md](https://github.com/elan-registry/registry/blob/main/CLAUDE.md)
+lists the project-owned template files. Do not copy page boilerplate or file
+paths from this Wiki. They can become out of date when the application changes.
 
 ---
 
-**Last Updated**: 2026-08-17
-**Applies to Versions**: v2.29.0+
-**UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — covers page initialization concepts. See PAGE_LOADING_FLOW.md for the boot sequence.
-
-**Previous**: [Registry Installation](Registry-Installation) | **Home**: [Home](Home) | **Next**: [Customization and Integration Patterns](Customization-and-Integration-Patterns)
+**Last Updated**: 2026-09-27
+**Content-Review-Status**: Reviewed

@@ -41,8 +41,7 @@ affect.
 
 - **[Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept)** —
   *Users* is the authentication concept, *Owners* is the registry domain concept.
-  The distinction runs through every table, class and page in the codebase, and
-  nothing else here reads correctly without it.
+  The distinction keeps account terms separate from registry terms.
 
 ### 2. The framework you use
 
@@ -54,36 +53,34 @@ affect.
 
 - **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** —
   the overview, and the map to everything below it
-  - [Database Schema and Data Model](Database-Schema-and-Data-Model) — entities, and the two patterns that explain the schema
-  - [PHP Architecture and Class Design](PHP-Architecture-and-Class-Design) — where code goes and why
-  - [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control) — permission levels
+  - [Database Schema and Data Model](Database-Schema-and-Data-Model) — the purpose of the car and owner data model
+  - [PHP Architecture and Class Design](PHP-Architecture-and-Class-Design) — how Registry code extends UserSpice
+  - [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control) — how account services and registry access relate
   - [File Storage and Image Handling](File-Storage-and-Image-Handling)
-  - [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) — Cloudflare, Brevo, Maps, Turnstile
+  - [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) — an overview of external services
   - [Key User Flows](Key-User-Flows) — what people actually do with it
 
-### 4. Building something
+### 4. Understand application behavior
 
 - **[Understanding the Page Framework](Understanding-the-Page-Framework)** —
-  the five-part page pattern, and why the order matters
+  how UserSpice prepares a request and the application checks access
 - **[UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control)** —
   the permission model in practice
-- **[Page Manager](Page-Manager)** — registering a page so it is visible to the
-  permission system at all
+- **[Page Manager](Page-Manager)** — the role of page registration and access rules
 - **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** —
   extending without changing UserSpice core
 - **[Navigation and Menus](Navigation-and-Menus)**
 
 ### 5. Working on it
 
-- **[Development Workflow](Development-Workflow)** — milestone lifecycle and
-  branching, narratively
-- **[Developer Tools](Developer-Tools)** — what each quality check owns
+- **[Development Workflow](Development-Workflow)** — the main steps in a code change
+- **[Developer Tools](Developer-Tools)** — an overview of automated checks
 - **[Database Migrations and Deployment](Database-Migrations-and-Deployment)** —
   how schema changes reach production
 
 ### Feature deep-dives
 
-- **[Car Transfer System](Car-Transfer-System)** — ownership transfer end to end
+- **[Car Transfer System](Car-Transfer-System)** — why staff review ownership transfers
 - **[UserSpice Admin Dashboard](UserSpice-Admin-Dashboard)**
 
 ### Reference
@@ -101,7 +98,6 @@ signatures and implementation details, see repository documentation:
 | Understanding "why" | This wiki | Learning concepts and architecture |
 | **What the system does, and for whom** | [SYSTEM_OVERVIEW.md](https://github.com/elan-registry/registry/blob/main/docs/development/SYSTEM_OVERVIEW.md) | Orienting on capabilities by role, deliberate omissions, and known gaps |
 | Function signatures | [USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md) | Looking up how to call a function |
-| Code patterns | [Customization and Integration Patterns](Customization-and-Integration-Patterns) | Implementing features |
 | Database schema | [DATABASE.md](https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md) | Understanding data structure |
 | Debugging issues | [PAGE_LOADING_FLOW.md](https://github.com/elan-registry/registry/blob/main/docs/development/PAGE_LOADING_FLOW.md) | Troubleshooting initialization |
 | Testing conventions | [TESTING.md](https://github.com/elan-registry/registry/blob/main/docs/testing/TESTING.md) | Understanding test tiers and UserSpice DB quirks |
@@ -110,10 +106,10 @@ signatures and implementation details, see repository documentation:
 
 **Key Concepts**:
 
-- [UserSpice Authentication and Permissions](UserSpice-Services-and-Core-Concepts#core-services-userspice-provides)
-- [How Pages Initialize](Understanding-the-Page-Framework#the-standard-page-pattern)
+- [UserSpice Authentication and Permissions](UserSpice-Services-and-Core-Concepts)
+- [How Pages Initialize](Understanding-the-Page-Framework)
 - [Security Model](UserSpice-Integration-and-Access-Control)
-- [Where to Put Code](Customization-and-Integration-Patterns#the-philosophy-safe-customization)
+- [Where to Put Code](Customization-and-Integration-Patterns)
 
 **Common Tasks**:
 
@@ -121,9 +117,7 @@ signatures and implementation details, see repository documentation:
 
 **Troubleshooting**:
 
-- [Page not registered error](Troubleshooting-Guide#page-not-registered-error)
-- [Permission denied errors](Troubleshooting-Guide#permission-denied-on-page-you-should-have-access-to)
-- [Server variables not working](Troubleshooting-Guide#server-variables-arent-working)
+- [Troubleshooting Guide](Troubleshooting-Guide)
 
 ## Getting Help
 
@@ -142,7 +136,5 @@ signatures and implementation details, see repository documentation:
 
 ---
 
-**Last Updated**: 2026-08-17
-**Applies to Versions**: v2.29.0+
-**UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — reading order rebuilt against current pages
+**Last Updated**: 2026-09-27
+**Content-Review-Status**: Reviewed

@@ -10,11 +10,11 @@
 - [Users, Profiles, and the Owner Concept](Users-Profiles-and-the-Owner-Concept) — the vocabulary everything uses
 - [UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts) — the framework
 - [Elan Registry Architecture](Elan-Registry-Architecture-and-Database-Design) — the overview
-  - [Database Schema and Data Model](Database-Schema-and-Data-Model)
-  - [PHP Architecture and Class Design](PHP-Architecture-and-Class-Design)
-  - [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control)
-  - [File Storage and Image Handling](File-Storage-and-Image-Handling)
-  - [External Integrations and Infrastructure](External-Integrations-and-Infrastructure)
+  - [Database Schema and Data Model](Database-Schema-and-Data-Model) — data model concepts
+  - [PHP Architecture and Class Design](PHP-Architecture-and-Class-Design) — framework and project code
+  - [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control) — account and page access concepts
+  - [File Storage and Image Handling](File-Storage-and-Image-Handling) — overview
+  - [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) — overview
     - [Brevo Webhook Configuration](Brevo-Webhook-Configuration) — draft
   - [Key User Flows](Key-User-Flows)
 

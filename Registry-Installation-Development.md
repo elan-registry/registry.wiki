@@ -4,9 +4,6 @@ Continues from [Registry Installation](Registry-Installation) after UserSpice
 and the registry code are in place. Covers `.env` for local development,
 installing dependencies, database setup, sample data, and local test suites.
 
-> **Note:** This installation guide is currently being rewritten for
-> Elan Registry v2.29.1 and may not yet reflect every recent change.
-
 ## Step 3.0: Configure Environment Variables
 
 The application uses `vlucas/phpdotenv` to load a plaintext `.env` file at
@@ -82,8 +79,7 @@ npm install
 ./scripts/setup-git-hooks.sh
 ```
 
-If `npm install` warns about vulnerabilities or blocked install scripts,
-see [Troubleshooting Guide: npm install Warnings](Troubleshooting-Guide#npm-install-warnings).
+If setup fails, see the [Troubleshooting Guide](Troubleshooting-Guide).
 
 **Development-Only Dependencies (`vendor/`):**
 
@@ -201,8 +197,8 @@ page's Step 7.0 covers local verification.
 
 ---
 
-**Last Updated**: 2026-08-16
-**Applies to Versions**: v2.29.1+
+**Last Updated**: 2026-09-27
+**Applies to Versions**: v2.30.3+
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review
 

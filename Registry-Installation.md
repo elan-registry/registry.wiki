@@ -5,9 +5,6 @@ Elan Registry: installing UserSpice, laying the registry code on top, and
 configuring the shared application settings. Once your environment is
 running, continue to the development or production guide for the rest.
 
-> **Note:** This installation guide is currently being rewritten for
-> Elan Registry v2.29.1 and may not yet reflect every recent change.
-
 ## Step 0.0: Security Considerations
 
 Review these before you install anything — file permissions and key handling
@@ -257,8 +254,7 @@ failure recovery) — this step only covers testing the result.
 - [ ] Contact forms send mail (check Mailtrap in development, or the
       configured Brevo sender in production)
 - [ ] Car registration, editing, and image upload work end-to-end
-- [ ] Navigation menus render (see [Troubleshooting Guide: Menu Navigation
-      Issues](Troubleshooting-Guide#menu-navigation-issues) if not)
+- [ ] Navigation menus render (see the [Troubleshooting Guide](Troubleshooting-Guide) if not)
 - [ ] Version information displays correctly in the footer (production)
 
 ## Next Steps
@@ -282,8 +278,8 @@ failure recovery) — this step only covers testing the result.
 
 ---
 
-**Last Updated**: 2026-08-16
-**Applies to Versions**: v2.29.1+
+**Last Updated**: 2026-09-27
+**Applies to Versions**: v2.30.3+
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review
 

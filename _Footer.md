@@ -8,4 +8,4 @@
 **Repository**: [elan-registry/registry](https://github.com/elan-registry/registry) ·
 **Developer docs**: [docs/development](https://github.com/elan-registry/registry/tree/main/docs/development)
 
-Last Updated: 2026-08-17 | UserSpice 6.x.x | Elan Registry v2.29.0+
+Last Updated: 2026-09-27
