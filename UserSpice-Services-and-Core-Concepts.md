@@ -211,7 +211,7 @@ This three-layer approach (type, validate, parameterize, sanitize) provides defe
 ```php
 // Safe database query with parameterized values
 $result = $db->query(
-    "SELECT * FROM cars WHERE id = ? AND owner_id = ?",
+    "SELECT * FROM cars WHERE id = ? AND user_id = ?",
     [$carId, $userId]
 );
 ```

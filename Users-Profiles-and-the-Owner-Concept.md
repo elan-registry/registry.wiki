@@ -326,112 +326,28 @@ if ($owner->exists()) {
 
 ### Owner Denormalization
 
-Car table contains **denormalized owner data**:
-
-```sql
-cars table:
-id
-chassis
-model_name
-owner_id        ← User ID (FK to users table)
-owner_location  ← Cached location from profiles
-owner_name      ← Cached name from users
-```
+The car record contains `user_id`, which identifies its owner. It also stores
+copies of selected owner contact and location fields for application use. The
+current column list and synchronization rules are documented in the Registry's
+[DATABASE.md](https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md).
 
 ### Why Denormalize?
 
-**Performance**: Avoid JOIN for common queries
-
-```php
-// Fast - no JOIN needed
-SELECT id, chassis, owner_location FROM cars WHERE verified = 1 LIMIT 10;
-
-// vs
-
-// Slow - requires JOIN
-SELECT c.id, c.chassis, p.city FROM cars c
-JOIN users u ON c.owner_id = u.id
-LEFT JOIN profiles p ON u.id = p.user_id
-LIMIT 10;
-```
+This duplication supports application workflows without requiring every
+operation to join the owner profile. The exact fields and synchronization
+behavior can change; use the Registry database documentation as the current
+reference.
 
 ### How Synchronization Works
 
-**Application-Level Sync via Car Class**: The `cars` table stores copies of
-owner contact fields. The application keeps them in sync through two mechanisms
-(v2.30.1+):
+The Registry stores copies of selected owner fields on each car record. The
+application updates these fields when the owner updates their profile. The
+current field list and sync behavior are in the Registry's
+[DATABASE.md](https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md).
 
-**1. Car-save time sync (when an owner edits a car)**:
-
-When `Car::update()` changes car data, `OwnerContactRefresher` reads owner
-contact fields from the profile. It then writes those fields to the car. The
-nine fields are email, fname, lname, website, city, state, country, lat, and lon.
-
-```php
-// Car::update() accepts owner fields
-$car->update([
-    'id' => $carId,
-    'fname' => 'John',           // Owner first name
-    'lname' => 'Smith',          // Owner last name
-    'city' => 'Portland',        // Owner location
-    'state' => 'Oregon',
-    'country' => 'USA',
-    'lat' => '45.5',
-    'lon' => '-122.6',
-    'token' => $csrfToken
-]);
-```
-
-**2. Profile-save time sync (when an owner updates the profile)**:
-
-When an owner saves a profile, `Owner::syncOwnerFieldsToCars()` writes all nine
-owner contact fields to each car that the owner owns. This keeps the cars in
-sync with the profile.
-
-**3. Email verification sync**:
-
-When an owner verifies an email change through the link, the
-`sync_owner_email_on_verify.php` hook updates the email on the owner's cars.
-
-**The Car class accepts these owner fields** (`$validCarFields` in `Car.php`):
-
-```php
-$validCarFields = [
-    'id', 'user_id', 'year', 'model', 'series', 'variant', 'type',
-    'chassis', 'chassis_override', 'color', 'engine', 'purchasedate', 'solddate',
-    'website', 'comments', 'image', 'mtime',
-    'email', 'fname', 'lname', 'join_date', 'city', 'state', 'country', 'lat', 'lon'
-];
-```
-
-The `Car` class accepts `website` in its field allowlist. The owner-facing car
-form does not accept a per-car website value. Update the owner's profile
-website to change `cars.website`. The sync mechanisms above propagate the value
-to each car.
-
-### Important: Direct Updates NOT Recommended
-
-```php
-// ❌ WRONG - Don't directly update cars table
-$db->query(
-    "UPDATE cars SET fname = ?, lname = ? WHERE id = ?",
-    ['John', 'Smith', $carId]
-);
-// This bypasses validation and doesn't sync with source data
-```
-
-**✅ CORRECT - Use Car class update method**:
-
-```php
-$car = new Car($carId);
-$car->update([
-    'id' => $carId,
-    'fname' => 'John',
-    'lname' => 'Smith',
-    'token' => $csrfToken
-]);
-// Data is validated and stored in cars table
-```
+Class methods and update rules can change. See the Registry's
+[CLASSES.md](https://github.com/elan-registry/registry/blob/main/docs/development/CLASSES.md)
+before you change application code.
 
 ## Practical Examples
 
@@ -514,7 +430,7 @@ $carId = (int)Input::get('id');
 $car = new Car($carId);
 
 $currentUserId = (int)$user->data()->id;
-$carOwnerId = (int)$car->data()->owner_id;
+$carOwnerId = (int)$car->data()->user_id;
 
 // User can edit if they own car or are admin
 $canEdit = ($currentUserId === $carOwnerId) || hasPerm([2]);
@@ -589,10 +505,14 @@ $ownerData->website        // Website URL
 
 ```php
 $car = new Car($carId)->data();
-$car->owner_id         // User ID (FK to users)
-$car->owner_name       // Cached: user fname
-$car->owner_location   // Cached: profile city
+$car->user_id          // Owner's user ID
+$car->fname            // Synced owner first name
+$car->city             // Synced owner city
 ```
+
+For the current car columns and class interfaces, see the Registry's
+[DATABASE.md](https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md)
+and [CLASSES.md](https://github.com/elan-registry/registry/blob/main/docs/development/CLASSES.md).
 
 ## Troubleshooting
 
@@ -657,9 +577,7 @@ $ownerData = $owner->data();
 
 ---
 
-**Last Updated**: 2026-09-06 (v2.30.1 — owner-contact sync updated, timestamp migration, CSRF to rate-limiting)
-**Applies to Versions**: v2.30.1+
-**UserSpice Version**: 6.0.3
+**Last Updated**: 2026-09-27
 **Content-Review-Status**: Reviewed
 
 **Previous**: [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control)
