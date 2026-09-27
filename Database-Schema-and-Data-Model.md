@@ -164,14 +164,13 @@ erDiagram
     }
 ```
 
-> **Note:** `elan_image_max`, `elan_admin_emails`, and 5 related columns
-> (`elan_image_dir`, `elan_image_upload_max_size`, `elan_image_display_max_size`,
-> `elan_image_thumbnail_sizes`, `elan_feedback_email`) are no longer read by
-> the application as of #1067 — that config moved to checked-in PHP constants
-> (`usersc/includes/config.php`) and `.env`. The columns themselves still
-> exist (drop deferred to #1822) but are dead weight, not a live config
-> source. See [File Storage and Image Handling](File-Storage-and-Image-Handling)
-> for the current constants.
+> **Note:** The application does not read `elan_image_max`, `elan_admin_emails`,
+> or these related columns: `elan_image_dir`, `elan_image_upload_max_size`,
+> `elan_image_display_max_size`, `elan_image_thumbnail_sizes`, and
+> `elan_feedback_email`. These columns remain in `settings`. Image and email
+> configuration uses PHP constants and `.env` values. See
+> [File Storage and Image Handling](File-Storage-and-Image-Handling) for image
+> settings.
 
 ## Two patterns explain most of the schema
 
@@ -180,11 +179,8 @@ erDiagram
 `cars.user_id` is the single authoritative statement of who owns a car. There
 is no junction table and no many-to-many sharing.
 
-There used to be. `car_user` recorded ownership as `(userid, car_id)` rows in
-parallel with `cars.user_id`, with no foreign key holding the two in agreement —
-and they drifted, producing rows that disagreed about who owned what. Both it
-and `car_user_hist` were dropped in v2.26.2 (issue #1162). If you find a query
-or a document that joins through `car_user`, it predates that removal.
+No junction table stores car ownership. Use `cars.user_id` as the authoritative
+owner ID. Do not write queries that join through `car_user` or `car_user_hist`.
 
 ### 2. Owner data is deliberately duplicated onto `cars`
 
@@ -192,8 +188,8 @@ Ten columns on `cars` — `fname`, `lname`, `email`, `city`, `state`, `country`,
 `lat`, `lon`, `website`, `join_date` — are copies of the owner's profile.
 
 This is intentional. The car list and map render thousands of rows with owner
-name and location; joining `users` and `profiles` on every one of those was the
-performance problem the denormalization solves. See
+name and location. The duplicated fields avoid a join to `users` and `profiles`
+for every row. See
 [ADR-002](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-002-denormalized-cars-table-cached-owner-data.md).
 
 The cost is that two places hold the same fact, so they can diverge. Three
@@ -201,22 +197,18 @@ mechanisms keep them together:
 
 - Profile edits propagate through `Owner::syncLocationToCars()`
 - Ownership transfers rewrite the cached fields as part of the transfer
-- An admin re-sync tool repairs drift when it happens anyway
+- An admin re-sync tool repairs drift
 
 **Never write the cached columns directly.** Update the profile and let the sync
-run; a direct write is overwritten the next time anything syncs.
+run. A direct write is overwritten by the next sync.
 
 ## Audit trail
 
-Changes to `cars` are recorded in `cars_hist` by database trigger, not by
-application code — so the history holds even if a write bypasses the normal
-path.
+Database triggers record changes to `cars` in `cars_hist`. The triggers also
+record writes that bypass the normal application path.
 
-The trigger bodies mirror every `cars` column, so a schema change to `cars`
-is also a trigger change. v2.30.0 (#1155) added the verification columns
-`owner_last_updated`, `vericode_sent_at` and `email_bounced` to both tables
-and rebuilt all three triggers in the same migration; the column-by-column
-reference and the trigger bodies live in
+The trigger bodies mirror every `cars` column. Update the triggers when you
+change the `cars` schema. The column reference and trigger bodies are in
 [DATABASE.md](https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md).
 
 ```mermaid
@@ -271,6 +263,6 @@ for why.
 **Last Updated**: 2026-08-17
 **Applies to Versions**: v2.29.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — trimmed to the conceptual layer; column reference moved to DATABASE.md
+**Content-Review-Status**: Reviewed — covers schema concepts. See DATABASE.md for the column reference.
 
 **Previous**: [Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design) | **Home**: [Home](Home) | **Next**: [PHP Architecture and Class Design](PHP-Architecture-and-Class-Design)

@@ -53,9 +53,8 @@ different tool, and none of them overrides `.env`:
   `E2E_*` test-account credentials, `PLAYWRIGHT_BASE_URL` and
   `CAR_ID_STANDARD`. The app never reads it, so don't put database or other
   app settings there — they belong in `.env`.
-- **`.env.test.local`** — read only by the PHP integration tests. Points at a
-  separate, disposable test database; copy it from
-  `.env.test.local.sample`.
+- **`.env.test.local`** — read only by the PHP integration tests. It points at a
+  separate, disposable test database. Copy it from `.env.test.local.sample`.
 
 Which tool reads which file, and why they stay separate:
 [ENVIRONMENT.md — Which File Is Read by What](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md#which-file-is-read-by-what).
@@ -64,8 +63,8 @@ Which tool reads which file, and why they stay separate:
 and transfer-request expiry are **not** `.env` values — they're checked-in
 PHP constants in `usersc/includes/config.php` (e.g. `ELAN_IMAGE_MAX`,
 `ELAN_IMAGE_UPLOAD_MAX_SIZE`, `TRANSFER_REQUEST_EXPIRY_DAYS`). Review that
-file directly if you need to change one; there is no admin UI or `.env` key
-for these.
+file directly if you need to change a value. No admin UI or `.env` key controls
+these settings.
 
 ## Step 4.0: Install Dependencies
 
@@ -104,23 +103,23 @@ the required plugins once you reach that step.
 The database is provisioned in three layers:
 
 1. **Stock UserSpice base** — created by the UserSpice installation wizard
-   (Step 1.0 of [Registry Installation](Registry-Installation));
+   (Step 1.0 of [Registry Installation](Registry-Installation)).
 2. **Migrations** — `composer migrate` applies the ElanRegistry baseline
    migration (custom tables, profile/settings columns, audit triggers,
    foreign keys) plus every later schema delta, and the one-time
    configuration those deltas carry: application settings, the `noowner`
    system account, and the baseline permission tiers
 3. **Seeds** — `composer seed:run` populates reference data (car models,
-   factory records, page registrations); every seed is idempotent
-   (re-running is a safe no-op)
+   factory records, and page registrations). Every seed is idempotent.
+   Re-running it is a safe no-op.
 
 Phinx tracks which migrations have run (in the `phinxlog` table) and never
 re-runs them, so the whole flow is safe to repeat.
 
 **Never hand-edit a migration file after it has been applied to any
 environment.** Migrations in `database/migrations/` are named with a
-timestamp prefix (e.g., `20260709000000_add_elanregistry_baseline.php`); if
-a change is needed after the fact, write a new migration instead.
+timestamp prefix (e.g., `20260709000000_add_elanregistry_baseline.php`). If
+you need to change the schema later, write a new migration.
 
 Prerequisites: `.env` configured (Step 3.0), dependencies installed
 (Step 4.0).
@@ -146,21 +145,14 @@ composer seed:run
 Run a single seed with `vendor/bin/phinx seed:run -s <ClassName>`. All seeds
 are idempotent and safe to re-run.
 
-**Configuration is applied by migrations, not seeds.** Three things that used
-to be seeded now run in Step 5.0's `composer migrate`:
+**Migrations apply configuration. Seeds do not.** Step 5.0's `composer migrate`
+applies these settings:
 
 | Migration | Applies |
 | --- | --- |
 | `UpdateSettingsBaselineDefaults` | ElanRegistry `settings` defaults — the single row UserSpice reads on every page load, including `elan_image_max` |
 | `RegisterNoownerAccount` | The `noowner` system account (GDPR reassignment target) |
 | `RegisterBaselinePermissions` | Permission tiers 1/2/3 (User, Administrator, Editor) |
-
-They were converted from seeds because a seed is repeatable by design, and
-"apply once during provisioning" is migration semantics. The old
-`SettingsBaselineSeed` also never actually ran on a real install: UserSpice's
-install wizard creates `settings` row 1 before `composer seed:run` executes,
-so the seed's "row already exists, skip" guard fired every time and silently
-dropped every default it was supposed to write.
 
 To check what a setting should be, read the migration — it is the source of
 truth for a provisioned install.

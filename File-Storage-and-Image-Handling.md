@@ -62,12 +62,10 @@ flowchart TD
     end
 ```
 
-**Configuration**: checked-in PHP constants in `usersc/includes/config.php`
-(as of #1067 — formerly web-editable `settings` table columns; the columns
-still exist but the app no longer reads them, see #1822). To change any of
-these, edit `config.php` directly — there is no admin UI. The exact constant
-names and current values are not yet documented in a repo reference doc;
-until they are, read `config.php` directly rather than trusting a copy here.
+**Configuration**: PHP constants in `usersc/includes/config.php` control image
+limits and transfer-request expiry. The app does not read the related `settings`
+table columns. Edit `config.php` to change these values. There is no admin UI.
+Read `config.php` for the exact constant names and current values.
 
 **Serving images**:
 
@@ -152,4 +150,4 @@ Document access control is managed via `DocumentConfig::getCategories()` which d
 **Last Updated**: 2026-09-05
 **Applies to Versions**: v2.29.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — fixed the documented temp-upload path (was `/app/images/tmp/`, actually `userimages/{carId}/temp/`); trimmed constants/method signatures/merge detail to link to CLASSES.md, which already owns them
+**Content-Review-Status**: Reviewed — describes current image storage paths, configuration, and processing. See CLASSES.md for class details.

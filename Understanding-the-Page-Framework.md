@@ -59,27 +59,26 @@ records, statistics and the privacy policy all call `securePage()` and are all
 reachable without an account: the call registers the page and looks up its
 tier, and their tier is public.
 
-Which tier a page gets is decided by `PagePermissionClassifier`, not by hand:
-anything under `app/admin/`, anything with `admin` or `edit` in the path,
-`app/owner/contact/`, `app/api/` and `usersc/` are private; most other paths,
-including `docs/`, are public.
+`PagePermissionClassifier` assigns each page a tier. Pages under `app/admin/`,
+pages with `admin` or `edit` in the path, and pages under `app/owner/contact/`,
+`app/api/`, or `usersc/` are private. Most other paths, including `docs/`, are
+public.
 
-**A new page is invisible to this system until it is registered.** After adding
+**A page is invisible to this system until it is registered.** After adding
 one, run `21-Fix-Page-Permissions.php` on test and then production. A page that
-is missing from the `pages` table does not fail open or closed predictably —
-it fails confusingly.
+is missing from the `pages` table can fail in an unpredictable way.
 
 ## Path registration: `z_us_root.php`
 
 The `$path` array tells UserSpice which directories contain securable pages.
 Add a directory **only** when it contains files that call `securePage()`.
 
-Pure API endpoints and action handlers that enforce auth inline — `app/api/cars/`,
-`app/api/shared/` — are deliberately absent. `app/api/contact/` is the exception:
-its files do call `securePage()`, so it is listed.
+Pure API endpoints and action handlers that enforce auth inline are absent from
+`$path`. This applies to `app/api/cars/` and `app/api/shared/`. The
+`app/api/contact/` directory is listed because its files call `securePage()`.
 
-Getting this wrong is quiet. An unregistered directory does not throw; its pages
-just behave as though their permission row does not exist.
+An unregistered directory does not throw an error. Its pages behave as if their
+permission rows do not exist.
 
 ## Server globals
 
@@ -88,8 +87,8 @@ and exposes `$php_self`, `$is_https`, `$host`, `$method`, `$request_uri`,
 `$current_url`, `$current_origin`, `$remote_addr`, `$referer`, `$user_agent`.
 
 The reason is proxying: the site sits behind Cloudflare, so `$_SERVER['HTTPS']`
-and the raw host are not reliable indicators of what the client actually
-requested. The validated globals account for that; raw `$_SERVER` reads do not.
+and the raw host are not reliable indicators of what the client requested. The
+validated globals account for proxying. Raw `$_SERVER` reads do not.
 
 ## Template layering
 
@@ -122,6 +121,6 @@ reverts them.
 **Last Updated**: 2026-08-17
 **Applies to Versions**: v2.29.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — trimmed to the conceptual layer; boot sequence moved to PAGE_LOADING_FLOW.md
+**Content-Review-Status**: Reviewed — covers page initialization concepts. See PAGE_LOADING_FLOW.md for the boot sequence.
 
 **Previous**: [Registry Installation](Registry-Installation) | **Home**: [Home](Home) | **Next**: [Customization and Integration Patterns](Customization-and-Integration-Patterns)

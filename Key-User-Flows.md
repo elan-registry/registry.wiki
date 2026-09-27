@@ -72,13 +72,9 @@ search and returns paginated results in the standard `ApiResponse` shape.
 
 ## Ownership Transfer
 
-See [Car Transfer System](Car-Transfer-System) for the full flow, validation
-rules, status model, and edge cases — that page is verified against current
-code and this page would only duplicate it (with a real risk of going stale
-independently, which is what happened previously: an earlier version of this
-section implied `status` moves through an `approved` state before
-`completed`, which [Car Transfer System](Car-Transfer-System) documents as
-never actually written).
+See [Car Transfer System](Car-Transfer-System) for the transfer flow, validation
+rules, status model, and edge cases. That page is the reference for transfer
+behavior.
 
 ## Contacting a Car Owner
 
@@ -86,11 +82,11 @@ never actually written).
 2. Taken to the contact form under `app/owner/contact/`, with the car
    pre-selected
 3. Sender and recipient info pre-filled from database
-4. User writes message (max 2000 chars), submits with CSRF token
-5. The endpoint under `app/api/contact/` validates and sends email to the
-   car owner with the sender's contact info; inline success/error feedback
-   via `ElanRegistryAPI`, no full page reload
-6. Logged to audit trail
+4. User writes a message (max 2000 chars) and submits it with a CSRF token.
+5. The endpoint in `app/api/contact/` validates the message and sends it to the
+   car owner with the sender's contact info.
+6. `ElanRegistryAPI` shows success or error feedback without a full page reload.
+7. The system logs the contact in the audit trail.
 
 ```mermaid
 sequenceDiagram
@@ -238,4 +234,4 @@ rather than assuming this diagram stays current indefinitely.
 **Last Updated**: 2026-09-22
 **Applies to Versions**: v2.30.3+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — corrected pre-reorg paths throughout (`app/cars/` → `app/owner/cars/`, `app/contact/` → `app/owner/contact/`), removed a nonexistent `chassis-lookup.php` reference, rewrote the Admin Workflow diagram against the current 4-tab dashboard + single-page maintenance split (#1225), and dropped the duplicate Ownership Transfer diagram in favor of Car Transfer System, which documents the status model correctly
+**Content-Review-Status**: Reviewed — describes current user flows. See Car Transfer System for transfer behavior.

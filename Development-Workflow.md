@@ -227,7 +227,13 @@ structure is: `main` ← `milestone/vX.Y.Z` ← `issue/NNN-slug`
   > If any check fails, the commit is rejected. **You are responsible for
   > fixing the problems** and re-committing.
   >
-  > **PHPStan Baseline Hygiene (v2.26.2+):** PHPStan runs at level 5. Pre-existing errors are tracked in `phpstan-baseline.neon`. When you modify any PHP file in `app/`, `usersc/`, or other scanned paths, run PHPStan on it and fix all errors it reports (the baseline silently suppresses pre-existing ones — anything reported is new). `reportUnmatchedIgnoredErrors: true` is set, so CI rejects stale baseline entries once they're fixed. See `Developer-Tools.md` for commands.
+  > **PHPStan Baseline Hygiene (v2.26.2+):** PHPStan runs at level 5.
+  > `phpstan-baseline.neon` lists known errors. When you change a PHP file in
+  > `app/`, `usersc/`, or another scanned path, run PHPStan on it. Fix each
+  > error it reports. The baseline suppresses known errors. CI reports errors
+  > that are not in the baseline. The setting
+  > `reportUnmatchedIgnoredErrors: true` makes CI reject baseline entries that
+  > have no matching error. See `Developer-Tools.md` for commands.
 
 ### Push and create a PR [claude]
 

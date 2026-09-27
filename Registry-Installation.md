@@ -161,8 +161,8 @@ and activated through UserSpice's Plugin Manager:
 | --- | --- |
 | **Auto Assign Usernames** | Hides the username field and auto-assigns usernames on registration |
 | **getSettings Function** | Provides global settings access via `getSettings()` |
-| **Hooker Plugin** | Custom hooks system for code injection points (required for Turnstile hooks; may only require an update) |
-| **Brevo Sendinblue Plugin** | API-based email delivery, replacing PHP mail() (300 emails/day free) |
+| **Hooker Plugin** | Custom hooks system for code injection points. Turnstile hooks require this plugin. An update may be sufficient. |
+| **Brevo Sendinblue Plugin** | API-based email delivery (300 emails/day free) |
 
 When finished, all four plugins should show **Active** in the Plugin Manager.
 
@@ -207,12 +207,10 @@ migration is the sole source of truth for these values. It updates the
 row itself when provisioning without the wizard (`scripts/provision-schema.sh`),
 so both install shapes end up identical.
 
-There is no seed fallback: `SettingsBaselineSeed` was deleted in #1679. Its
-guard skipped unconditionally on every real install — the wizard creates
-`settings` row 1 before `composer seed:run` runs, so "row already exists,
-skip" fired every time and silently dropped every default it was meant to
-write. Re-run `composer seed:run` (safe/idempotent) if you add plugins or
-pages after this point.
+The settings migration is the source of truth for configuration defaults.
+Seeds populate plugins and page registrations. If you add plugins or pages
+after provisioning, run `composer seed:run` again. The command is safe to
+repeat.
 
 ## Step 7.0: Verification and Testing
 

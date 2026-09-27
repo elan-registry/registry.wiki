@@ -1,7 +1,7 @@
 # Brevo Webhook Configuration
 
-> **DRAFT** — configured and verified on test.elanregistry.org. Production webhook
-> registration is deferred to v2.30.6 (issue #2088).
+> **DRAFT** — configuration is verified on test.elanregistry.org. Production
+> registration status needs verification.
 >
 > **Last Updated**: 2026-09-22 | **Applies to**: v2.30.2+ (bounce & delivery-status detection)
 >
@@ -15,9 +15,10 @@
 
 ## Where
 
-Brevo dashboard → **Plugins & Integrations → Webhooks**. Two tabs exist —
-**Outbound webhook** and **Inbound webhook**. Registry uses **Outbound**
-(Brevo → our endpoint); **Inbound** is a Pro-gated feature we don't use.
+In the Brevo dashboard, open **Plugins & Integrations → Webhooks**. The page has
+two tabs: **Outbound webhook** and **Inbound webhook**. Registry uses
+**Outbound** (Brevo → our endpoint). **Inbound** requires a Pro plan and is not
+used by the Registry.
 
 Click **Add webhook** → choose **Outbound webhook** → **Continue**. This
 starts a 3-step wizard: **Create outbound webhook → Endpoint → Actions**.
@@ -108,15 +109,14 @@ test/prod separation, so:
 
 ## Related
 
-- Suppression list: Brevo also maintains an account-level transactional
-  suppression list (`GET /v3/smtp/blockedContacts`) independent of the
-  webhook — addresses that hard-bounced or complained *before* any webhook
-  existed live there and won't re-fire a `Blocked` event on next send unless
-  re-added. See issue #1888 for reading it into the Registry.
+- Suppression list: Brevo maintains an account-level transactional suppression
+  list (`GET /v3/smtp/blockedContacts`) independently of the webhook. Contacts
+  on this list do not generate a `Blocked` event on a later send unless an
+  operator adds them again. See issue #1888 for Registry integration details.
 - **AbstractCronJob guarding** (#2090): All cron jobs — including the
-  verification email send batch job (`send_verification_batch`) registered in
-  v2.30.3 — are gated by the site-wide verification switch, not just webhook
-  consumers. The webhook itself is not gated; only what consumes its events is.
+  verification email batch job (`send_verification_batch`) — use the site-wide
+  verification switch. The webhook does not use this switch. Its event
+  consumers use the switch.
 - [EMAIL_SYSTEM.md](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md) —
   payload shapes, source IP ranges, and everything observed about how events
   actually arrive.
@@ -126,6 +126,6 @@ test/prod separation, so:
 **Last Updated**: 2026-09-22
 **Applies to Versions**: v2.30.2+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed against test.elanregistry.org; production webhook registration deferred to v2.30.6 (#2088)
+**Content-Review-Status**: Test configuration is verified. Production registration status needs verification.
 
 **Previous**: [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) | **Home**: [Home](Home) | **Next**: [Key User Flows](Key-User-Flows)

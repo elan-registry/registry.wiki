@@ -45,7 +45,7 @@ itself a folder. `ElanRegistry\Reference\CarModel` lives at
 ## Entity vs. repository
 
 `Car` is a **facade over `CarRepository`**, not an alternative to it. `Car`
-holds a private `CarRepository` and delegates its data access; the repository
+holds a private `CarRepository` and delegates data access to it. The repository
 owns the SQL.
 
 ```php
@@ -58,10 +58,10 @@ $car->update(['body_color' => 'Blue', 'csrf' => $token]);
 CarRepository::updateImage($carId, $imageJson);
 ```
 
-Use `Car` by default. Reach for `CarRepository` when the entity has no method
-for what you need — bulk queries, image writes, operations that do not belong to
-a single loaded car. **Do not** hand-write SQL against `cars` in a page; that is
-what the repository exists to prevent.
+Use `Car` by default. Use `CarRepository` for operations the entity does not
+provide, such as bulk queries and image writes. Use it for operations that do
+not belong to one loaded car. **Do not** write SQL against `cars` in a page.
+The repository handles those queries.
 
 The same split applies elsewhere: `CarTransferRepository` owns all SQL for
 `car_transfer_requests`, and every caller goes through it.
@@ -69,8 +69,8 @@ The same split applies elsewhere: `CarTransferRepository` owns all SQL for
 ## The conventions that matter
 
 **Typed exceptions, not generic ones.** Every domain failure throws a class from
-`ElanRegistry\Exceptions`, each carrying a user-safe message, a log category and
-an HTTP status. A caller can then respond to `CarNotFoundException` differently
+`ElanRegistry\Exceptions`. Each exception carries a user-safe message, a log
+category, and an HTTP status. A caller can then respond to `CarNotFoundException` differently
 from `CarValidationException` without parsing strings.
 
 **`ApiResponse` for every AJAX endpoint.** One JSON shape —
@@ -85,7 +85,7 @@ HTML-encodes, so storing its output and rendering it later double-encodes.
 Escape at the render layer with `htmlspecialchars()`, not on the way in.
 
 **Static utility classes have no state.** `CarView` and `OwnerView` generate
-HTML and touch no database; view logic and data access stay separate.
+HTML and do not access the database. View logic and data access stay separate.
 
 ## Where to go next
 
@@ -107,6 +107,6 @@ HTML and touch no database; view logic and data access stay separate.
 **Last Updated**: 2026-08-17
 **Applies to Versions**: v2.29.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — trimmed to conventions; class reference moved to CLASSES.md. Resolves the Car-vs-CarRepository contradiction against source.
+**Content-Review-Status**: Reviewed — describes current coding conventions. See CLASSES.md for class details.
 
 **Previous**: [Database Schema and Data Model](Database-Schema-and-Data-Model) | **Home**: [Home](Home) | **Next**: [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control)

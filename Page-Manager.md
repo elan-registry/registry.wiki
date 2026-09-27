@@ -464,10 +464,9 @@ If unsure what permission level to use:
 - **2** = Administrator
 - **3** = Editor
 
-There is no "Moderator" role. `isRegistryAdmin()` is `hasPerm([2, 3])`, so
-levels 2 and 3 are the two privileged roles and are treated as equivalent
-almost everywhere; admin-only code uses UserSpice's `isAdmin()`, which matches
-level 2 exclusively. See
+There is no "Moderator" role. `isRegistryAdmin()` is `hasPerm([2, 3])`.
+Levels 2 and 3 are the privileged roles. Admin-only code uses UserSpice's
+`isAdmin()`, which matches level 2 only. See
 [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control#permission-levels)
 for the authoritative table.
 

@@ -15,10 +15,8 @@ write them.
 Schema changes run at deploy time through Phinx, from the CLI. They do not run
 through a web page.
 
-The project used to apply DDL through admin-accessible FIX scripts. That put
-`DROP TABLE` behind a browser session, with no guarantee a change had been
-applied exactly once. Phinx replaced it: migrations are ordered, tracked in
-`phinxlog`, and idempotent by construction. See
+Use Phinx migrations for schema changes. Migrations are ordered and tracked in
+`phinxlog`. They do not apply the same change more than once. See
 [ADR-009](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-009-use-phinx-for-database-schema-migrations.md).
 
 FIX scripts still exist for data repair and one-off maintenance — operations
@@ -32,10 +30,10 @@ Pushing to `test` or `prod` triggers a server-side `post-receive` hook that runs
 Two consequences:
 
 - **A failed migration halts the deploy.** Fix the migration and push again.
-  Do not patch the database by hand to unblock it — the next deploy will find
-  the schema in a state no migration accounts for.
-- **`git push prod main` deploys to the live site.** `origin` is GitHub;
-  `prod` and `test` are deploy targets. Read the remote name twice.
+  Do not patch the database by hand. The next deploy may not account for the
+  altered schema.
+- **`git push prod main` deploys to the live site.** `origin` is GitHub.
+  `prod` and `test` are deploy targets. Check the remote name before you push.
 
 ## Writing a migration that can be rolled back
 
@@ -74,6 +72,6 @@ production data.
 **Last Updated**: 2026-08-17
 **Applies to Versions**: v2.29.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — trimmed to rationale and constraints; commands moved to the repo
+**Content-Review-Status**: Reviewed — explains migration use and deployment constraints. See the repository docs for commands.
 
 **Previous**: [Developer Tools](Developer-Tools) | **Home**: [Home](Home) | **Next**: [Troubleshooting Guide](Troubleshooting-Guide)

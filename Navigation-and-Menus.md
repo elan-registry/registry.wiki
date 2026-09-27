@@ -190,10 +190,8 @@ if (in_array(3, [2, 3])) {  // TRUE - user sees it
 
 ### Logged-Out User Behavior
 
-Logged-out users see menu items only if:
-
-- Item has no permission restriction (empty permissions field), OR
-- Item is explicitly marked public
+Logged-out users see a menu item if it has no permission restriction or if it
+is explicitly marked public.
 
 ## Elan Registry Navigation Implementation
 
