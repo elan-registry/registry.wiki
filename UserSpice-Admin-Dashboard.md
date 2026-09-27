@@ -36,7 +36,9 @@ Think of the dashboard as having four main workbenches:
 
 **Key concept**: Pages must be registered before UserSpice enforces access control on them. An unregistered page loads normally, but a registered private page will block access for unauthorized users.
 
-**Relates to Elan Registry**: The registry application has many pages for managing cars and owners. These pages are registered so that only appropriate users can access them. For example, admin pages are marked as private (accessible only to administrators), while public catalog pages are marked as public.
+**Relates to Elan Registry**: The registry has pages for car and owner management.
+Administrators register these pages and set their access levels. They mark admin
+pages as private and catalog pages as public.
 
 ### Permissions
 
@@ -60,14 +62,19 @@ Think of the dashboard as having four main workbenches:
 **What it does**:
 
 - Creates hierarchical menu structures (parent and child menu items)
-- Displays different menus to logged-in vs. anonymous users
+- Shows different menus to logged-in and anonymous users
 - Controls menu visibility based on user permissions
 - Supports Font Awesome icons for menu items
 - Uses an ordering system (10, 20, 30...) for easy insertion
 
-**Key concept**: The "Classic Menu" system is database-driven, meaning navigation items are stored in the database rather than hardcoded. This allows menus to change without code changes. Many menu items appear twice in the database: once for anonymous visitors and once for logged-in users, each with potentially different links or visibility.
+**Key concept**: The "Classic Menu" system stores navigation items in the
+database. Administrators can change menus without code changes. The database can
+store a menu item for anonymous visitors and another for logged-in users. The
+items can have different links or visibility.
 
-**Relates to Elan Registry**: The registry displays different navigation to different users. Anonymous visitors see a public catalog menu, while logged-in owners see additional options for managing their cars. Administrators see extra admin menu items.
+**Relates to Elan Registry**: The registry shows different navigation to
+different users. Anonymous visitors see a public catalog menu. Logged-in owners
+see options for managing their cars. Administrators see admin menu items.
 
 ### System Logs
 
@@ -83,7 +90,8 @@ Think of the dashboard as having four main workbenches:
 
 **Key concept**: Every significant action in the system generates a log entry. This creates an audit trail you can review to understand what happened, when, and by whom.
 
-**Relates to Elan Registry**: When a car is transferred between owners, logged in. When an administrator deletes a car record, logged in. When a user updates their profile, logged in. This creates a complete record of all registry changes.
+**Relates to Elan Registry**: The system logs car transfers, car deletions, and
+profile updates. These entries create an audit trail of registry changes.
 
 ## How the Sections Work Together
 
@@ -104,12 +112,12 @@ Action logged by [System Logs]
 
 1. **Owner logs in** to the registry
 2. **Page Manager** checks the cars/list.php page—it's registered as private
-3. **Permissions system** verifies the user has permission level 1+ (not anonymous)
-4. **Menus system** displays the owner's navigation menu (showing "My Cars" and "Add Car" options)
+3. **Permissions system** checks that the user has permission level 1 or higher
+4. **Menus system** shows the owner's menu with "My Cars" and "Add Car" options
 5. **System Logs** records the login event
 6. **Owner views their cars** and decides to edit one
 7. **Page Manager** again verifies access to the edit page
-8. **Permissions system** confirms the owner owns this car
+8. **Permissions system** checks that the owner owns the car
 9. **System Logs** records the edit action with details
 
 ## Navigation Structure
@@ -142,7 +150,8 @@ Within the dashboard, you'll find each major section as a separate page or tab:
 - System blocks unauthorized access
 - Examples: Admin management pages, owner account settings
 
-In code, you enforce this using `securePage()` function. The dashboard configuration determines what level is required.
+Call `securePage()` in code to enforce access. The dashboard sets the required
+permission level.
 
 ### Access Levels
 
@@ -156,7 +165,9 @@ Pages specify minimum permission level required. A page marked as "2" blocks use
 
 ### Language Keys for Internationalization
 
-Pages can have optional language keys (like `page_cars_list`) that connect to translation strings. This allows the same page to display different text based on the user's language setting. Page Manager stores these keys, and the application uses them to load appropriate translations.
+Pages can have optional language keys (like `page_cars_list`) that connect to
+translation strings. This lets a page show text in the user's language. Page
+Manager stores these keys. The application uses them to load translations.
 
 ### Folder Monitoring
 
@@ -170,7 +181,7 @@ You'll use the dashboard to:
 
 - Add new pages to the system when developers create them
 - Change access levels (promoting users, changing what pages are public/private)
-- Build or modify navigation menus for different user types
+- Build or change navigation menus for different user types
 - Review logs when users report issues or need audit trails
 - Manage user permissions and roles
 
@@ -178,7 +189,7 @@ You'll use the dashboard to:
 
 You'll reference the dashboard to:
 
-- Understand what pages are registered and their access requirements
+- Find registered pages and their access requirements
 - Know what permission levels correspond to user types
 - See how the permission system enforces access control (so you can use it correctly in code)
 - Review logs to understand user interactions and troubleshoot issues
@@ -200,14 +211,14 @@ The dashboard itself is typically restricted to administrators only. The pages a
 3. **Review logs regularly** to audit system activity
 4. **Update the page registry** when developers add new pages
 5. **Document custom permission levels** so developers understand access requirements
-6. **Keep menus organized** using the display order system (10, 20, 30...) to allow easy insertion
+6. **Keep menus organized** with the menu order values (10, 20, 30...) to allow easy insertion
 
 ## Next Steps
 
 To understand the dashboard sections in detail:
 
-- [Page Manager](Page-Manager) - Deep dive on page registration and routing
-- [Navigation and Menus](Navigation-and-Menus) - How navigation is configured
+- [Page Manager](Page-Manager) - Details about page registration and routing
+- [Navigation and Menus](Navigation-and-Menus) - How admins set up navigation
 - [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control) - How the permission system works in code
 
 ---

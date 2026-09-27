@@ -4,8 +4,8 @@ This guide covers the complete development workflow for Elan Registry:
 installation, git basics, the milestone development lifecycle, and merge
 conflict resolution.
 
-If you're already familiar with git and GitHub, see
-[Quick Reference](Quick-Reference) for a condensed version.
+If you're already familiar with git and GitHub, use the
+[repository quick reference](https://github.com/elan-registry/registry/blob/main/docs/development/QUICK_REFERENCE.md).
 
 ## Table of Contents
 
@@ -83,7 +83,7 @@ If you're already familiar with git and GitHub, see
 
 - **1.12** Read the
   [coding standards](https://github.com/elan-registry/registry/blob/main/docs/development/CODING_STANDARDS.md)
-  and [Quick Reference](Quick-Reference) before coding.
+  and the [repository quick reference](https://github.com/elan-registry/registry/blob/main/docs/development/QUICK_REFERENCE.md) before coding.
 
 ---
 
@@ -474,7 +474,7 @@ function getUserName($id) {
 - Read the
   [coding standards](https://github.com/elan-registry/registry/blob/main/docs/development/CODING_STANDARDS.md)
   for code quality requirements
-- See [Quick Reference](Quick-Reference) for common tasks
+- See the [repository quick reference](https://github.com/elan-registry/registry/blob/main/docs/development/QUICK_REFERENCE.md) for common tasks
 - Check GitHub Issues for "good first issue" labels
 - Start your first feature with `/start-issue <number>`
 

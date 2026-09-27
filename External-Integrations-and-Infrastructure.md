@@ -265,9 +265,7 @@ failure would leave the test host serving permissive production crawler rules.
 [Framework](Understanding-the-Page-Framework) |
 [Security](UserSpice-Integration-and-Access-Control) |
 [Patterns](Customization-and-Integration-Patterns) |
-[Development](Development-Patterns) |
 [Tools](Developer-Tools) |
-[Quick Ref](Quick-Reference) |
 [Help](Troubleshooting-Guide)
 
 **Repository**: [Elan Registry on GitHub](https://github.com/elan-registry/registry)

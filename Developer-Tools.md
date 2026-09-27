@@ -24,27 +24,26 @@ existing layer costs time without adding coverage.
 | **PHPUnit** | Behavior — unit (mocked), integration (real DB), regression |
 | **Playwright** | Browser behavior, local and against deployed environments |
 
-Each of the review agents under `.claude/agents/` documents its own scope of
-overlap; check that before adding another.
+Each review agent under `.claude/agents/` documents its scope. Read those
+scopes before you add another agent.
 
 ## The baseline is debt, not permission
 
-PHPStan runs against a baseline that suppresses pre-existing errors. That makes
-the check usable on a codebase this age, but it means **anything PHPStan reports
-on a file you touched is new** — you introduced it.
+PHPStan uses a baseline to suppress known errors. This lets the project run the
+check while it addresses those errors. **Treat each error PHPStan reports in a
+file you changed as new.**
 
-The rule is fix-when-you-touch-it: run PHPStan on the file you changed, clear
-everything it reports, and regenerate the baseline. `reportUnmatchedIgnoredErrors`
-makes CI reject stale baseline entries once they are fixed, so the debt only
-shrinks.
+Run PHPStan on each file you change. Fix each reported error and update the
+baseline. `reportUnmatchedIgnoredErrors` makes CI reject baseline entries that
+no longer match reported errors. This keeps the list of known errors current.
 
 ## Pre-commit hooks
 
 `./scripts/setup-git-hooks.sh` installs hooks that run the standards check and
 PHPStan against staged files. Run it once per clone.
 
-`--no-verify` bypasses them. It exists for genuine emergencies; using it
-routinely just moves the failure to CI, where it costs more.
+`--no-verify` bypasses these hooks. Use it only for emergencies. Otherwise, CI
+will run the checks later and report the failure there.
 
 ## Testing tiers
 
@@ -54,8 +53,8 @@ Three tiers exist so that the fast one can run constantly:
 - **Integration** — real database. Run before pushing.
 - **Playwright** — real browser. Run when touching pages or navigation.
 
-When you add, move, or rename a page, update its test **in the same change**. A
-test pointing at a moved page silently asserts against a 404 and keeps passing.
+When you add, move, or rename a page, update its test **in the same change**.
+A test that points to a moved page can check a 404 and still pass.
 
 ## Where to go next
 
@@ -76,6 +75,6 @@ test pointing at a moved page silently asserts against a 404 and keeps passing.
 **Last Updated**: 2026-08-17
 **Applies to Versions**: v2.29.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — trimmed to rationale; command reference moved to the repo
+**Content-Review-Status**: Reviewed — explains the purpose of each quality check. See the repository for commands.
 
-**Previous**: [Development Patterns](Development-Patterns) | **Home**: [Home](Home) | **Next**: [Database Migrations and Deployment](Database-Migrations-and-Deployment)
+**Previous**: [Development Workflow](Development-Workflow) | **Home**: [Home](Home) | **Next**: [Database Migrations and Deployment](Database-Migrations-and-Deployment)

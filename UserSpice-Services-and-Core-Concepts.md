@@ -19,7 +19,7 @@ Instead of being a heavy framework that dictates your entire application structu
 - User submits username/password
 - UserSpice hashes the password and compares to stored hash
 - If match, creates secure session cookie
-- Session is validated on each page request
+- UserSpice validates the session on each page request
 - Optionally use additional login mechanisms (login by email, passkeys, other identity providers via plugins)
 
 **You interact with it via**:
@@ -40,16 +40,16 @@ $user->logout();
 
 **How it works**:
 
-- Session cookie is created with secure flags (HttpOnly, Secure, SameSite)
-- Session data stored server-side
+- UserSpice creates the session cookie with secure flags (HttpOnly, Secure, SameSite)
+- UserSpice stores session data on the server
 - Optional remember-me cookie for persistent login across browser closes
 - Automatic session restoration when remember-me cookie exists
 
-**Configuration**: Session timeout and remember-me duration configured in database settings.
+**Configuration**: Configure session timeout and remember-me duration in database settings.
 
 ### 3. Permissions (Non-Hierarchical)
 
-**What it does**: Controls what different users are allowed to do.
+**What it does**: Controls which actions each user can take.
 
 ### Key concept: Permissions are independent, NOT hierarchical
 
@@ -77,7 +77,7 @@ if (hasPerm([2])) {  // Admin only
 
 ### 4. User Management
 
-**What it does**: Create, find, update, and verify users in the system.
+**What it does**: Create, find, update, and manage user verification.
 
 **Includes**:
 
@@ -101,7 +101,7 @@ UserSpice maintains user information across two tables:
 
 **Configuration**:
 
-UserSpice is configured in two ways:
+UserSpice reads configuration from the admin panel and the database settings table:
 
 1. **Admin Panel/Dashboard** (web interface at `/users/admin/`)
    - User management (create, edit, delete users)
@@ -116,11 +116,13 @@ UserSpice is configured in two ways:
    - Email verification requirements
    - Password requirements
    - Custom settings
-   - Read programmatically in code: `$settings = $db->query("SELECT * FROM settings")->results();`
+   - UserSpice code can read these settings from the database.
 
 **Elan Registry Extension**:
 
-Elan Registry extends the UserSpice `settings` table with custom configuration values specific to car registry operations (such as geocoding API keys, registry-specific features, etc.). Your application code reads these settings the same way—from the database `settings` table—allowing centralized configuration management.
+Elan Registry uses PHP constants and `.env` values for project configuration.
+The UserSpice `settings` table holds UserSpice settings. See [File Storage and
+Image Handling](File-Storage-and-Image-Handling) for image and expiry settings.
 
 ### 5. CSRF Protection (Cross-Site Request Forgery)
 
@@ -128,10 +130,10 @@ Elan Registry extends the UserSpice `settings` table with custom configuration v
 
 **How it works**:
 
-1. Each form gets a unique, session-specific token
-2. Token is embedded in form as hidden field
-3. When form submits, UserSpice validates token matches session
-4. If tokens don't match, request is rejected
+1. Generate a unique, session-specific token for each form.
+2. Add the token to the form as a hidden field.
+3. When the form submits, UserSpice validates the token against the session.
+4. If the tokens do not match, UserSpice rejects the request.
 
 **You interact with it via**:
 
@@ -173,7 +175,7 @@ The lifecycle of safe user input handling:
    $id = (int) Input::get('id');  // Guarantees integer
    ```
 
-2. **Validate Format**: Check range, patterns, or required fields
+2. **Validate Format**: Validate ranges, patterns, and required fields
 
    ```php
    if ($id < 1) throw new InvalidArgumentException('ID must be positive');
@@ -220,10 +222,10 @@ $result = $db->query(
 
 **How it works**:
 
-- Pages must be registered in UserSpice admin
+- Administrators must register pages in UserSpice
 - Each page can require specific permission levels
-- `securePage()` function checks authentication and permission before allowing page access
-- Failed access attempts are logged to audit trail
+- `securePage()` determines whether UserSpice authenticated the user and whether the user has permission to access the page
+- UserSpice logs failed access attempts in the audit trail
 
 **You interact with it via**:
 
@@ -240,10 +242,10 @@ if (!securePage($php_self)) {
 
 **How it works**:
 
-- Menus are stored in `us_menus` table
-- Menu items stored in `us_menu_items` table
+- The `us_menus` table stores menus
+- The `us_menu_items` table stores menu items
 - Each item can have permission restrictions
-- Menu class automatically filters items based on user permissions
+- The Menu class filters items based on user permissions
 
 **You interact with it via**:
 
@@ -296,7 +298,7 @@ Response to User
 
 ## UserSpice Configuration
 
-UserSpice is configured through:
+Configure UserSpice through these sources:
 
 1. **Database Settings Table** (`settings`)
    - Session timeout duration

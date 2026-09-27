@@ -164,7 +164,7 @@ This is intentional—it avoids unnecessary database queries.
 
 ## Getting Combined User + Profile Data
 
-**v2.26.2+**: `getUserWithProfile()` was removed. Use the `Owner` class instead:
+Use the `Owner` class to get user and profile data:
 
 **Signature**:
 
@@ -357,11 +357,15 @@ LIMIT 10;
 
 ### How Synchronization Works
 
-**Application-Level Sync via Car Class**: Owner-contact fields are denormalized into the cars table and kept in sync through two mechanisms (v2.30.1+):
+**Application-Level Sync via Car Class**: The `cars` table stores copies of
+owner contact fields. The application keeps them in sync through two mechanisms
+(v2.30.1+):
 
-**1. Car-save time sync (when a car is edited)**:
+**1. Car-save time sync (when an owner edits a car)**:
 
-When car data is updated via `Car::update()`, the `OwnerContactRefresher` class automatically pulls all nine owner-contact fields (email, fname, lname, website, city, state, country, lat, lon) from the owner's profile and stores them on the car:
+When `Car::update()` changes car data, `OwnerContactRefresher` reads owner
+contact fields from the profile. It then writes those fields to the car. The
+nine fields are email, fname, lname, website, city, state, country, lat, and lon.
 
 ```php
 // Car::update() accepts owner fields
@@ -378,13 +382,16 @@ $car->update([
 ]);
 ```
 
-**2. Profile-save time sync (when owner profile is updated)**:
+**2. Profile-save time sync (when an owner updates the profile)**:
 
-When an owner saves their profile, `Owner::syncOwnerFieldsToCars()` pushes all nine owner-contact fields to EVERY car that owner owns. This ensures all of the owner's cars stay synchronized with their current profile information.
+When an owner saves a profile, `Owner::syncOwnerFieldsToCars()` writes all nine
+owner contact fields to each car that the owner owns. This keeps the cars in
+sync with the profile.
 
 **3. Email verification sync**:
 
-When an owner confirms an email change via the verification link, a hook (`sync_owner_email_on_verify.php`) triggers the same sync, closing the gap where a confirmed email change didn't propagate to cars until some unrelated profile save.
+When an owner verifies an email change through the link, the
+`sync_owner_email_on_verify.php` hook updates the email on the owner's cars.
 
 **The Car class accepts these owner fields** (`$validCarFields` in `Car.php`):
 
@@ -397,7 +404,10 @@ $validCarFields = [
 ];
 ```
 
-Note: `website` is still in this class-level allowlist unchanged, and `cars.website` is still written by the sync mechanisms above. What changed in v2.30.1 (issue #1963) is the owner-facing car edit **form** — it no longer exposes a per-car website input. The only way to change `cars.website` now is by changing the owner's profile website, which the sync mechanisms above then propagate to every car.
+The `Car` class accepts `website` in its field allowlist. The owner-facing car
+form does not accept a per-car website value. Update the owner's profile
+website to change `cars.website`. The sync mechanisms above propagate the value
+to each car.
 
 ### Important: Direct Updates NOT Recommended
 
@@ -524,8 +534,6 @@ if (!$canEdit) {
 $owner = $user;  // These are different concepts!
 $ownerLocation = $user->data()->city;  // Won't work! User doesn't have city
 
-// ❌ WRONG - Don't use getUserWithProfile() (removed v2.26.2)
-// $owner = getUserWithProfile($userId);  // Function removed — use Owner class instead
 $owner = new Owner($userId);
 $ownerData = $owner->data();  // Correct approach
 

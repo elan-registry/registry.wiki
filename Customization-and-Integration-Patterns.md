@@ -1041,4 +1041,4 @@ class CarService {
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review
 
-**Previous**: [Understanding the Page Framework](Understanding-the-Page-Framework) | **Home**: [Home](Home) | **Next**: [Development-Patterns](Development-Patterns)
+**Previous**: [Understanding the Page Framework](Understanding-the-Page-Framework) | **Home**: [Home](Home) | **Next**: [Developer Tools](Developer-Tools)

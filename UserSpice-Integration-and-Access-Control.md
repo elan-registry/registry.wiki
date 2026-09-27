@@ -15,10 +15,9 @@ TOTP/passkey support) via the `/users/` directory. The application never impleme
 
 **Permission levels** are independent, non-hierarchical access categories,
 not a ladder — level 2 does not imply level 1's capabilities, they are
-separate grants. The current level table and per-level access are documented
-in
-[SYSTEM_OVERVIEW.md](https://github.com/elan-registry/registry/blob/main/docs/development/SYSTEM_OVERVIEW.md);
-this is the kind of table that changes with the code, so it lives there.
+separate grants. [SYSTEM_OVERVIEW.md](https://github.com/elan-registry/registry/blob/main/docs/development/SYSTEM_OVERVIEW.md)
+documents the current level table and per-level access. Keep that table with
+the code because the levels can change.
 
 ```mermaid
 flowchart TD
@@ -66,35 +65,32 @@ flowchart LR
     User -.->|"isRegistryAdmin"| Admin
 ```
 
-**Page Registration**: every PHP page that calls `securePage()` must be
-registered in UserSpice's `pages` table with permission associations. A new
-page is invisible until this runs — `21-Fix-Page-Permissions.php` on test,
-then production.
+**Page Registration**: Register every PHP page that calls `securePage()` in
+UserSpice's `pages` table with its permission associations. Run
+`21-Fix-Page-Permissions.php` on test, then production, to register a new page.
 
-**Function signatures and usage patterns** for `securePage()`, `hasPerm()`,
-`isRegistryAdmin()`, and `checkMenu()` are documented in
-[USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md) —
-that page is checked before building custom solutions and is the one to keep
-current. One thing worth knowing before you read it: despite the name,
+**USERSPICE_FUNCTIONS.md**
+(https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md)
+documents the signatures and usage patterns for `securePage()`, `hasPerm()`,
+`isRegistryAdmin()`, and `checkMenu()`. Consult it before you build a custom
+solution. Keep it current with the code. Note that
 `isRegistryAdmin()` admits **both** administrators and editors — it is
 `hasPerm([2, 3])`, not `hasPerm([2])`.
 
 ### Navigation
 
-Navigation can be file-based or database-driven, toggled by a settings flag.
-See [Navigation and Menus](Navigation-and-Menus) for how that works today, and
+The settings flag selects file-based or database-driven navigation. See
+[Navigation and Menus](Navigation-and-Menus) for details, and
 [PAGE_LOADING_FLOW.md](https://github.com/elan-registry/registry/blob/main/docs/development/PAGE_LOADING_FLOW.md)
 for where it fits in page load.
 
 ### UserSpice Customizations
 
-The active template, the custom-class layout, and which upstream files are
-project-owned vs. framework-only are laid out in
-[CLAUDE.md's Template Customization Rules](https://github.com/elan-registry/registry/blob/main/CLAUDE.md#template-customization-rules) —
-that table is the one to trust, since it is maintained alongside the code it
-describes. In short: project code lives in `usersc/`, UserSpice core in
-`users/` is never modified directly, and `usersc/` is checked first so
-overrides survive framework updates.
+`CLAUDE.md` lists the active template, custom-class layout, and project-owned
+files. See its [Template Customization Rules](https://github.com/elan-registry/registry/blob/main/CLAUDE.md#template-customization-rules).
+Project code lives in `usersc/`. UserSpice core lives in `users/` and must not
+be modified directly. UserSpice checks `usersc/` first, so project overrides
+take precedence.
 
 ---
 
@@ -112,9 +108,7 @@ overrides survive framework updates.
 [Framework](Understanding-the-Page-Framework) |
 [Security](UserSpice-Integration-and-Access-Control) |
 [Patterns](Customization-and-Integration-Patterns) |
-[Development](Development-Patterns) |
 [Tools](Developer-Tools) |
-[Quick Ref](Quick-Reference) |
 [Help](Troubleshooting-Guide)
 
 **Repository**: [Elan Registry on GitHub](https://github.com/elan-registry/registry)
@@ -125,4 +119,4 @@ overrides survive framework updates.
 **Last Updated**: 2026-09-05
 **Applies to Versions**: v2.30.1+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — trimmed the permission table, function signatures, and customizations table to links (SYSTEM_OVERVIEW.md, USERSPICE_FUNCTIONS.md, CLAUDE.md) since those change with code; fixed a dead `usersc/templates/ElanRegistry/` path (template moved to `usersc/templates/customizer/` some time ago) and a stale Bootstrap version reference
+**Content-Review-Status**: Reviewed — explains the access model and links to repository references for version-specific details.

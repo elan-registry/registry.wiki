@@ -33,9 +33,9 @@ schemas, commands — lives in the repository, linked from each page.
 
 ## Concept Pages
 
-Read in this order if you want the concepts before opening the code. Each page
-covers the reasoning; anything a code change can falsify lives in the repository
-and is linked from the page.
+Read in this order to learn the concepts before you open the code. Each page
+explains the reasoning and links to repository details that code changes can
+affect.
 
 ### 1. Vocabulary — read this first
 
@@ -44,13 +44,13 @@ and is linked from the page.
   The distinction runs through every table, class and page in the codebase, and
   nothing else here reads correctly without it.
 
-### 2. The framework you are building on
+### 2. The framework you use
 
 - **[UserSpice Services and Core Concepts](UserSpice-Services-and-Core-Concepts)** —
-  what UserSpice provides, so you can tell framework behaviour from registry
-  behaviour
+  what UserSpice provides, so you can distinguish framework behavior from
+  registry behavior
 
-### 3. How the system is put together
+### 3. How the system works
 
 - **[Elan Registry Architecture and Database Design](Elan-Registry-Architecture-and-Database-Design)** —
   the overview, and the map to everything below it
@@ -70,7 +70,7 @@ and is linked from the page.
 - **[Page Manager](Page-Manager)** — registering a page so it is visible to the
   permission system at all
 - **[Customization and Integration Patterns](Customization-and-Integration-Patterns)** —
-  extending without modifying upstream UserSpice
+  extending without changing UserSpice core
 - **[Navigation and Menus](Navigation-and-Menus)**
 
 ### 5. Working on it
@@ -89,7 +89,7 @@ and is linked from the page.
 ### Reference
 
 - **[Troubleshooting Guide](Troubleshooting-Guide)** — setup and environment problems
-- **[Architecture Decision Records](Architecture-Decision-Records)** — why each significant choice was made
+- **[Architecture Decision Records](Architecture-Decision-Records)** — the reasons for each significant choice
 
 ## Documentation vs Repository Docs
 
@@ -117,10 +117,7 @@ signatures and implementation details, see repository documentation:
 
 **Common Tasks**:
 
-- [Check if user is logged in](Quick-Reference#authentication-check)
-- [Check user permissions](Quick-Reference#permission-check)
-- [Get user data](Quick-Reference#get-user-data)
-- [Protect a form with CSRF](Quick-Reference#form-with-csrf-protection)
+- Use the [repository quick reference](https://github.com/elan-registry/registry/blob/main/docs/development/QUICK_REFERENCE.md) for commands and common code patterns.
 
 **Troubleshooting**:
 
