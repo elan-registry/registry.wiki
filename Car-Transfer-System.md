@@ -18,7 +18,7 @@ The workflow is designed to be:
 - **Auditable** — the request row records what was asked for, and an approved
   transfer writes a `cars_hist` entry with `operation = 'NEWOWNER'`.
 - **Non-destructive** — the car keeps its identity and history across the
-  change; only `cars.user_id` moves.
+  change. Only `cars.user_id` moves.
 
 > **Who approves — a common misconception**
 >
@@ -258,10 +258,10 @@ than deleting the records. See
 **The current owner never responds.** Nothing stalls — their response was never
 required. Staff review the request on its merits and decide.
 
-**Two people request the same car.** Each gets a row; `hasPendingForCar()` only
-blocks the *same* requester filing twice. Whichever request staff approve first
-claims the car; approving the second then fails its TOCTOU gate with "already
-processed".
+**Two people request the same car.** Each request gets a row.
+`hasPendingForCar()` only blocks the same requester from filing twice. Staff
+can approve either request first. That request claims the car. The second
+approval then fails its TOCTOU gate with "already processed".
 
 **A request passes 30 days.** It stays `pending` in the table but drops out of
 the admin queue and stops blocking a fresh request from the same person. No
@@ -295,7 +295,7 @@ not write raw `$db->query()` against this table.
 | Method | Returns | Notes |
 | --- | --- | --- |
 | `create(array $fields)` | `int` (new ID > 0) | Throws if the insert fails or returns no ID |
-| `updateStatus(int $id, TransferStatus $status, string $adminNotes)` | `bool` | Takes the `TransferStatus` enum (v2.26.2+), not a string. `true` = row updated; `false` = no row matched, meaning another admin acted first. Terminal statuses also stamp `completed_date = NOW()`. |
+| `updateStatus(int $id, TransferStatus $status, string $adminNotes)` | `bool` | Takes the `TransferStatus` enum (v2.26.2+), not a string. `true` means the method updated a row. `false` means no row matched because another admin acted first. Terminal statuses also stamp `completed_date = NOW()`. |
 
 **Error contract:** every method throws on a DB error — fail-closed, so a caller
 cannot silently proceed when the database is unavailable. `updateStatus()`
@@ -312,8 +312,8 @@ The workflow end to end is covered by
 
 **Location:** `usersc/classes/Transfer/TransferEmailService.php` (v2.25.3+)
 
-**Dependencies (injectable):** a `DB` instance, and a mailer callable —
-production wires this to Brevo; tests substitute a spy.
+**Dependencies (injectable):** a `DB` instance and a mailer callable. Production
+wires the callable to Brevo. Tests substitute a spy.
 
 **Methods:**
 
@@ -326,10 +326,8 @@ production wires this to Brevo; tests substitute a spy.
 All three return `bool` and catch their own exceptions, so a mail outage never
 rolls back a transfer. Templates live in `app/views/email/`.
 
-The service exists because the previous procedural include did DB and mail work
-at file scope, which made the flows untestable (issue #1030). Every path is now
-exercised in `tests/unit/transfer/TransferEmailServiceTest.php` with a DB spy
-and a null mailer.
+`TransferEmailServiceTest.php` covers every service path with a DB spy and a
+null mailer. See `tests/unit/transfer/TransferEmailServiceTest.php`.
 
 ## Related pages
 

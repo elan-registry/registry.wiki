@@ -13,11 +13,11 @@ This page covers how it is built.
 
 | Layer | Choice | Why |
 | --- | --- | --- |
-| Language | PHP 8.2+ | Shared hosting target; no build step for server code |
+| Language | PHP 8.2+ | Shared hosting target. Server code needs no build step. |
 | Framework | UserSpice 6 | Auth, permissions, CSRF, admin panel out of the box — [ADR-001][adr1] |
 | Database | MySQL 8.0+ | Schema changes via Phinx migrations — [ADR-009][adr9] |
 | Frontend | Bootstrap 5.3.8, self-hosted | No CDN dependency in the CSP allowlist — [ADR-015][adr15] |
-| Config | `.env` via `vlucas/phpdotenv` | Replaced an encrypted-env scheme — [ADR-014][adr14] |
+| Config | `.env` via `vlucas/phpdotenv` | Environment settings use `.env` files. See [ADR-014][adr14]. |
 | Edge | Cloudflare | Caching and CDN for US/EU/AU users |
 
 Cloudflare **Rocket Loader and Email Obfuscation must stay disabled** — both
@@ -41,9 +41,9 @@ updates safe — and why modifying `/users/` breaks silently on the next one.
 
 `app/` divides by audience, not by feature:
 
-- **`app/owner/`** — everything a car owner or visitor sees: `cars/` (list,
+- **`app/owner/`** — pages for car owners and visitors: `cars/` (list,
   detail, edit, factory), `contact/`, `reports/`, `privacy.php`. Most of these
-  are public; only `edit` and `contact` require a login.
+  pages are public. Only `edit` and `contact` require a login.
 - **`app/admin/`** — two separately-gated parents. `index.php` (admin **and**
   editor) carries car management, owner management, and account cleanup.
   `maintenance.php` (admin only) carries health, backups, and settings.
@@ -78,22 +78,22 @@ graph TD
     style contact_owner fill:#e8f4f8
 ```
 
-`app/api/admin/process-settings.php` and the admin Settings tab that called it
-were deleted in #1067 — image/email/expiry config moved to checked-in PHP
-constants (`usersc/includes/config.php`) and `.env`, closing a web-writable
-path to reroute admin/feedback emails via a compromised admin session.
+Image, email, and expiry settings use PHP constants in
+`usersc/includes/config.php` and values in `.env`.
 
-`shared/sitemap.php` is a documented exception to the `ApiResponse` convention:
-XML output, no auth, no CSRF, no rate limit, because it must stay crawlable. More broadly (v2.30.1+, ADR-019), public read-only endpoints like `app/api/cars/list.php`, `factory-list.php`, `history.php`, and `app/api/shared/statistics.php` use rate limiting instead of CSRF tokens; sitemap.php remains the sole exception with neither.
+`shared/sitemap.php` is a documented exception to the `ApiResponse` convention.
+It returns XML without auth, CSRF, or rate limiting so crawlers can access it.
+Since v2.30.1 (ADR-019), public read-only endpoints use rate limiting instead
+of CSRF tokens. These endpoints include `app/api/cars/list.php`,
+`factory-list.php`, `history.php`, and `app/api/shared/statistics.php`.
+`sitemap.php` remains the only endpoint in this group without either control.
 
-`app/api/webhooks/` (v2.30.2) is a distinct pattern from everything else
-under `app/api/`: it's the first endpoint authenticated by an external
-service's own credential (a static bearer token in `Authorization`) rather
-than a UserSpice session or CSRF token, because the caller — Brevo — has
-neither. It stays out of `securePage()`/`$path` for the same reason
-`app/api/cars/` and `app/api/shared/` do, but for the opposite direction:
-those are unauthenticated by design for public callers; this one enforces
-its own fail-closed auth instead of UserSpice's. See [External Integrations
+`app/api/webhooks/` (v2.30.2) authenticates with an external service credential.
+It uses a static bearer token in `Authorization`. Brevo cannot use a UserSpice
+session or CSRF token. The endpoint does not use `securePage()` or `$path`.
+Public endpoints in `app/api/cars/` and `app/api/shared/` also omit those
+checks. Those endpoints are unauthenticated by design. The webhook checks its
+own credential and rejects requests if authentication fails. See [External Integrations
 and Infrastructure](External-Integrations-and-Infrastructure) for what it
 does and [EMAIL_SYSTEM.md][email-system] for the auth contract.
 
@@ -138,12 +138,11 @@ at the render layer, and a strict CSP with nonces ([ADR-007][adr7]).
 `cars` is the core record, with owner fields deliberately denormalized onto it
 for query performance ([ADR-002][adr2]) and kept in sync by triggers and an admin
 re-sync tool. Ownership is a single column — `cars.user_id` — with no junction
-table; the `car_user` table that once mirrored it was dropped in v2.26.2 after
-the two drifted apart. Changes to `cars` are audited in `cars_hist` by database
-trigger, not by application code.
+table. A database trigger audits changes to `cars` in `cars_hist`.
+Application code does not audit these changes.
 
 **→ [Database Schema and Data Model](Database-Schema-and-Data-Model)** for the
-diagrams and the patterns; **[DATABASE.md][db]** for columns.
+diagrams and patterns. See **[DATABASE.md][db]** for columns.
 
 ## How code reaches the database
 
@@ -160,21 +159,18 @@ semantics, `query()` still does not throw — callers must check `error()` rathe
 than reading an empty result as "no rows."
 
 **→ [Customization and Integration Patterns](Customization-and-Integration-Patterns)**
-for the constructor shapes; **[CLASSES.md][classes]** for per-class detail.
+for the constructor shapes. See **[CLASSES.md][classes]** for per-class detail.
 
 ## Provisioning a database
 
-A new environment is built from a vendored stock UserSpice 6.1.4 schema dump
-plus the `AddElanregistryBaseline` migration, which reproduces the full
-ElanRegistry-vs-stock diff, followed by Phinx seeds for reference data
-(`car_models`, factory info) and base page permissions. The raw
-`1-schema.sql` … `4-sample-data.sql` dumps this replaced were retired in
-v2.29.1.
+A new environment uses a vendored stock UserSpice 6.1.4 schema dump, the
+`AddElanregistryBaseline` migration, and Phinx seeds. The baseline migration
+applies the ElanRegistry-specific schema changes. Seeds add reference data
+(`car_models`, factory info) and base page permissions.
 
-Long-lived environments (dev, test, prod) predate Phinx and already carry that
-schema natively, so the baseline migration is stamped as applied rather than
-run. Seeds are provisioning-only — the deploy hook runs `composer migrate`, not
-`composer seed:run`.
+Dev, test, and production environments have the schema already. Their baseline
+migration is stamped as applied rather than run. Seeds run only during
+provisioning. The deploy hook runs `composer migrate`, not `composer seed:run`.
 
 **→ [Database Migrations and Deployment](Database-Migrations-and-Deployment)**
 for the procedure.

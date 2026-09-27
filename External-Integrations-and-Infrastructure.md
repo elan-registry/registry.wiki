@@ -89,8 +89,8 @@ sequenceDiagram
 - **Purpose**: Bot protection on login, registration, and password-reset forms
 - **Implementation**: Built into registry code via Hooker hooks in
   `usersc/plugins/hooker/hooks/` — no separate plugin required
-- **Configuration**: `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `.env`;
-  domain allowlist configured in Cloudflare Dashboard → Turnstile
+- **Configuration**: `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `.env`.
+  Configure the domain allowlist in Cloudflare Dashboard → Turnstile.
 - **CSP allowances**: `challenges.cloudflare.com`
 
 ### Brevo — Email
@@ -103,8 +103,8 @@ sequenceDiagram
 - **Webhook behaviour** (verified live in v2.30.0, #1871): event shape, auth
   header handling and suppression semantics are recorded in
   [EMAIL_SYSTEM.md § Brevo Webhooks — Verified Behaviour](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md)
-- **Bidirectional as of v2.30.2**: the integration is no longer send-only. An
-  inbound webhook receiver (`app/api/webhooks/brevo.php`) applies real-time
+- **Bidirectional (v2.30.2+)**: the integration sends email and processes
+  inbound events. An inbound webhook receiver (`app/api/webhooks/brevo.php`) applies real-time
   bounce/suppression events to car records, and a nightly reconciliation job
   (plus a suppression-list sync job, both under `users/cron/`) catches events
   the webhook missed. A site-wide verification feature switch (admin-only tab)
@@ -147,22 +147,23 @@ Located in `/usersc/views/`:
 
 ### Self-Hosted Frontend Libraries (v2.19.0+)
 
-All third-party JS/CSS libraries are source-controlled and vendored into:
+The project stores third-party JavaScript and CSS libraries in these directories:
 
 - `usersc/js/` — JavaScript libraries
 - `usersc/css/` — CSS libraries
 
-This replaces the previous database-driven CDN configuration. Libraries are loaded directly from these
-directories; no runtime CDN settings are required. Dependabot tracks version updates and security alerts.
+The site loads libraries directly from these directories. No runtime CDN
+settings are required. Dependabot tracks version updates and security alerts.
 
 **Vendoring mechanism (v2.29.2+):** two different processes populate `usersc/js`/`usersc/css`,
 depending on the library — see [ADR-017](https://github.com/elan-registry/registry/blob/main/docs/development/adr/ADR-017-automate-frontend-vendoring-via-npm-build-pipeline.md)
 (supersedes ADR-015) for the full rationale and corrected inventory:
 
-- **Built from npm via `scripts/build.js`** (FilePond, MapLibre GL, `@versatiles/style`, DataTables,
-  Chart.js): a CI `vendor-drift` job fails the build if the committed files ever diverge from what
-  `npm run build` produces, so the declared `package.json` version can't silently drift from what's
-  actually served — the exact bug that prompted ADR-017.
+- **Built from npm via `scripts/build.js`** (FilePond, MapLibre GL,
+  `@versatiles/style`, DataTables, Chart.js): a CI `vendor-drift` job fails the
+  build if committed files differ from the output of `npm run build`. This keeps
+  the declared `package.json` version aligned with the files served. That drift
+  prompted ADR-017.
 - **Manually replaced on a Dependabot alert** (anything not yet covered by `scripts/build.js`):
   the older ADR-015 maintenance workflow — download the patched file, replace it in `usersc/`, bump
   `package.json`, commit.
@@ -170,14 +171,14 @@ depending on the library — see [ADR-017](https://github.com/elan-registry/regi
 | Library | Location | Purpose |
 | --- | --- | --- |
 | jQuery | `users/js/jquery.php` (UserSpice-managed CDN) | UserSpice 6 dependency (cannot remove) |
-| Bootstrap 5.3.8 | `users/js/`, `users/css/` (UserSpice-managed; the separate `usersc/` copy was retired in v2.29.0 — see ADR-015 and `scripts/vendor-bootstrap-maps.php`) | UI framework |
+| Bootstrap 5.3.8 | `users/js/`, `users/css/` (UserSpice-managed) | UI framework |
 | DataTables (Core + FixedHeader + Responsive) | `usersc/js/`, `usersc/css/` (npm-vendored via `scripts/build.js`, v2.29.2+) | Server-side data tables |
 | Chart.js | `usersc/js/` (npm-vendored via `scripts/build.js`, v2.29.2+) | Statistics dashboard charts |
 | Font Awesome | `usersc/css/` | UI icons |
-| FilePond 4.x + plugins | `usersc/js/`, `usersc/css/` | Photo upload UI (replaces Dropzone) |
+| FilePond 4.x + plugins | `usersc/js/`, `usersc/css/` | Photo upload UI |
 
 **FilePond plugins:** image-exif-orientation, file-validate-type, file-validate-size, image-preview,
-image-resize, image-transform. Removed: Dropzone 5.7.6, jQuery UI Sortable.
+image-resize, and image-transform.
 
 ### Hosting
 
@@ -189,20 +190,18 @@ image-resize, image-transform. Removed: Dropzone 5.7.6, jQuery UI Sortable.
 
 ### Scheduled Jobs — Cron Transport (v2.30.0)
 
-UserSpice's Cron Manager only lists jobs; nothing runs until something requests
-`users/cron/cron.php`. Since v2.30.0 (#1872) every environment has that
-trigger: a cPanel cron on test and prod, a launchd agent on the dev machine,
-each every 10 minutes, with `cron_ip` pinned per environment. Every active job
-runs on every hit, so jobs gate their own cadence. The interval, allowlist
-semantics and the contract for job authors are owned by
+UserSpice's Cron Manager only lists jobs. A scheduled request must call
+`users/cron/cron.php` to run them. Each environment calls this endpoint every
+10 minutes. Test and production use cPanel cron. The dev machine uses a
+launchd agent. Each environment pins `cron_ip`. Every active job runs on each
+request, so each job controls its own cadence. See
 [DEPLOYMENT.md § Cron Transport](https://github.com/elan-registry/registry/blob/main/docs/development/DEPLOYMENT.md#cron-transport-userspice-cron-manager).
 
-**Self-tracking jobs (v2.30.2):** jobs built on the new `AbstractCronJob` base
-class register their own enabled/last-run state in a generic `er_cron_job_runs`
-table (one row per job, keyed by job name) instead of one-off `settings`
-columns per job — an operator can pause a single job without touching
-UserSpice's own Cron Manager. The two Brevo jobs above are the first
-consumers of this pattern; see
+**Self-tracking jobs (v2.30.2+):** jobs built on `AbstractCronJob` register
+their enabled and last-run state in the generic `er_cron_job_runs` table. The
+table has one row per job, keyed by job name. An operator can pause one job
+without changing UserSpice's Cron Manager. The two Brevo jobs use this pattern.
+See
 [CLASSES.md](https://github.com/elan-registry/registry/blob/main/docs/development/CLASSES.md)
 for `CronJobGuard`/`AbstractCronJob` and
 [DATABASE.md](https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md)
@@ -212,13 +211,43 @@ for the table schema.
 
 Three files at the project root (`robots.txt`, `llms.txt`, `sitemap.xml`) control search engine and AI crawler access:
 
-**`robots.txt`** — Search engine and AI crawler policy. Seventeen named AI crawlers (GPTBot, ClaudeBot, PerplexityBot, anthropic-ai, ChatGPT-User, etc.) share one `User-agent` group that allows `/app/owner/cars/` and `/docs/` (per RFC 9309 longest-prefix-match), explicitly re-blocks login-gated `/app/owner/cars/edit.php` and `/app/owner/contact/`, and falls through to blocked for everything else. Standard search engines (`Googlebot`, `Bingbot`, and any other crawler not named in the AI-bot group) fall under the generic default `User-agent: *` group instead, which is broadly permissive apart from the same handful of sensitive paths (`/users/`, `/app/admin/`, etc.). This matching order (AI crawlers first, specific blocks, fallthrough) is the first order/precedence-dependent policy `robots.txt` has had — regression-tested via `RobotsTxtPolicyTest` PHPUnit test (`tests/unit/system/RobotsTxtPolicyTest.php`) which reimplements the longest-prefix-match algorithm.
+**`robots.txt`** — Search engine and AI crawler policy. Seventeen named AI
+crawlers share one `User-agent` group. The group allows `/app/owner/cars/` and
+`/docs/` under RFC 9309 longest-prefix matching. It then blocks the login-gated
+`/app/owner/cars/edit.php` and `/app/owner/contact/` paths. It blocks all other
+paths by default. The named crawlers include GPTBot, ClaudeBot, PerplexityBot,
+anthropic-ai, and ChatGPT-User.
 
-**`llms.txt`** — Emerging AI-crawler convention (<https://llmstxt.org>) that tells LLM tools what public content they may index and cite. Mirrors the `robots.txt` AI crawler allowlist: permits `/app/owner/cars/` and `/docs/`, blocks personal contact and edit forms, falls through to blocked for everything else. Provides a human-readable alternative to RFC 9309 parsing.
+Standard search engines such as Googlebot and Bingbot use the generic
+`User-agent: *` group. Other crawlers that are not in the AI group also use this
+group. It allows most paths, but blocks sensitive paths such as `/users/` and
+`/app/admin/`. The AI group, specific blocks, and default block form the first
+order-dependent policy in `robots.txt`. The `RobotsTxtPolicyTest` test
+(`tests/unit/system/RobotsTxtPolicyTest.php`) checks this policy. It
+reimplements the longest-prefix-match algorithm.
 
-**`sitemap.xml`** — Dynamically generated via `app/api/shared/sitemap.php`, rewritten from the public `/sitemap.xml` URL (`.htaccess` RewriteRule). Combines static pages (registry index, statistics, guides, reference) with every car detail URL from `CarRepository::getAllForSitemap()`, each tagged with `changefreq` and `priority` hints. Consumed by search engines for crawl optimization. Built by `SitemapService` (see PHP-Architecture-and-Class-Design.md).
+**`llms.txt`** — An emerging AI-crawler convention
+(<https://llmstxt.org>). It tells LLM tools what public content they may index
+and cite. It mirrors the `robots.txt` AI crawler allowlist. It permits
+`/app/owner/cars/` and `/docs/`. It blocks personal contact and edit forms. It
+blocks all other paths. It provides a human-readable alternative to RFC 9309
+parsing.
 
-**Test-environment lockdown**: `test.elanregistry.org` has no basic auth and relies on `scripts/server-hooks/post-receive` to swap maximally-restrictive versions on every deploy: `robots-test.txt` → `robots.txt` and `llms-test.txt` → `llms.txt` (both disallow everything). This swap fails loudly (halts deployment) if `llms-test.txt` is missing, since Cloudflare fetches `robots.txt` directly from origin (bypassing Apache rewrites), and a silent failure would leave the test host serving permissive production content to crawlers.
+**`sitemap.xml`** — `app/api/shared/sitemap.php` generates this file. The
+`.htaccess` RewriteRule maps the public `/sitemap.xml` URL to the file. The
+sitemap combines static pages (registry index, statistics, guides, and
+reference) with each car detail URL from `CarRepository::getAllForSitemap()`.
+Each URL has `changefreq` and `priority` hints. Search engines use the sitemap
+to optimize crawling. `SitemapService` builds it. See
+PHP-Architecture-and-Class-Design.md.
+
+**Test-environment lockdown**: `test.elanregistry.org` has no basic auth. The
+`scripts/server-hooks/post-receive` hook replaces the production files on each
+deploy with restrictive test files: `robots-test.txt` becomes `robots.txt` and
+`llms-test.txt` becomes `llms.txt`. Both test files disallow all crawlers. The
+hook stops deployment if `llms-test.txt` is missing. Cloudflare fetches
+`robots.txt` directly from the origin, without Apache rewrites. A silent swap
+failure would leave the test host serving permissive production crawler rules.
 
 ---
 
@@ -249,4 +278,4 @@ Three files at the project root (`robots.txt`, `llms.txt`, `sitemap.xml`) contro
 **Last Updated**: 2026-09-05
 **Applies to Versions**: v2.29.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — corrected the Brevo status claim, which was flatly wrong ("partially implemented, inactive") against both the live `us_plugins` table (active on prod and dev) and production audit logs (real send attempts against api.brevo.com as recently as 2026-08-06). Left the precise send-path state (override on/off, API key validity) as an open verification item rather than asserting either way — the data was contradictory (plugin active, `override` config flag = 0, but live 401s from the Brevo API)
+**Content-Review-Status**: Reviewed — the plugin is active. The send-path override and API key status need verification.

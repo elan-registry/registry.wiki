@@ -95,8 +95,7 @@ class Car {
 **Pattern**:
 
 > **Note:** combined user+profile data is **not** a helper function. Use the
-> `Owner` class — `(new Owner($userId))->data()`. A `getUserWithProfile()`
-> helper existed until v2.26.2 and was removed (#1148); do not reintroduce it.
+> `Owner` class with `(new Owner($userId))->data()`.
 
 ```php
 // Get the environment-aware base URL
@@ -260,10 +259,8 @@ if (!$owner->exists()) {
 **Why one pattern?**
 
 - `Owner` is the single entry point for user+profile reads and updates.
-- Earlier versions offered a `getUserWithProfile()` helper as a "quick lookup"
-  alternative. It was **removed in v2.26.2** (#1148) — `Owner::data()` returns
-  the same flat object, so there is no longer a choice to make.
-- `data()` returns `?object`; always null-check or call `exists()` first.
+- `Owner::data()` returns the user and profile data as one flat object.
+- `data()` returns `?object`. Always null-check or call `exists()` first.
 - `Owner::update()` filters input through an allowlist, so `permissions` and
   `active` cannot be written through the profile-update path.
 
@@ -774,11 +771,10 @@ return [
 | -------- | --------- |
 | `autoassignun` | Auto-assign usernames from email |
 | `getsettings` | Load app settings from database |
-| `hooker` | Hook system for extensibility; used by Turnstile bot protection hooks |
+| `hooker` | Hook system for extensibility. Used by Turnstile bot protection hooks |
 | `sendinblue` | Email service integration (optional) |
 
-> **Note**: The `reCAPTCHA` plugin was removed in v2.18.0. Bot protection is now
-> provided by Cloudflare Turnstile, implemented as Hooker hooks in
+> **Note**: Cloudflare Turnstile provides bot protection through Hooker hooks in
 > `usersc/plugins/hooker/hooks/`. No separate plugin is required.
 
 ## Custom Loader Pattern
@@ -862,7 +858,7 @@ $owner->update([
 
 **Location services:**
 
-- `LocationService` (`usersc/classes/LocationService.php`) — Nominatim-backed autocomplete and reverse geocoding; no API key required
+- `LocationService` (`usersc/classes/LocationService.php`) — Nominatim-backed autocomplete and reverse geocoding. No API key is required.
 - Coordinates rounded to 4 decimal places (~11 meter accuracy)
 - Failed location lookups are logged for troubleshooting
 

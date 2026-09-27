@@ -4,8 +4,8 @@ Guidance for Claude Code working in this repository.
 
 This is the **GitHub wiki** for [elan-registry/registry][repo]. It is a separate
 git repository from the application code. The application's own `CLAUDE.md` is
-the authority on how to write code; this file governs only what belongs on this
-wiki and how to publish it.
+the authority on how to write code. This file governs what belongs on this wiki
+and how to publish it.
 
 ## What belongs here — and what does not
 
@@ -14,8 +14,8 @@ vs. detail" (almost every topic has both). It is falsifiability:
 
 > **If a code change can falsify it, it lives in the repo**, updated in the same
 > pull request as the change. **The wiki holds only what someone reads before
-> they have the repo open** — onboarding narrative, domain concepts,
-> installation from zero. Exactly one document owns each topic; everything else
+> they have the repo open** — onboarding narrative, domain concepts, and
+> installation from zero. Exactly one document owns each topic. Everything else
 > links to it.
 
 **Belongs on the wiki:**
@@ -37,8 +37,9 @@ editing if someone renamed a method next week? If yes, it belongs in
 `docs/development/`, and the wiki should link to it instead.
 
 > **Do not present wiki code samples as patterns to copy.** Several pages
-> currently contain example code that has drifted from the codebase — calls to
-> methods that no longer exist, superseded signatures, stale directory paths.
+> currently contain example code that may differ from the codebase. Examples
+> can contain invalid method calls, outdated signatures, or stale directory
+> paths.
 > When writing code, read the source or the repo docs. Treat any code on this
 > wiki as illustrative-and-possibly-stale until verified.
 
@@ -51,7 +52,7 @@ vestigial:
 | --- | --- |
 | `master` | **Published.** This is what readers see on github.com. `origin/HEAD` points here. |
 | `master-upload` | **Working branch.** Make all edits here. |
-| `main` | **Dead.** 119 commits behind `master`, left over from the wiki's creation. Ignore it; do not push to it. |
+| `main` | **Dead.** 119 commits behind `master`, left over from the wiki's creation. Ignore it. Do not push to it. |
 
 **Use the `/publish-wiki` command** (`.claude/commands/publish-wiki.md`) rather
 than driving git by hand. It commits on `master-upload`, pushes, fast-forwards
@@ -104,19 +105,19 @@ Each page ends with a metadata footer:
 **Previous**: [Page](Page) | **Home**: [Home](Home) | **Next**: [Page](Page)
 ```
 
-`Content-Review-Status` means the content has been checked against the code —
-not that the prose was proofread. Set `Needs Review` when you change substance
-without verifying it; set `Reviewed` only when you have.
+`Content-Review-Status` means the content has been checked against the code.
+It does not mean someone proofread the prose. Set `Needs Review` when you change
+substance without verifying it. Set `Reviewed` only after you verify it.
 
 **The field is mandatory.** Its value comes from the field being present on
 every page: a reader can then tell a verified page from an unverified one. A
 page with no status is worse than one marked `Needs Review`, because it looks
 identical to a checked page. If you add a page, add the footer.
 
-Other conventions: H2 for sections, H3 for subsections; language-tagged code
-fences; update `_Sidebar.md` when adding or removing a page; keep the terminology
-straight — **Users** is the authentication concept, **Owners** is the registry
-domain concept.
+Use H2 for sections and H3 for subsections. Use language-tagged code fences.
+Update `_Sidebar.md` when you add or remove a page. Keep the terms clear:
+**Users** is the authentication concept. **Owners** is the registry domain
+concept.
 
 ## Repository layout
 
@@ -128,8 +129,8 @@ _Footer.md                 Footer navigation
 .claude/commands/          publish-wiki.md
 ```
 
-There is no `WIKI-WORKFLOW.md`; the publish procedure is in
-`.claude/commands/publish-wiki.md` and summarised above.
+There is no `WIKI-WORKFLOW.md`. The publish procedure is in
+`.claude/commands/publish-wiki.md` and is summarised above.
 
 ## Audience
 

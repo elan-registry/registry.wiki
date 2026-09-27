@@ -48,8 +48,8 @@ chown www-data:www-data .env
 and transfer-request expiry are **not** `.env` values — they're checked-in
 PHP constants in `usersc/includes/config.php` (e.g. `ELAN_IMAGE_MAX`,
 `ELAN_IMAGE_UPLOAD_MAX_SIZE`, `TRANSFER_REQUEST_EXPIRY_DAYS`). Review that
-file directly if this install needs different limits than the repo defaults;
-there is no admin UI for these.
+file directly if this install needs different limits than the repo defaults.
+There is no admin UI for these limits.
 
 ### Step 3.3: Security Notes
 
@@ -79,23 +79,23 @@ including transitive packages.
 The database is provisioned in three layers:
 
 1. **Stock UserSpice base** — created by the UserSpice installation wizard
-   (Step 1.0 of [Registry Installation](Registry-Installation));
+   (Step 1.0 of [Registry Installation](Registry-Installation)).
 2. **Migrations** — `composer migrate` applies the ElanRegistry baseline
    migration (custom tables, profile/settings columns, audit triggers,
    foreign keys) plus every later schema delta, and the one-time
    configuration those deltas carry: application settings, the `noowner`
    system account, and the baseline permission tiers
 3. **Seeds** — `composer seed:run` populates reference data (car models,
-   factory records, page registrations); every seed is idempotent
-   (re-running is a safe no-op)
+   factory records, and page registrations). Every seed is idempotent.
+   Re-running it is a safe no-op.
 
 Phinx tracks which migrations have run (in the `phinxlog` table) and never
 re-runs them, so the whole flow is safe to repeat.
 
 **Never hand-edit a migration file after it has been applied to any
 environment.** Migrations in `database/migrations/` are named with a
-timestamp prefix (e.g., `20260709000000_add_elanregistry_baseline.php`); if
-a change is needed after the fact, write a new migration instead.
+timestamp prefix (e.g., `20260709000000_add_elanregistry_baseline.php`). If
+you need to change the schema later, write a new migration.
 
 Prerequisites: `.env` configured (Step 3.0), dependencies installed
 (Step 4.0).
@@ -149,8 +149,8 @@ verification, DNS records).
 
 ### Step 5.3: Configure the Cron Transport (Required)
 
-UserSpice's Cron Manager only lists jobs; nothing runs until something requests
-`users/cron/cron.php` on a schedule. The Registry's scheduled jobs (verification
+UserSpice's Cron Manager only lists jobs. A scheduled request must call
+`users/cron/cron.php` to run them. The Registry's scheduled jobs (verification
 sends and reconciliation, ElanRegistry v2.30.3+) depend on this.
 
 1. In cPanel → **Cron Jobs**, add an entry that requests the endpoint every
@@ -172,8 +172,8 @@ Interval semantics, the allowlist table, and the contract every cron job must
 honour are owned by
 [DEPLOYMENT.md — Cron Transport](https://github.com/elan-registry/registry/blob/main/docs/development/DEPLOYMENT.md#cron-transport-userspice-cron-manager).
 
-Deployment itself — pushing to the server, dependency install, and
-migrations — is automated by a git `post-receive` hook; see
+The git `post-receive` hook automates deployment, dependency installation, and
+migrations. See
 [Database Migrations and Deployment](Database-Migrations-and-Deployment)
 for the hook mechanics, deployment sequence, and failure recovery.
 (File permissions, database security, and API key handling are covered in

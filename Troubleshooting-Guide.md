@@ -115,11 +115,10 @@ if (empty($_ENV['DB_HOST'])) {
 
 ### Database Migrations Won't Apply
 
-Schema provisioning moved from raw SQL dumps (`1-schema.sql` through
-`4-sample-data.sql`) to Phinx migrations + seeds in v2.29.1 — see
+Provision the schema with Phinx migrations and seeds. See
 [Database-Migrations-and-Deployment](Database-Migrations-and-Deployment.md).
-A fresh environment is built with `scripts/provision-schema.sh`; an existing
-one applies pending migrations with `composer migrate`.
+Build a fresh environment with `scripts/provision-schema.sh`. Apply pending
+migrations to an existing environment with `composer migrate`.
 
 **Symptom**: `AddElanregistryBaseline: 'cars' already exists on this
 environment` when running `composer migrate`.
@@ -199,9 +198,9 @@ over time, so seeing one or both on a given install is normal.
 2. **`install-scripts` warning** — npm 11+ blocks lifecycle (`install`/
    `postinstall`) scripts for packages not yet allowlisted, as a
    supply-chain guard. Review what's pending and why with
-   `npm install-scripts ls`, then approve packages you recognize and trust
-   (e.g. `esbuild` — its postinstall fetches the platform-specific binary
-   `npm run build` needs; `fsevents` — an optional macOS-only file watcher):
+   `npm install-scripts ls`. Then approve packages you recognize and trust.
+   For example, `esbuild` fetches the platform-specific binary that
+   `npm run build` needs. `fsevents` is an optional macOS-only file watcher.
 
    ```bash
    npm install-scripts approve <pkg> [<pkg>...]
@@ -278,9 +277,9 @@ beside the code that causes them:
 | API errors, messages not displaying | [ERROR_HANDLING.md][eh] |
 | Image upload failures | [CLASSES.md][classes] — `CarImageProcessor` |
 
-That split is deliberate. This page covers what breaks **before** you have the
-application running; anything that requires reading the code to diagnose belongs
-with the code, where a fix updates both together.
+That split is deliberate. This page covers what breaks **before** the
+application runs. Put any symptom that requires code review beside the code.
+Then update the diagnosis and fix together.
 
 [plf]: https://github.com/elan-registry/registry/blob/main/docs/development/PAGE_LOADING_FLOW.md
 [cs]: https://github.com/elan-registry/registry/blob/main/docs/development/CODING_STANDARDS.md
@@ -302,6 +301,6 @@ with the code, where a fix updates both together.
 **Last Updated**: 2026-08-17
 **Applies to Versions**: v2.29.0+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Reviewed — scoped to setup/environment; code-level symptoms moved to the repo
+**Content-Review-Status**: Reviewed — covers setup and environment issues. See the application repository docs for code-level symptoms.
 
 **Previous**: [Database Migrations and Deployment](Database-Migrations-and-Deployment) | **Home**: [Home](Home) | **Next**: [Architecture Decision Records](Architecture-Decision-Records)
