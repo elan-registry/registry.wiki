@@ -37,7 +37,7 @@ cp .env.example .env
 
 **Development email:** use [Mailtrap.io](https://mailtrap.io) (free tier)
 to capture outgoing mail without sending it — no Brevo account needed
-locally. See [ENVIRONMENT.md](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md) for `.env.test.local` and the
+locally. This is the simple default for most development work. For testing the actual Brevo API integration code, mock-brevo runs as an optional Docker Compose service. See [EMAIL_SYSTEM.md](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md) for setup and use cases. See [ENVIRONMENT.md](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md) for `.env.test.local` and the
 `cloudflared` tunnel needed to test the live Turnstile widget over HTTPS on
 localhost.
 
@@ -63,17 +63,31 @@ PHP constants in `usersc/includes/config.php` (e.g. `ELAN_IMAGE_MAX`,
 file directly if you need to change a value. No admin UI or `.env` key controls
 these settings.
 
+## Step 3.4: Start the Docker Stack
+
+The repository provides a Docker Compose stack that runs PHP, MySQL, phpMyAdmin, and optional services. Start it before installing dependencies or running tests.
+
+```bash
+docker compose up -d
+```
+
+The app runs at `http://localhost:${APP_HOST_PORT:-8001}` (default `http://localhost:8001`). phpMyAdmin runs at `http://localhost:${PMA_HOST_PORT:-8081}` (default `http://localhost:8081`).
+
+For full details on ports, services, and multi-checkout setups, see [ENVIRONMENT.md — Docker Dev Environment](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md#docker-dev-environment).
+
 ## Step 4.0: Install Dependencies
 
 All PHP dependencies are managed by a single root `composer.json` — there is
-no separate `usersc/` composer install.
+no separate `usersc/` composer install. Run Composer in the app container. The
+container has no Node.js or git, so run npm and the git-hooks setup on the host.
 
 ```bash
 # Runtime + dev tools (PHPUnit, PHPStan)
-composer install
+docker compose exec -u www-data app composer install
 
 # Node dependencies (build tooling, ESLint, Playwright tests)
 npm install
+npm run build                   # Required: the frontend is build output
 
 # Pre-commit quality checks (recommended)
 ./scripts/setup-git-hooks.sh
@@ -117,15 +131,14 @@ environment.** Migrations in `database/migrations/` are named with a
 timestamp prefix (e.g., `20260709000000_add_elanregistry_baseline.php`). If
 you need to change the schema later, write a new migration.
 
-Prerequisites: `.env` configured (Step 3.0), dependencies installed
-(Step 4.0).
+Prerequisites: `.env` configured (Step 3.0), Docker stack running (Step 3.4), dependencies installed (Step 4.0).
 
 ```bash
 # ElanRegistry schema and configuration (baseline migration + all deltas)
-composer migrate
+docker compose exec -u www-data app composer migrate
 
 # Reference data (all seeds, idempotent)
-composer seed:run
+docker compose exec -u www-data app composer seed:run
 ```
 
 ### Step 5.1: Reference and Configuration Seeds
@@ -159,7 +172,8 @@ truth for a provisioned install.
 demonstration:
 
 ```bash
-mysql -u username -p database_name < database/4-sample-data.sql
+docker compose exec -u www-data app mysql -h db -u [DB_USER from .env] -p \
+  -D [DB_NAME from .env] < database/4-sample-data.sql
 ```
 
 Creates:
@@ -174,11 +188,28 @@ Useful for exercising car registration/editing, image handling, ownership
 transfers, location features, contact forms, and permission restrictions
 without touching real data.
 
-### Step 5.3: Configure Mailtrap.io
+### Step 5.3: Configure Email (Mailtrap or mock-brevo)
 
-1. Go to **Dashboard → Email Server Settings**
-2. Refer to the [Mailtrap.io installation guide](https://mailtrap.io) for
-   SMTP credentials
+**Option A: Mailtrap (Simple—Recommended for most work)**
+
+1. Go to **Dashboard → Email Server Settings** at [Mailtrap.io](https://mailtrap.io)
+2. Copy the SMTP credentials
+3. In the registry admin panel, go to **Admin → Plugins**
+4. Deactivate the Brevo plugin
+5. Go to **Admin → Settings → Email** and update the SMTP settings with your Mailtrap credentials
+
+This path tests UserSpice's native email system (the default for local development). It does not exercise the Brevo HTTP API integration.
+
+**Option B: mock-brevo (Advanced—When testing Brevo integration code)**
+
+The Docker stack includes mock-brevo as an optional service. When you need to test code that calls the actual Brevo API (reconciliation, suppression sync, webhooks), mock-brevo provides a local sandbox.
+
+**Setup:**
+1. Set `US_ENVIRONMENT=development` and `BREVO_API_HOST=http://mock-brevo:8080/v3` in `.env`
+2. Start the stack with `docker compose up -d`
+3. Keep the Brevo plugin active in the admin panel
+
+For details on which code paths use mock-brevo and how to inspect what was sent, see [EMAIL_SYSTEM.md](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md#option-b-mock-brevo-advancedwhen-testing-the-brevo-integration-itself).
 
 ## Step 6.0: Log In and Install Plugins
 

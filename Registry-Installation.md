@@ -33,12 +33,15 @@ are easiest to get right from the start, not retrofitted after launch.
 
 ## Prerequisites
 
+- **Docker and Docker Compose v2.0.0 or later** — the only supported local
+  environment for development
 - **PHP 8.2.29+** (tested with PHP 8.2.29 CLI)
 - **MySQL 8.0+**
 - **Composer** for PHP dependency management
 - **Node.js 20** (matches CI) — needed only for build tooling, linting, and
   the JavaScript/Playwright test suites, not to run the site itself
-- **Web server** (Apache/Nginx) with `mod_rewrite` enabled
+- **Web server** (Apache/Nginx) with `mod_rewrite` enabled (production only;
+  Docker provides this for local development)
 - **Git**
 - A `mysql` CLI client on `$PATH` (used for SQL imports during database
   setup)
@@ -50,6 +53,7 @@ are easiest to get right from the start, not retrofitted after launch.
 | **Brevo (Sendinblue)** | Production only | Transactional email delivery (password resets, contact forms, notifications) — 300 emails/day free tier |
 | **Cloudflare Turnstile** | Optional | Bot protection on login, registration, and password-reset forms. Omit both `TURNSTILE_*` keys to disable it |
 | **Mailtrap.io** | Development only | Catches outgoing email in a local test inbox instead of sending it for real — see the development guide |
+| **mock-brevo** | Optional (development) | Mock Brevo API service in Docker Compose for testing email integration code against the real API path without calling Brevo — see the development guide |
 
 See [ENVIRONMENT.md](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md) for local database and Turnstile-testing
 specifics (local server setup, `.env.test.local`, `cloudflared` tunnel for
@@ -220,7 +224,7 @@ or production guide.
 # Unit tests — mocked, no database, <30s
 composer test:quick
 
-# Full local Playwright suite (requires a local server at http://localhost:9999)
+# Full local Playwright suite (requires a local server at http://localhost:8001)
 npm run playwright:test
 
 # Targeted local suites
