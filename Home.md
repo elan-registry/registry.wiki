@@ -97,7 +97,7 @@ signatures and implementation details, see repository documentation:
 | --- | --- | --- |
 | Understanding "why" | This wiki | Learning concepts and architecture |
 | **What the system does, and for whom** | [SYSTEM_OVERVIEW.md](https://github.com/elan-registry/registry/blob/main/docs/development/SYSTEM_OVERVIEW.md) | Orienting on capabilities by role, deliberate omissions, and known gaps |
-| Function signatures | [USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md) | Looking up how to call a function |
+| Function signatures | [userspice-helper-lookup skill](https://github.com/elan-registry/registry/blob/main/.claude/skills/userspice-helper-lookup/SKILL.md) | Looking up how to call a function |
 | Database schema | [DATABASE.md](https://github.com/elan-registry/registry/blob/main/docs/development/DATABASE.md) | Understanding data structure |
 | Debugging issues | [PAGE_LOADING_FLOW.md](https://github.com/elan-registry/registry/blob/main/docs/development/PAGE_LOADING_FLOW.md) | Troubleshooting initialization |
 | Testing conventions | [TESTING.md](https://github.com/elan-registry/registry/blob/main/docs/testing/TESTING.md) | Understanding test tiers and UserSpice DB quirks |
@@ -125,13 +125,13 @@ signatures and implementation details, see repository documentation:
   then [Troubleshooting Guide](Troubleshooting-Guide)
 - **How do I write code here** — [CODING_STANDARDS.md][cs] for the rules,
   [CLAUDE.md][claude] for conventions and commands
-- **What does this function do** — [USERSPICE_FUNCTIONS.md][usf] for framework
+- **What does this function do** — [userspice-helper-lookup skill][usf] for framework
   functions, [CLASSES.md][classes] for the registry's own
 - **Why is it built this way** — [Architecture Decision Records](Architecture-Decision-Records)
 - **UserSpice itself** — [UserSpice Knowledge Base](https://userspice.com/kb/)
 
 [cs]: https://github.com/elan-registry/registry/blob/main/docs/development/CODING_STANDARDS.md
-[usf]: https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md
+[usf]: https://github.com/elan-registry/registry/blob/main/.claude/skills/userspice-helper-lookup/SKILL.md
 [classes]: https://github.com/elan-registry/registry/blob/main/docs/development/CLASSES.md
 
 ---

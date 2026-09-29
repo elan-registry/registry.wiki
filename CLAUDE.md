@@ -74,7 +74,7 @@ even though this wiki's is `master`.** Getting these confused produces links tha
 404 silently.
 
 ```markdown
-[USERSPICE_FUNCTIONS.md](https://github.com/elan-registry/registry/blob/main/docs/development/USERSPICE_FUNCTIONS.md)
+[CODING_STANDARDS.md](https://github.com/elan-registry/registry/blob/main/docs/development/CODING_STANDARDS.md)
 ```
 
 - Docs: `https://github.com/elan-registry/registry/blob/main/docs/development/<FILE>.md`
