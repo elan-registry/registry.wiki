@@ -53,6 +53,10 @@ There is no admin UI for these limits.
 - `.env` must never be committed to version control (it is in `.gitignore`)
 - `.htaccess` blocks web access to `.env` files at the server level
 - `chmod 600` ensures only the file owner (web server process) can read it
+- PHP error logging comes from a `.user.ini` file in the docroot, not from
+  `.htaccess`. Create it before the first deploy, so PHP writes errors to a
+  log outside the docroot. See
+  [PHP Error Logging](https://github.com/elan-registry/registry/blob/main/docs/development/ENVIRONMENT.md#php-error-logging).
 
 ## Step 4.0: Install Dependencies
 
@@ -197,7 +201,7 @@ to log in, install plugins, verify settings, and test the install.
 
 ---
 
-**Last Updated**: 2026-09-27
+**Last Updated**: 2026-10-12
 **Applies to Versions**: v2.30.3+
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Needs Review

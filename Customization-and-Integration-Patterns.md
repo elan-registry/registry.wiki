@@ -11,6 +11,19 @@ which files must stay unchanged. Read its
 [CLAUDE.md](https://github.com/elan-registry/registry/blob/main/CLAUDE.md)
 before you change a UserSpice integration point.
 
+## Upgrade UserSpice
+
+The Registry keeps its own copies of some UserSpice pages, such as the login,
+join and account settings pages. A UserSpice release can fix a problem in a
+page that the Registry copied. On each upgrade, compare every copy with the
+new upstream version and move the fixes across. The Registry repository lists
+the copied files and the upgrade rules in
+[upstream-userspice.md](https://github.com/elan-registry/registry/blob/main/.claude/rules/upstream-userspice.md).
+
+Registry mail goes through the Brevo (sendinblue) plugin. The Registry needs
+plugin version 1.8.0 or later, because that version can tag each email. See
+[Mail Tags](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md#mail-tags).
+
 ## Use the current implementation guide
 
 Class names, method names, file paths, framework versions, database fields,
@@ -34,7 +47,7 @@ Registry documentation before you make a change.
 
 ---
 
-**Last Updated**: 2026-09-27
+**Last Updated**: 2026-10-12
 **Content-Review-Status**: Reviewed
 
 **Previous**: [Navigation and Menus](Navigation-and-Menus) | **Home**: [Home](Home) | **Next**: [Developer Tools](Developer-Tools)
