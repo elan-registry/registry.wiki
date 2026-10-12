@@ -64,11 +64,11 @@ testing the live Turnstile widget over HTTPS on localhost).
 The Elan Registry is built on top of UserSpice for user authentication and
 management. Install UserSpice and get it running first:
 
-1. **Download UserSpice**: Get UserSpice 6.1.4 from
+1. **Download UserSpice**: Get UserSpice 6.1.7 from
    [userspice.com](https://userspice.com) or the
    [UserSpice releases on GitHub](https://github.com/mudmin/releases/). This
-   guide is based on 6.1.4 — other versions may have different install
-   instructions.
+   guide is based on 6.1.7, the version the repository ships for local and
+   test. Other versions may have different install instructions.
 2. **Extract and Setup**: Extract UserSpice to your web server directory
 3. **Database Configuration**: Follow the UserSpice installation wizard to
    configure the database connection

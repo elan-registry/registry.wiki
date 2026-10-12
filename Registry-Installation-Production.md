@@ -136,10 +136,15 @@ provisioned install.
 
 Required for production and for Email Status (> ElanRegistry v2.30.0).
 
-1. Go to **Admin → Plugins → Configure Brevo**
-2. Enter your Brevo API key, sender name, sender email, and reply-to address
-3. Save, then **Activate Override** to route all `email()` calls through Brevo
-4. Use **Test Email** to confirm end-to-end delivery
+1. Install the Brevo (sendinblue) plugin at version 1.8.0 or later. Car
+   verification refuses to turn on below that version.
+2. Go to **Admin → Plugins → Configure Brevo**
+3. Enter your Brevo API key, sender name, sender email, and reply-to address
+4. Save, then **Activate Override** to route all `email()` calls through Brevo.
+   If the plugin page offers to replace `override.php` with the bundled
+   version, accept it. Otherwise the Verification tab reports Brevo not ready.
+5. Set **Tag untagged mail** to **Calling file name**
+6. Use **Test Email** to confirm end-to-end delivery
 
 See [EMAIL_SYSTEM.md](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md) for full Brevo account setup (domain
 verification, DNS records).
