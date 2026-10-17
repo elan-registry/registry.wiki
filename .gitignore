@@ -1,3 +1,6 @@
-Wiki.code-workspace
 .claude/
 /HANDOFF.md
+
+# Editor files
+.vscode/
+*.code-workspace
