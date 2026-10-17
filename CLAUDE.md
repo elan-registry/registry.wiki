@@ -119,16 +119,6 @@ Update `_Sidebar.md` when you add or remove a page. Keep the terms clear:
 **Users** is the authentication concept. **Owners** is the registry domain
 concept.
 
-## Repository layout
-
-```text
-Home.md                    Landing page and reading order
-_Sidebar.md                Left navigation — update when adding pages
-_Footer.md                 Footer navigation
-<Topic>.md                 Content pages (30 at time of writing)
-.claude/commands/          publish-wiki.md
-```
-
 There is no `WIKI-WORKFLOW.md`. The publish procedure is in
 `.claude/commands/publish-wiki.md` and is summarised above.
 
@@ -147,17 +137,14 @@ useful to both readers than confident prose that turns out to be wrong.
 
 ### Use the `asd-ste100` skill
 
-Load the `asd-ste100` skill (Simplified Technical English) before you write or
-update any page on this wiki, including this file. Apply it to new text and to
-text you change. Do not rewrite untouched sections as a side effect.
+Use the `asd-ste100` skill to write or update wiki pages and this file. Apply
+it to new text and to text you change. Do not rewrite untouched sections as a
+side effect.
 
 - **Content pages** (narrative, concepts, onboarding): use **STE-flavored**
   mode.
 - **Step-by-step procedures, installation steps, and this `CLAUDE.md`**: use
   **Strict** mode.
-
-The skill does not apply to code blocks, file paths, identifiers, or quoted
-error text. Keep those exact.
 
 ---
 
