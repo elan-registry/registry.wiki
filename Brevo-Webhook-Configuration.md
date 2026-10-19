@@ -3,7 +3,7 @@
 > **DRAFT** — configuration is verified on test.elanregistry.org. Production
 > registration status needs verification.
 >
-> **Last Updated**: 2026-09-22 | **Applies to**: v2.30.2+ (bounce & delivery-status detection)
+> **Last Updated**: 2026-10-19 | **Applies to**: v2.30.2+ (bounce & delivery-status detection)
 >
 > Part of the [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) documentation.
 >
@@ -113,17 +113,19 @@ test/prod separation, so:
   list (`GET /v3/smtp/blockedContacts`) independently of the webhook. Contacts
   on this list do not generate a `Blocked` event on a later send unless an
   operator adds them again. See issue #1888 for Registry integration details.
-- **AbstractCronJob guarding** (#2090): All cron jobs — including the
-  verification email batch job (`send_verification_batch`) — use the site-wide
-  verification switch. The webhook does not use this switch. Its event
-  consumers use the switch.
+- **Verification switch scope** (#2090, #2359): the site-wide verification
+  switch stops only the verification send batch (`send_verification_batch`).
+  The webhook, the reconciliation job, the suppression sync and the retention
+  prune write delivery events and flags while the switch is off. To stop all
+  event writes in an incident, see
+  [EMAIL_SYSTEM.md § Stop Event Writes in an Incident](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md#stop-event-writes-in-an-incident).
 - [EMAIL_SYSTEM.md](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md) —
   payload shapes, source IP ranges, and everything observed about how events
   actually arrive.
 
 ---
 
-**Last Updated**: 2026-09-22
+**Last Updated**: 2026-10-19
 **Applies to Versions**: v2.30.2+
 **UserSpice Version**: 6.x.x
 **Content-Review-Status**: Test configuration is verified. Production registration status needs verification.
