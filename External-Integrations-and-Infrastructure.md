@@ -3,8 +3,9 @@
 Elan Registry uses external services for some tasks, such as email delivery,
 map data, and hosting. The service setup can differ between test and production.
 
-healthchecks.io monitors two scheduled jobs: the verification batch job and the
-Brevo event reconciliation job. Each job pings its check after a run. If a ping
+healthchecks.io monitors three scheduled jobs: the verification batch job, the
+Brevo event reconciliation job, and the daily data retention purge job. Each
+job pings its check after a run. If a ping
 does not arrive on time, healthchecks.io sends an alert to Discord. The service
 receives only the job name and run status, not personal data.
 
@@ -27,5 +28,5 @@ Registry documentation and the target environment first.
 
 ---
 
-**Last Updated**: 2026-10-21
+**Last Updated**: 2026-10-25
 **Content-Review-Status**: Reviewed

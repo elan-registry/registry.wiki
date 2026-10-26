@@ -25,6 +25,19 @@ change with the application. See the Registry's
 and [Classes guide](https://github.com/elan-registry/registry/blob/main/docs/development/CLASSES.md)
 for current details.
 
+## What happens on account deletion
+
+When an admin deletes a user, the registry runs a privacy step in one
+transaction. The step deletes the owner's profile, the email events, and the
+email-service log rows for the owner's current address and any pending new
+address. UserSpice removes the `users` row before the privacy step runs, so a
+database trigger copies both addresses when the row is deleted. If the step
+fails, the log shows a CRITICAL line. An admin then runs the maintenance script
+[Rerun Deletion Privacy Step](https://github.com/elan-registry/registry/blob/main/docs/development/FIX_SCRIPTS.md)
+for that user ID. A [daily retention job](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md)
+removes the recipient address from email-service log rows older than 90 days,
+so the address does not stay in that log.
+
 ## Why the distinction matters
 
 When you describe an account, use *user*. When you describe a person in the
@@ -33,7 +46,7 @@ registry terms.
 
 ---
 
-**Last Updated**: 2026-09-27
+**Last Updated**: 2026-10-25
 **Content-Review-Status**: Reviewed
 
 **Previous**: [UserSpice Integration and Access Control](UserSpice-Integration-and-Access-Control)
