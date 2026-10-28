@@ -1,9 +1,6 @@
 # Brevo Webhook Configuration
 
-> **DRAFT** — configuration is verified on test.elanregistry.org. Production
-> registration status needs verification.
->
-> **Last Updated**: 2026-10-19 | **Applies to**: v2.30.2+ (bounce & delivery-status detection)
+> **Last Updated**: 2026-10-28 | **Applies to**: v2.30.2+ (bounce & delivery-status detection)
 >
 > Part of the [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) documentation.
 >
@@ -36,10 +33,9 @@ starts a 3-step wizard: **Create outbound webhook → Endpoint → Actions**.
 
 ## Step 2 — Endpoint
 
-- **URL**: the receiving endpoint, e.g.
-  `https://test.elanregistry.org/spike-1871/capture.php?k=<token>`. Production
-  config should point at the real bounce-detection endpoint (#1887), not the
-  spike capture script.
+- **URL**: the webhook receiver (#1887) on that environment:
+  `https://test.elanregistry.org/app/api/webhooks/brevo.php` for test, and
+  `https://elanregistry.org/app/api/webhooks/brevo.php` for production.
 - **Authentication method**: **Token**. This is the only option we use —
   Brevo has no HMAC/signing option (see EMAIL_SYSTEM.md).
 - **Token**: a secret string Brevo sends back on every call. Generate a long
@@ -59,27 +55,32 @@ starts a 3-step wizard: **Create outbound webhook → Endpoint → Actions**.
   the picker — Marketing email, Marketing sms, Transactional sms, WhatsApp,
   Loyalty, Push, Cohort, Deals, Meetings, Conversations, Website, Phone,
   Coupon — are all irrelevant to this integration.)
-- **Events**: every event under Transactional email is enabled by default
-  when the category is picked:
+- **Events**: when you pick the category, Brevo turns on every event under
+  Transactional email. Turn on only the 7 delivery events below, and turn the
+  others off with the toggle in each row. The receiver accepts only delivery
+  events (#2359). These are the same 7 events that the registration script
+  subscribes to (`CREATE_EVENTS` in
+  [brevo-register-webhook.php](https://github.com/elan-registry/registry/blob/main/scripts/spike-1888/brevo-register-webhook.php)).
 
-  | Event | Registry relevance |
-  | --- | --- |
-  | Hard bounced | Yes — permanent delivery failure, drives bounce handling |
-  | Soft bounced | Yes — temporary failure |
-  | Blocked | Yes — suppression-list hit (see the account-level suppression list note below) |
-  | Complaint | Yes — recipient marked as spam |
-  | Delivered | Yes — confirms successful delivery |
-  | Opened / Unique opened / First opening | Low value — unreliable due to Apple Mail Privacy Protection / Gmail image-proxy prefetching (see EMAIL_SYSTEM.md) |
-  | Clicked | Not currently used |
-  | Sent / Loaded by proxy / Unsubscribed / Error / Invalid / Deferred | Not currently used, but harmless to leave on |
-
-  There is no per-event opt-out step in the wizard beyond the toggle switches
-  shown per row — leaving all Transactional email events on is simplest and
-  matches what the spike captured against.
+  | Event | Script name | Setting |
+  | --- | --- | --- |
+  | Delivered | `delivered` | On — confirms delivery |
+  | Soft bounced | `softBounce` | On — temporary failure |
+  | Hard bounced | `hardBounce` | On — permanent failure, drives bounce handling |
+  | Blocked | `blocked` | On — suppression-list hit (see the suppression list note below) |
+  | Invalid | `invalid` | On — address not valid |
+  | Complaint | `spam` | On — recipient marked the mail as spam |
+  | Unsubscribed | `unsubscribed` | On |
+  | Opened / Unique opened / First opening | — | Off — each open writes one `logs` row, and opens are unreliable (Apple Mail Privacy Protection, Gmail image proxy; see EMAIL_SYSTEM.md) |
+  | Clicked | — | Off |
+  | Sent / Loaded by proxy / Error / Deferred | — | Off — not used |
 
 - Click **Activate webhook** to finish.
 
-![Step 3 — Actions, Transactional email events with all toggles on](images/brevo-webhook/step3-actions-events.png)
+The screenshot below is from the spike, with all toggles on. Do not copy its
+event settings.
+
+![Step 3 — Actions, Transactional email events (spike screenshot, all toggles on)](images/brevo-webhook/step3-actions-events.png)
 
 ## Testing a configured webhook
 
@@ -102,10 +103,30 @@ test/prod separation, so:
 
 - Create **two separate outbound webhooks**, one per environment, each with
   its own endpoint URL and its own token.
-- Name them so they're distinguishable in the webhook list (Brevo shows name
-  + URL, no environment tag).
+- Name them so they're distinguishable in the webhook list (Brevo shows the name
+  and the URL, no environment tag).
 - Brevo's plan supports up to 40 outbound webhooks (marketing + transactional
   combined) — two is nowhere near the limit.
+
+## Production webhook
+
+Register the production webhook with the script
+`scripts/spike-1888/brevo-register-webhook.php`, not with the dashboard
+wizard. Production uses this webhook from v2.30.10 (2026-10-28).
+
+- Use `--create --allow-prod`. With `--allow-prod`, the script accepts only
+  the exact URL `https://elanregistry.org/app/api/webhooks/brevo.php`. It
+  refuses any other host, path, query or scheme, and it refuses test URLs.
+- Without `--allow-prod`, `--create` accepts only a URL that starts with
+  `https://test.`.
+- `--create` does not look for an existing webhook. Delete the old one
+  first, or Brevo sends each event two times.
+
+For the full procedure (token, `.env`, list, delete, create, and the event
+check), see
+[DEPLOYMENT.md, "To register the production webhook"](https://github.com/elan-registry/registry/blob/main/docs/development/DEPLOYMENT.md#migration-that-keys-email-events-by-user-2358).
+For the script options, see
+[scripts/README.md](https://github.com/elan-registry/registry/blob/main/scripts/README.md#spike-1888brevo-register-webhookphp).
 
 ## Related
 
@@ -125,9 +146,9 @@ test/prod separation, so:
 
 ---
 
-**Last Updated**: 2026-10-19
+**Last Updated**: 2026-10-28
 **Applies to Versions**: v2.30.2+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Test configuration is verified. Production registration status needs verification.
+**Content-Review-Status**: Test and production configuration are verified (production webhook registered 2026-10-28).
 
 **Previous**: [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) | **Home**: [Home](Home) | **Next**: [Key User Flows](Key-User-Flows)
