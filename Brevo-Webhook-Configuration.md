@@ -1,6 +1,6 @@
 # Brevo Webhook Configuration
 
-> **Last Updated**: 2026-10-28 | **Applies to**: v2.30.2+ (bounce & delivery-status detection)
+> **Last Updated**: 2026-11-12 | **Applies to**: v2.30.2+ (bounce & delivery-status detection)
 >
 > Part of the [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) documentation.
 >
@@ -58,17 +58,20 @@ starts a 3-step wizard: **Create outbound webhook → Endpoint → Actions**.
 - **Events**: when you pick the category, Brevo turns on every event under
   Transactional email. Turn on only the 7 delivery events below, and turn the
   others off with the toggle in each row. The receiver accepts only delivery
-  events (#2359). These are the same 7 events that the registration script
-  subscribes to (`CREATE_EVENTS` in
-  [brevo-register-webhook.php](https://github.com/elan-registry/registry/blob/main/scripts/spike-1888/brevo-register-webhook.php)).
+  events (#2359). The "Payload name" column shows the `event` value that
+  Brevo sends for each row. The receiver accepts the names in
+  `DELIVERY_EVENTS` in
+  [BrevoWebhookEventProcessor.php](https://github.com/elan-registry/registry/blob/main/usersc/classes/Car/BrevoWebhookEventProcessor.php).
+  That list also holds `invalid_email`, a second name that Brevo may send for
+  **Invalid**. No live traffic has shown which of the two names Brevo sends.
 
-  | Event | Script name | Setting |
+  | Event | Payload name | Setting |
   | --- | --- | --- |
   | Delivered | `delivered` | On — confirms delivery |
-  | Soft bounced | `softBounce` | On — temporary failure |
-  | Hard bounced | `hardBounce` | On — permanent failure, drives bounce handling |
+  | Soft bounced | `soft_bounce` | On — temporary failure |
+  | Hard bounced | `hard_bounce` | On — permanent failure, drives bounce handling |
   | Blocked | `blocked` | On — suppression-list hit (see the suppression list note below) |
-  | Invalid | `invalid` | On — address not valid |
+  | Invalid | `invalid` or `invalid_email` | On — address not valid |
   | Complaint | `spam` | On — recipient marked the mail as spam |
   | Unsubscribed | `unsubscribed` | On |
   | Opened / Unique opened / First opening | — | Off — each open writes one `logs` row, and opens are unreliable (Apple Mail Privacy Protection, Gmail image proxy; see EMAIL_SYSTEM.md) |
@@ -93,8 +96,14 @@ use `User-Agent: Brevo/1.0` (lowercase `bearer`, not `Bearer`), 2020-era
 sample payloads with fields (`template_id`, `X-Mailin-custom`) that don't
 appear on live traffic. **Use it only to confirm the URL is reachable and the
 token round-trips — never as a payload reference for endpoint development.**
-Build against real captured payloads instead (`scripts/spike-1871/` in the
-Registry repo, or the field tables in EMAIL_SYSTEM.md).
+Build against the field tables in
+[EMAIL_SYSTEM.md § Brevo Webhooks — Verified Behaviour (#1871)](https://github.com/elan-registry/registry/blob/main/docs/development/EMAIL_SYSTEM.md#brevo-webhooks--verified-behaviour-1871).
+They come from live captured requests. The unit tests
+[BrevoWebhookEventProcessorTest.php](https://github.com/elan-registry/registry/blob/main/tests/unit/cars/services/BrevoWebhookEventProcessorTest.php)
+and
+[EmailEventApplierTest.php](https://github.com/elan-registry/registry/blob/main/tests/unit/cars/services/EmailEventApplierTest.php)
+show the fields that the receiver reads. #2650 removed the capture tools.
+Git history before #2650 holds them.
 
 ## Per-environment setup
 
@@ -110,23 +119,12 @@ test/prod separation, so:
 
 ## Production webhook
 
-Register the production webhook with the script
-`scripts/spike-1888/brevo-register-webhook.php`, not with the dashboard
-wizard. Production uses this webhook from v2.30.10 (2026-10-28).
-
-- Use `--create --allow-prod`. With `--allow-prod`, the script accepts only
-  the exact URL `https://elanregistry.org/app/api/webhooks/brevo.php`. It
-  refuses any other host, path, query or scheme, and it refuses test URLs.
-- Without `--allow-prod`, `--create` accepts only a URL that starts with
-  `https://test.`.
-- `--create` does not look for an existing webhook. Delete the old one
-  first, or Brevo sends each event two times.
-
-For the full procedure (token, `.env`, list, delete, create, and the event
-check), see
-[DEPLOYMENT.md, "To register the production webhook"](https://github.com/elan-registry/registry/blob/main/docs/development/DEPLOYMENT.md#migration-that-keys-email-events-by-user-2358).
-For the script options, see
-[scripts/README.md](https://github.com/elan-registry/registry/blob/main/scripts/README.md#spike-1888brevo-register-webhookphp).
+Production uses this webhook from v2.30.10 (2026-10-28). Use the same wizard
+with the production URL
+(`https://elanregistry.org/app/api/webhooks/brevo.php`) and a production
+token. Follow
+[DEPLOYMENT.md, "To register the production webhook"](https://github.com/elan-registry/registry/blob/main/docs/development/DEPLOYMENT.md#migration-that-keys-email-events-by-user-2358)
+for the order of the steps and the checks.
 
 ## Related
 
@@ -146,9 +144,9 @@ For the script options, see
 
 ---
 
-**Last Updated**: 2026-10-28
+**Last Updated**: 2026-11-12
 **Applies to Versions**: v2.30.2+
 **UserSpice Version**: 6.x.x
-**Content-Review-Status**: Test and production configuration are verified (production webhook registered 2026-10-28).
+**Content-Review-Status**: Test and production configuration are verified (production webhook registered 2026-10-28 with a script that #2650 removed). As of 2026-11-12, nobody has run the dashboard procedure for production.
 
 **Previous**: [External Integrations and Infrastructure](External-Integrations-and-Infrastructure) | **Home**: [Home](Home) | **Next**: [Key User Flows](Key-User-Flows)
